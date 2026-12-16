@@ -52,3 +52,26 @@ class ImageListDataset(torch.utils.data.Dataset):
         path, label = self.items[i]
         with Image.open(path) as im:
             return self.transform(im.convert("RGB")), label
+
+
+def batches(ds, batch_size: int, shuffle: bool, threads: int, seed: int = 42):
+    """Batch (x, y) dengan thread, bukan proses: di Windows tiap proses worker memuat ulang torch (~1,5 GB RAM).
+    Batch berikutnya sudah disiapkan selagi batch sekarang dipakai GPU."""
+    import random
+    from collections import deque
+    from concurrent.futures import ThreadPoolExecutor
+    idx = list(range(len(ds)))
+    if shuffle:
+        random.Random(seed).shuffle(idx)
+    chunks = [idx[s:s + batch_size] for s in range(0, len(idx), batch_size)]
+    with ThreadPoolExecutor(max(1, threads)) as ex:
+        pending = deque()
+        for k, chunk in enumerate(chunks):
+            pending.append([ex.submit(ds.__getitem__, i) for i in chunk])
+            if len(pending) < 2 and k + 1 < len(chunks):
+                continue
+            items = [f.result() for f in pending.popleft()]
+            yield torch.stack([x for x, _ in items]), torch.tensor([y for _, y in items])
+        while pending:
+            items = [f.result() for f in pending.popleft()]
+            yield torch.stack([x for x, _ in items]), torch.tensor([y for _, y in items])

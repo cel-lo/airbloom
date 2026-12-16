@@ -14,14 +14,13 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from torch.utils.data import DataLoader
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from airbloom.disease_classes import load_classes  # noqa: E402
 from airbloom.metrics import accuracy, confusion, macro_f1  # noqa: E402
-from airbloom.vision import (IMG_SIZE, ImageListDataset, build_model, eval_transform, folder_items,  # noqa: E402
+from airbloom.vision import (IMG_SIZE, ImageListDataset, batches, build_model, eval_transform, folder_items,  # noqa: E402
                              train_transform)
 
 def run_epoch(model, loader, device, optimizer=None, scaler=None, scheduler=None):
@@ -57,7 +56,7 @@ def main(argv=None):
     ap.add_argument("--epochs-full", type=int, default=8)
     ap.add_argument("--patience", type=int, default=3)
     ap.add_argument("--batch", type=int, default=32)
-    ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--workers", type=int, default=8, help="jumlah thread pembaca gambar")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--no-pretrained", action="store_true")
     ap.add_argument("--classes-from-folders", action="store_true", help="hanya untuk tes")
@@ -72,9 +71,13 @@ def main(argv=None):
     train_ds = ImageListDataset(folder_items(args.data / "pv_train", class_ids), train_transform())
     val_ds = ImageListDataset(folder_items(args.data / "pv_val", class_ids), eval_transform())
     print(f"{len(class_ids)} kelas, train {len(train_ds)} foto, val {len(val_ds)} foto, device {device}", flush=True)
-    mk = lambda ds, shuffle: DataLoader(ds, args.batch, shuffle=shuffle, num_workers=args.workers,
-                                        pin_memory=device.type == "cuda", persistent_workers=args.workers > 0)
-    train_dl, val_dl = mk(train_ds, True), mk(val_ds, False)
+    epoch_no = [0]
+
+    def train_dl():
+        epoch_no[0] += 1
+        return batches(train_ds, args.batch, True, args.workers, seed=42 + epoch_no[0])
+
+    val_dl = lambda: batches(val_ds, args.batch, False, args.workers)
 
     model = build_model(len(class_ids), pretrained=not args.no_pretrained).to(device)
     scaler = torch.amp.GradScaler(device.type, enabled=device.type == "cuda")
@@ -87,12 +90,12 @@ def main(argv=None):
             p.requires_grad = phase == "full"
         params = [p for p in model.parameters() if p.requires_grad]
         opt = torch.optim.AdamW(params, lr=lr, weight_decay=1e-4)
-        sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs * len(train_dl)))
+        sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs * -(-len(train_ds) // args.batch)))
         stale = 0
         for _ in range(epochs):
             t0 = time.time()
-            tr_loss, _, _ = run_epoch(model, train_dl, device, opt, scaler, sched)
-            va_loss, y, p = run_epoch(model, val_dl, device)
+            tr_loss, _, _ = run_epoch(model, train_dl(), device, opt, scaler, sched)
+            va_loss, y, p = run_epoch(model, val_dl(), device)
             cm = confusion(y, p, len(class_ids))
             acc, f1 = accuracy(cm), macro_f1(cm, [i for i in range(len(class_ids)) if cm[i].sum()])
             epochs_run += 1

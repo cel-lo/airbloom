@@ -273,3 +273,14 @@ Nama label di Hugging Face mungkin ditulis berbeda (misalnya lewat field `crop`/
 - [ ] **Step 2:** README memuat cara memasang torch CUDA/CPU, menyiapkan data, training, evaluasi, dan memakai Cek Foto.
 - [ ] **Step 3:** Peta tahapan: baris 2 menjadi "Selesai" dengan tautan ke rencana ini dan ke `reports/disease/RINGKASAN.md`.
 - [ ] **Step 4:** Suite penuh lulus dan `check_data` bersih. **Commit.**
+
+---
+
+## Catatan pelaksanaan (keputusan yang menyimpang dari rencana)
+
+- **Data disimpan di `D:\airbloom-data`** (permintaan pemilik). Semua skrip menerima `--root`/`--data`, atau membaca env `AIRBLOOM_RAW_DIR`.
+- **PlantVillage tidak diunduh lewat library `datasets`.** Dataset di Hugging Face berupa skrip pemuat, dan versi baru `datasets` tidak lagi menjalankan skrip pemuat. Sebagai gantinya, skrip membaca `data.zip` (2,18 GB) dan file split resminya langsung. `leaf_id` dihitung dengan aturan yang sama dengan `plant_village.py` resmi, lewat `pv_leaf_id` yang sudah diuji. `datasets` tidak dicantumkan di `requirements-train.txt`.
+- **Kebocoran di split resmi PlantVillage:** 237 foto uji ternyata salinan ("X copy") dari foto yang ada di data latih. Semuanya dari kelas jagung dan tomat. Foto-foto ini dibuang dari `pv_test`, dan jumlahnya dicatat di `data_counts.csv` (`pv_test_leak_removed`).
+- **Nama file PlantDoc** ada yang berisi `?`, yang tidak valid di Windows. Nama file dibersihkan saat disalin.
+- **`classes.json` opsional di `check_data`:** katalog tanpa model penyakit tetap sah. `validate_classes` menerima data tanaman mentah (`dict` id → tanaman), bukan objek `Catalog`.
+- **Kebunku:** jenis catatan `cek_foto` disembunyikan dari formulir manual dan hanya dibuat oleh halaman Cek Foto. `_to_jpeg` diganti nama menjadi `normalize_photo` karena dipakai ulang oleh Cek Foto.

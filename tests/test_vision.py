@@ -46,3 +46,20 @@ def test_train_smoke(tmp_path):
     assert meta["classes"] == ["a", "b"] and meta["threshold"] is None
     assert (out / "model.pt").is_file()
     assert len((tmp_path / "rep/train_log.csv").read_text(encoding="utf-8").splitlines()) == 3
+
+
+def test_batches_cover_every_item_once():
+    from airbloom.vision import batches
+
+    class Fake:
+        def __len__(self):
+            return 10
+
+        def __getitem__(self, i):
+            return torch.full((1,), float(i)), i
+
+    plain = list(batches(Fake(), 4, False, 3))
+    assert [len(y) for _, y in plain] == [4, 4, 2]
+    assert torch.cat([y for _, y in plain]).tolist() == list(range(10))
+    mixed = torch.cat([y for _, y in batches(Fake(), 4, True, 3, seed=1)]).tolist()
+    assert sorted(mixed) == list(range(10)) and mixed != list(range(10))

@@ -20,7 +20,6 @@ import numpy as np  # noqa: E402
 import torch  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 from PIL import Image  # noqa: E402
-from torch.utils.data import DataLoader  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -29,7 +28,7 @@ from airbloom.disease import DiseaseModel, masked_probs  # noqa: E402
 from airbloom.disease_classes import load_classes  # noqa: E402
 from airbloom.metrics import (accuracy, choose_threshold, confusion, coverage_curve,  # noqa: E402
                               macro_f1, per_class_prf)
-from airbloom.vision import ImageListDataset, eval_transform, flat_items, folder_items  # noqa: E402
+from airbloom.vision import ImageListDataset, batches, eval_transform, flat_items, folder_items  # noqa: E402
 
 THRESHOLDS = [round(i / 100, 2) for i in range(100)]
 # Palet dataviz (mode terang, gambar statis): ramp biru untuk magnitudo, slot kategori 1-2 untuk seri.
@@ -41,7 +40,7 @@ TEXT, TEXT2 = "#191919", "#666666"
 def logits_for(model, items, device, batch=64):
     if not items:
         return np.zeros((0, len(model.classes))), np.zeros(0, dtype=int)
-    dl = DataLoader(ImageListDataset(items, eval_transform()), batch_size=batch, num_workers=0)
+    dl = batches(ImageListDataset(items, eval_transform()), batch, False, 8)
     net = model.model.to(device)
     out = []
     with torch.no_grad():
