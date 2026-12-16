@@ -98,3 +98,37 @@ def test_cek_foto_corrupt_model_shows_message(user_dir, tmp_path, monkeypatch):
     GardenStore(user_dir).add_plant("tomat", "Tomat", date(2026, 12, 1))
     at = run("pages/3_Cek_Foto.py")
     assert "belum siap" in texts(at)
+
+
+@pytest.fixture
+def tanya_env(tmp_path, monkeypatch):
+    """Tanpa otak dan tanpa unduhan model: embedder kantong-kata, ambang 0."""
+    monkeypatch.setenv("AIRBLOOM_LLM", "none")
+    monkeypatch.setenv("AIRBLOOM_EMBED", "hash")
+    monkeypatch.setenv("AIRBLOOM_MIN_SCORE", "0")
+    monkeypatch.setenv("AIRBLOOM_RAG_DIR", str(tmp_path / "rag"))
+
+
+def ask(question):
+    at = run("pages/4_Tanya_Master.py")
+    at.chat_input[0].set_value(question).run()
+    assert not at.exception, at.exception
+    return at
+
+
+def test_tanya_without_llm_shows_snippets(tanya_env):
+    body = texts(ask("Berapa kali sehari cabai harus disiram?"))
+    assert "Asisten sedang tidak tersedia" in body
+    assert "— Menyiram:" in body and "Sumber:" in body and "https://" in body
+    assert "bisa keliru" in body
+
+
+def test_tanya_dose_question_template(tanya_env):
+    body = texts(ask("Berapa dosis fungisida untuk tomat?"))
+    assert "label produk" in body and "penyuluh" in body
+
+
+def test_tanya_lists_garden_plants_and_general(tanya_env, user_dir):
+    GardenStore(user_dir).add_plant("tomat", "Tomat teras", date(2026, 12, 1))
+    at = run("pages/4_Tanya_Master.py")
+    assert list(at.selectbox[0].options) == ["Pertanyaan umum", "Tomat teras"]

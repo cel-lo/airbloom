@@ -50,3 +50,44 @@ def get_disease_model():
     """(model, None) atau (None, pesan untuk pengguna)."""
     return _load_model(os.environ.get("AIRBLOOM_MODEL_DIR", str(ROOT / "models" / "disease")),
                        os.environ.get("AIRBLOOM_DATA_DIR", str(ROOT / "data")))
+
+
+@st.cache_resource
+def _load_retriever(data_dir: str, rag_dir: str, embed_kind: str):
+    import json
+
+    from airbloom.rag.corpus import build_corpus
+    from airbloom.rag.llm import load_env
+    from airbloom.rag.retrieval import BM25Retriever, EmbeddingRetriever, HybridRetriever, e5_embedder, hash_embedder
+    chunks = build_corpus(Path(data_dir))
+    bm25 = BM25Retriever(chunks)
+    metrics_path = ROOT / "reports" / "rag" / "metrics.json"
+    metrics = json.loads(metrics_path.read_text(encoding="utf-8")) if metrics_path.is_file() else {}
+    try:
+        if embed_kind == "hash":
+            embed = hash_embedder()
+        else:
+            hf_home = load_env().get("HF_HOME")  # lokasi cache model makna boleh diatur di .env
+            if hf_home:
+                os.environ.setdefault("HF_HOME", hf_home)
+            embed = e5_embedder()
+        emb = EmbeddingRetriever(chunks, embed, Path(rag_dir) / f"{embed_kind}_index.npz")
+    except Exception:  # model makna belum terunduh/terpasang: tetap jalan dengan pencarian kata kunci
+        return bm25, 1e-9  # skor BM25 0 = tidak ada kata yang cocok sama sekali → "belum punya sumber"
+    method = metrics.get("best_method", "embedding")
+    retriever = {"bm25": bm25, "embedding": emb, "hybrid": HybridRetriever(bm25, emb)}.get(method, emb)
+    # ambang dari evaluasi hanya berlaku untuk embedder yang dievaluasi (e5)
+    min_score = metrics.get("min_score", 0.80) if embed_kind == "e5" else 0.0
+    return retriever, min_score
+
+
+def get_assistant():
+    """Master tanaman. Otak dipilih lewat AIRBLOOM_LLM di server (.env); pengguna tidak mengatur apa pun."""
+    from airbloom.rag.assistant import Assistant
+    from airbloom.rag.llm import get_llm_chain
+    retriever, min_score = _load_retriever(os.environ.get("AIRBLOOM_DATA_DIR", str(ROOT / "data")),
+                                           os.environ.get("AIRBLOOM_RAG_DIR", str(ROOT / "models" / "rag")),
+                                           os.environ.get("AIRBLOOM_EMBED", "e5"))
+    if "AIRBLOOM_MIN_SCORE" in os.environ:
+        min_score = float(os.environ["AIRBLOOM_MIN_SCORE"])
+    return Assistant(retriever, get_llm_chain(), min_score)
