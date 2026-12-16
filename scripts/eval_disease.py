@@ -83,13 +83,13 @@ def plot_confusion(cm, ids, present, title, path):
     ax.imshow(norm, cmap=LinearSegmentedColormap.from_list("biru", BLUE_RAMP), vmin=0, vmax=1, aspect="auto")
     ax.set_xticks(range(len(ids)), ids, rotation=60, ha="right", fontsize=7, color=TEXT2)
     ax.set_yticks(range(len(present)), [ids[i] for i in present], fontsize=7, color=TEXT2)
-    for r, i in enumerate(present):
-        j = int(norm[r].argmax())
-        ax.text(j, r, f"{norm[r, j]:.0%}", ha="center", va="center", fontsize=6,
-                color="white" if norm[r, j] > 0.5 else TEXT)
+    for r, i in enumerate(present):  # angka = persen benar (sel diagonal) tiap baris
+        ax.text(i, r, f"{norm[r, i]:.0%}", ha="center", va="center", fontsize=6,
+                color="white" if norm[r, i] > 0.5 else TEXT)
     ax.set_xlabel("Prediksi", color=TEXT)
     ax.set_ylabel("Label sebenarnya", color=TEXT)
-    ax.set_title(title, loc="left", color=TEXT, fontsize=11)
+    ax.set_title(title + "\nAngka = persen foto yang ditebak benar; warna = sebaran tebakan per baris",
+                 loc="left", color=TEXT, fontsize=10)
     for s in ax.spines.values():
         s.set_visible(False)
     fig.tight_layout()
@@ -99,15 +99,16 @@ def plot_confusion(cm, ids, present, title, path):
 
 def plot_coverage(curve, t, path):
     ts = [c[0] for c in curve]
-    fig, ax = plt.subplots(figsize=(7, 4.2))
+    fig, ax = plt.subplots(figsize=(7, 4.6))
     for k, (label, color) in enumerate((("Foto yang dijawab (coverage)", SERIES[0]),
                                         ("Akurasi pada foto yang dijawab", SERIES[1])), start=1):
-        ys = [c[k] for c in curve]
-        ax.plot(ts, ys, color=color, linewidth=2)
-        ax.text(ts[-1] + 0.01, ys[-1], label, color=TEXT, fontsize=8, va="center")
+        # akurasi tidak terdefinisi kalau tidak ada foto yang dijawab: jangan digambar sebagai 0
+        ys = [c[k] if k == 1 or c[1] > 0 else np.nan for c in curve]
+        ax.plot(ts, ys, color=color, linewidth=2, label=label)
     ax.axvline(t, color=TEXT2, linewidth=1, linestyle="--")
     ax.text(t + 0.01, 0.03, f"ambang terpilih = {t:.2f}", color=TEXT2, fontsize=8)
-    ax.set_xlim(0, 1.45)
+    ax.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=2)
+    ax.set_xlim(0, 1)
     ax.set_ylim(0, 1.02)
     ax.set_xlabel("Ambang keyakinan", color=TEXT)
     ax.set_title("PlantDoc (foto lapangan): makin tinggi ambang, makin sedikit foto dijawab",
@@ -124,7 +125,7 @@ def plot_pv_vs_pd(m, path):
     groups = ["Akurasi\nPlantVillage", "Akurasi\nPlantDoc", "Macro-F1\nPlantVillage", "Macro-F1\nPlantDoc"]
     keys = [("pv_test", "accuracy"), ("pd_test", "accuracy"), ("pv_test", "macro_f1"), ("pd_test", "macro_f1")]
     x = np.arange(len(groups))
-    fig, ax = plt.subplots(figsize=(8, 4.2))
+    fig, ax = plt.subplots(figsize=(8, 4.6))
     for k, (mode, label) in enumerate((("unmasked", "Tanpa info jenis tanaman"),
                                        ("masked", "Dengan info jenis tanaman (dipakai aplikasi)"))):
         vals = [m[s][mode][metric] for s, metric in keys]
@@ -133,7 +134,7 @@ def plot_pv_vs_pd(m, path):
     ax.set_xticks(x, groups, fontsize=9, color=TEXT)
     ax.set_ylim(0, 1.12)
     ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0], ["0%", "25%", "50%", "75%", "100%"], color=TEXT2)
-    ax.legend(frameon=False, fontsize=8, loc="upper right")
+    ax.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=2)
     ax.set_title("Foto lab vs foto lapangan", loc="left", color=TEXT, fontsize=11)
     ax.grid(axis="y", color="#e6e6e6", linewidth=0.8)
     ax.set_axisbelow(True)

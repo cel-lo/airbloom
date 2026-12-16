@@ -6,8 +6,8 @@ Desainnya mencakup beberapa subsistem yang masing-masing bisa diuji sendiri, jad
 
 | # | Rencana | Hasil | Status |
 |---|---|---|---|
-| 1 | **Fondasi: basis pengetahuan + Kebunku** | Skema dan validator data tanaman, 20 tanaman pertama beserta panduan bersumber, katalog yang bisa dijelajah per kelompok, Kebunku dengan catatan progres + foto + pengingat siram | Rinci: `2026-12-16-01-fondasi-kebunku.md` |
-| 2 | Deteksi penyakit daun | Pemeriksaan lisensi dataset, notebook training Colab (PlantVillage; PlantDoc sebagai uji lapangan), metrik dan grafik, modul inferensi dengan masking per jenis tanaman dan ambang penolakan, halaman Cek Foto | Belum ditulis |
+| 1 | Fondasi: basis pengetahuan + Kebunku | Skema dan validator data tanaman, 20 tanaman pertama beserta panduan bersumber, katalog yang bisa dijelajah per kelompok, Kebunku dengan catatan progres + foto + pengingat siram | Rinci: `2026-12-16-01-fondasi-kebunku.md` |
+| 2 | **Deteksi penyakit daun** | Pemeriksaan lisensi dataset, training di GPU laptop (PlantVillage; PlantDoc sebagai uji lapangan), metrik dan grafik, modul inferensi dengan masking per jenis tanaman dan ambang penolakan, halaman Cek Foto | Selesai: `2026-12-16-02-deteksi-penyakit.md`, hasil di `reports/disease/RINGKASAN.md` |
 | 3 | Master tanaman (RAG) | Pemotongan dan indeks panduan, pemilih LLM (Ollama/Gemini), konteks dari Kebunku dan cek foto, 50 pertanyaan uji, evaluasi lokal vs API | Belum ditulis |
 | 4 | Rekomendasi | Ekstraksi kriteria dari teks bebas, filter dan pemeringkatan, baseline, 30 deskripsi uji, label relevansi, Precision@5/NDCG | Belum ditulis |
 | 5 | Katalog lengkap + bahan laporan | Katalog 25–35 tanaman, diagram arsitektur dan alur, grafik gabungan, catatan lisensi, ringkasan angka untuk laporan | Belum ditulis |

@@ -1,0 +1,68 @@
+{
+  "threshold": 0.75,
+  "calibration_n": 1424,
+  "pv_test": {
+    "n": 5333,
+    "classes_present": 21,
+    "unmasked": {
+      "accuracy": 0.9936,
+      "macro_f1": 0.9913
+    },
+    "masked": {
+      "accuracy": 0.9942,
+      "macro_f1": 0.9918
+    }
+  },
+  "pd_test": {
+    "n": 136,
+    "classes_present": 16,
+    "unmasked": {
+      "accuracy": 0.3088,
+      "macro_f1": 0.3017
+    },
+    "masked": {
+      "accuracy": 0.4118,
+      "macro_f1": 0.4035
+    }
+  },
+  "rejection": {
+    "pd_test_coverage": 0.1471,
+    "pd_test_accuracy_accepted": 0.5,
+    "wrong_plant_rejected_by_plant": {
+      "cabai": 1.0,
+      "jagung": 1.0,
+      "kentang": 1.0,
+      "stroberi": 0.9922,
+      "tomat": 0.9403
+    }
+  },
+  "ood": {
+    "ood_pv": {
+      "n": 1500,
+      "rejected_by_plant": {
+        "cabai": 0.8,
+        "jagung": 1.0,
+        "kentang": 0.9993,
+        "stroberi": 0.96,
+        "tomat": 0.988
+      }
+    },
+    "ood_pd": {
+      "n": 100,
+      "rejected_by_plant": {
+        "cabai": 1.0,
+        "jagung": 1.0,
+        "kentang": 0.99,
+        "stroberi": 0.97,
+        "tomat": 0.99
+      }
+    }
+  },
+  "latency_ms": {
+    "device": "cpu",
+    "n": 100,
+    "median": 41.801,
+    "p95": 212.2882
+  },
+  "model_size_mb": 16.4174
+}
