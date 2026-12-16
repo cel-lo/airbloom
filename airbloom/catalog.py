@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from airbloom.disease_classes import validate_classes
 from airbloom.kb import Plant, Source, parse_plant, validate_plant
 
 REQUIRED_SECTIONS = ("Menanam", "Menyiram", "Memupuk", "Masalah umum")
@@ -98,4 +99,12 @@ def check_data(data_dir: Path) -> list[str]:
         problems += [f"{pid}: bagian '{t}' tidak ada di panduan." for t in REQUIRED_SECTIONS if t not in titles]
         problems += [f"{pid}: bagian '{s.title}' tidak punya baris Sumber." for s in guide.sections if not s.sources]
         problems += [f"{pid}: bagian '{s.title}' kosong." for s in guide.sections if not s.text]
+    classes_path = data_dir / "disease" / "classes.json"
+    if classes_path.is_file():  # opsional: katalog tanpa model penyakit tetap sah
+        try:
+            raw_classes = json.loads(classes_path.read_text(encoding="utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as e:
+            return problems + [f"disease/classes.json tidak bisa dibaca: {e}"]
+        plants = {p["id"]: p for p in raw if isinstance(p, dict) and isinstance(p.get("id"), str)}
+        problems += validate_classes(raw_classes, plants)
     return problems

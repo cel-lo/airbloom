@@ -1,0 +1,149 @@
+[
+  {
+    "id": "cabai-sehat", "plant_id": "cabai", "name": "Sehat", "healthy": true,
+    "pv_label": "Pepper,_bell___healthy", "plantdoc_folder": "Bell_pepper leaf",
+    "summary": "Daun tampak hijau merata tanpa bercak.",
+    "actions": ["Lanjutkan perawatan rutin dan periksa daun bagian bawah seminggu sekali."],
+    "sources": []
+  },
+  {
+    "id": "cabai-bercak-bakteri", "plant_id": "cabai", "name": "Bercak bakteri", "healthy": false,
+    "pv_label": "Pepper,_bell___Bacterial_spot", "plantdoc_folder": "Bell_pepper leaf spot",
+    "summary": "Bercak kecil basah yang lama-lama berwarna cokelat keunguan dengan pinggir kuning. Biasanya mulai dari daun bawah. Menyebar cepat saat panas, lembap, dan sering hujan.",
+    "actions": ["Buang daun yang bercak dan jangan masukkan ke kompos.", "Siram di pangkal tanaman, jangan membasahi daun.", "Pakai benih atau bibit yang sehat, dan jangan menanam cabai/tomat di tempat yang sama musim berikutnya.", "Jika menyebar luas, tanyakan ke penyuluh pertanian."],
+    "sources": [{"title": "NC State Extension: Bacterial Spot of Pepper and Tomato", "url": "https://content.ces.ncsu.edu/bacterial-spot-of-pepper-and-tomato"}, {"title": "University of Minnesota Extension: Bacterial spot of tomato and pepper", "url": "https://extension.umn.edu/disease-management/bacterial-spot-tomato-and-pepper"}]
+  },
+  {
+    "id": "jagung-sehat", "plant_id": "jagung", "name": "Sehat", "healthy": true,
+    "pv_label": "Corn_(maize)___healthy", "plantdoc_folder": null,
+    "summary": "Daun tampak hijau merata tanpa bercak atau bintil.",
+    "actions": ["Lanjutkan perawatan rutin dan periksa daun bagian bawah seminggu sekali."],
+    "sources": []
+  },
+  {
+    "id": "jagung-bercak-daun-abu", "plant_id": "jagung", "name": "Bercak daun kelabu", "healthy": false,
+    "pv_label": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot", "plantdoc_folder": "Corn Gray leaf spot",
+    "summary": "Bercak sempit memanjang berbentuk persegi panjang, berwarna kelabu kecokelatan, dibatasi tulang daun. Jamurnya bertahan di sisa tanaman musim lalu.",
+    "actions": ["Bersihkan sisa tanaman jagung setelah panen.", "Gilir tanam dengan tanaman selain jagung.", "Pilih varietas yang tahan jika tersedia."],
+    "sources": [{"title": "NC State Extension: Gray Leaf Spot in Corn", "url": "https://content.ces.ncsu.edu/gray-leaf-spot-in-corn"}]
+  },
+  {
+    "id": "jagung-karat", "plant_id": "jagung", "name": "Karat daun", "healthy": false,
+    "pv_label": "Corn_(maize)___Common_rust_", "plantdoc_folder": "Corn rust leaf",
+    "summary": "Bintil kecil berwarna cokelat kemerahan di kedua sisi daun, seperti serbuk karat. Disukai embun tebal dan kelembapan tinggi.",
+    "actions": ["Pilih varietas yang tahan jika tersedia.", "Jaga jarak tanam supaya daun cepat kering.", "Pantau daun muda; biasanya kerugian kecil pada serangan ringan."],
+    "sources": [{"title": "University of Minnesota Extension: Common rust on corn", "url": "https://extension.umn.edu/corn-pest-management/common-rust-corn"}, {"title": "NC State Extension: Major Corn Diseases in North Carolina", "url": "https://content.ces.ncsu.edu/major-corn-diseases-in-north-carolina"}]
+  },
+  {
+    "id": "jagung-hawar-daun", "plant_id": "jagung", "name": "Hawar daun", "healthy": false,
+    "pv_label": "Corn_(maize)___Northern_Leaf_Blight", "plantdoc_folder": "Corn leaf blight",
+    "summary": "Bercak panjang berbentuk cerutu, kelabu kehijauan sampai cokelat muda, sering mulai dari daun bawah dan tidak dibatasi tulang daun.",
+    "actions": ["Pilih varietas yang tahan jika tersedia.", "Bersihkan sisa tanaman setelah panen dan gilir tanam.", "Jika menyebar luas, tanyakan ke penyuluh pertanian."],
+    "sources": [{"title": "NC State Extension: Major Corn Diseases in North Carolina", "url": "https://content.ces.ncsu.edu/major-corn-diseases-in-north-carolina"}]
+  },
+  {
+    "id": "kentang-sehat", "plant_id": "kentang", "name": "Sehat", "healthy": true,
+    "pv_label": "Potato___healthy", "plantdoc_folder": null,
+    "summary": "Daun tampak hijau merata tanpa bercak.",
+    "actions": ["Lanjutkan perawatan rutin dan periksa daun bagian bawah seminggu sekali."],
+    "sources": []
+  },
+  {
+    "id": "kentang-bercak-kering", "plant_id": "kentang", "name": "Bercak kering (early blight)", "healthy": false,
+    "pv_label": "Potato___Early_blight", "plantdoc_folder": "Potato leaf early blight",
+    "summary": "Bercak gelap di daun tua dekat tanah, lama-lama membesar dengan lingkaran-lingkaran seperti papan sasaran.",
+    "actions": ["Petik daun bergejala sejak dini (paling banyak sepertiga daun).", "Beri mulsa di bawah tanaman dan siram di pangkal.", "Pakai bibit umbi yang sehat."],
+    "sources": [{"title": "University of Minnesota Extension: Early blight in tomato and potato", "url": "https://extension.umn.edu/disease-management/early-blight-tomato-and-potato"}]
+  },
+  {
+    "id": "kentang-busuk-daun", "plant_id": "kentang", "name": "Busuk daun (late blight)", "healthy": false,
+    "pv_label": "Potato___Late_blight", "plantdoc_folder": "Potato leaf late blight",
+    "summary": "Bercak besar tidak beraturan berwarna hijau zaitun sampai cokelat, sering mulai dari tepi daun, dan menyebar sangat cepat saat sejuk dan basah. Penyakit ini sangat merusak.",
+    "actions": ["Segera cabut dan buang tanaman yang terserang, jangan dikompos.", "Jangan biarkan daun basah lama; siram di pangkal.", "Pakai bibit sehat dan varietas tahan.", "Hubungi penyuluh pertanian karena penyakit ini cepat menular."],
+    "sources": [{"title": "NC State Extension: Potato Late Blight", "url": "https://content.ces.ncsu.edu/potato-late-blight"}]
+  },
+  {
+    "id": "stroberi-sehat", "plant_id": "stroberi", "name": "Sehat", "healthy": true,
+    "pv_label": "Strawberry___healthy", "plantdoc_folder": "Strawberry leaf",
+    "summary": "Daun tampak hijau merata tanpa bercak.",
+    "actions": ["Lanjutkan perawatan rutin dan periksa daun seminggu sekali."],
+    "sources": []
+  },
+  {
+    "id": "stroberi-hangus-daun", "plant_id": "stroberi", "name": "Hangus daun (leaf scorch)", "healthy": false,
+    "pv_label": "Strawberry___Leaf_scorch", "plantdoc_folder": null,
+    "summary": "Bercak ungu gelap tidak beraturan dengan pinggir yang kabur; jika parah daun tampak seperti terbakar. Menyebar lewat percikan air dan daun yang lama basah.",
+    "actions": ["Buang daun yang terserang dan sisa tanaman.", "Siram di pangkal dan jaga daun cepat kering.", "Jangan menanam terlalu rapat."],
+    "sources": [{"title": "NC State Extension: Leaf Scorch of Strawberry", "url": "https://content.ces.ncsu.edu/leaf-scorch-of-strawberry"}, {"title": "UC IPM: Leaf Scorch of Strawberries", "url": "https://ipm.ucanr.edu/PMG/GARDEN/FRUIT/DISEASE/leafscorch.html"}]
+  },
+  {
+    "id": "tomat-sehat", "plant_id": "tomat", "name": "Sehat", "healthy": true,
+    "pv_label": "Tomato___healthy", "plantdoc_folder": "Tomato leaf",
+    "summary": "Daun tampak hijau merata tanpa bercak atau keriting.",
+    "actions": ["Lanjutkan perawatan rutin dan periksa daun bagian bawah seminggu sekali."],
+    "sources": []
+  },
+  {
+    "id": "tomat-bercak-bakteri", "plant_id": "tomat", "name": "Bercak bakteri", "healthy": false,
+    "pv_label": "Tomato___Bacterial_spot", "plantdoc_folder": "Tomato leaf bacterial spot",
+    "summary": "Bercak kecil gelap dan basah, kadang dengan pinggir kuning. Menyebar cepat saat panas, lembap, dan sering hujan.",
+    "actions": ["Buang daun yang bercak dan jangan masukkan ke kompos.", "Siram di pangkal tanaman, jangan membasahi daun.", "Pakai bibit sehat dan gilir tanam dengan tanaman selain cabai/tomat."],
+    "sources": [{"title": "NC State Extension: Bacterial Spot of Pepper and Tomato", "url": "https://content.ces.ncsu.edu/bacterial-spot-of-pepper-and-tomato"}, {"title": "University of Minnesota Extension: Bacterial spot of tomato and pepper", "url": "https://extension.umn.edu/disease-management/bacterial-spot-tomato-and-pepper"}]
+  },
+  {
+    "id": "tomat-bercak-kering", "plant_id": "tomat", "name": "Bercak kering (early blight)", "healthy": false,
+    "pv_label": "Tomato___Early_blight", "plantdoc_folder": "Tomato Early blight leaf",
+    "summary": "Bercak cokelat kehitaman di daun bawah yang membesar dengan lingkaran-lingkaran seperti papan sasaran.",
+    "actions": ["Petik daun bergejala sejak dini (paling banyak sepertiga daun).", "Beri mulsa di bawah tanaman dan siram di pangkal.", "Jaga jarak tanam supaya daun cepat kering."],
+    "sources": [{"title": "NC State Extension: Early Blight of Tomato", "url": "https://content.ces.ncsu.edu/early-blight-of-tomato"}, {"title": "University of Minnesota Extension: Early blight in tomato and potato", "url": "https://extension.umn.edu/disease-management/early-blight-tomato-and-potato"}]
+  },
+  {
+    "id": "tomat-busuk-daun", "plant_id": "tomat", "name": "Busuk daun (late blight)", "healthy": false,
+    "pv_label": "Tomato___Late_blight", "plantdoc_folder": "Tomato leaf late blight",
+    "summary": "Daun berubah kelabu kehijauan lalu layu dalam waktu singkat, sering disertai busuk besar pada buah. Penyakit ini sangat merusak dan cepat menular.",
+    "actions": ["Segera cabut dan buang tanaman yang terserang, jangan dikompos.", "Jangan biarkan daun basah lama; siram di pangkal.", "Hubungi penyuluh pertanian karena penyakit ini cepat menular."],
+    "sources": [{"title": "UC IPM: Late Blight (Home and Landscape)", "url": "http://ipm.ucanr.edu/PMG/GARDEN/VEGES/DISEASES/lateblight.html"}, {"title": "NC State Extension: Potato Late Blight", "url": "https://content.ces.ncsu.edu/potato-late-blight"}]
+  },
+  {
+    "id": "tomat-jamur-daun", "plant_id": "tomat", "name": "Jamur daun (leaf mold)", "healthy": false,
+    "pv_label": "Tomato___Leaf_Mold", "plantdoc_folder": "Tomato mold leaf",
+    "summary": "Bercak hijau pucat atau kekuningan di permukaan atas daun, dengan lapisan jamur hijau zaitun di bagian bawah daun. Butuh udara sangat lembap.",
+    "actions": ["Perbaiki sirkulasi udara: pangkas daun bawah dan jangan terlalu rapat.", "Siram di pangkal dan hindari daun basah.", "Buang daun yang terserang."],
+    "sources": [{"title": "NC State Extension: Foliar Fungal Diseases on High Tunnel and Greenhouse Tomatoes", "url": "https://content.ces.ncsu.edu/foliar-fungal-diseases-on-high-tunnel-and-greenhouse-tomatoes"}]
+  },
+  {
+    "id": "tomat-bercak-septoria", "plant_id": "tomat", "name": "Bercak septoria", "healthy": false,
+    "pv_label": "Tomato___Septoria_leaf_spot", "plantdoc_folder": "Tomato Septoria leaf spot",
+    "summary": "Banyak bercak kecil bulat berwarna cokelat muda sampai kelabu dengan pinggir cokelat gelap. Menyebar lewat percikan air hujan.",
+    "actions": ["Buang daun bawah yang bercak.", "Beri mulsa supaya tanah tidak memercik ke daun.", "Siram di pangkal dan bersihkan sisa tanaman setelah panen."],
+    "sources": [{"title": "NC State Extension: Septoria Leaf Spot of Tomato", "url": "https://content.ces.ncsu.edu/septoria-leaf-spot-of-tomato"}]
+  },
+  {
+    "id": "tomat-tungau", "plant_id": "tomat", "name": "Tungau laba-laba", "healthy": false,
+    "pv_label": "Tomato___Spider_mites Two-spotted_spider_mite", "plantdoc_folder": null,
+    "summary": "Hama sangat kecil di balik daun. Daun tampak berbintik-bintik kuning pucat lalu keperakan, kadang ada jaring halus di bawah daun.",
+    "actions": ["Periksa bagian bawah daun dengan kaca pembesar.", "Buang daun yang sangat parah.", "Semprot bagian bawah daun dengan air bersih untuk mengurangi tungau.", "Jika berlanjut, tanyakan ke penyuluh pertanian."],
+    "sources": [{"title": "NC State Extension: Pests of Tomato", "url": "https://content.ces.ncsu.edu/insect-and-related-pests-of-vegetables/pests-of-tomato"}]
+  },
+  {
+    "id": "tomat-bercak-target", "plant_id": "tomat", "name": "Bercak target", "healthy": false,
+    "pv_label": "Tomato___Target_Spot", "plantdoc_folder": null,
+    "summary": "Bintik cokelat gelap yang membesar dengan bagian tengah cokelat muda sampai kelabu dan lingkaran gelap. Disukai udara panas dan lembap serta tajuk yang rapat.",
+    "actions": ["Pangkas supaya tajuk tidak terlalu rapat.", "Bersihkan gulma dan sisa tanaman.", "Gilir tanam dengan tanaman selain terong-terongan."],
+    "sources": [{"title": "UF/IFAS EDIS: Target Spot of Tomato in Florida (PP351)", "url": "https://edis.ifas.ufl.edu/pp351"}]
+  },
+  {
+    "id": "tomat-keriting-kuning", "plant_id": "tomat", "name": "Virus keriting kuning", "healthy": false,
+    "pv_label": "Tomato___Tomato_Yellow_Leaf_Curl_Virus", "plantdoc_folder": "Tomato leaf yellow virus",
+    "summary": "Daun muda menguning dan keriting ke atas atau ke bawah, tanaman kerdil dan bunga rontok. Ditularkan oleh kutu kebul (whitefly).",
+    "actions": ["Cabut tanaman yang terserang supaya tidak menular.", "Pasang perangkap lekat kuning untuk memantau kutu kebul.", "Pilih varietas yang tahan dan bibit dari tempat yang bebas virus."],
+    "sources": [{"title": "NC State Extension: Tomato Yellow Leaf Curl Virus", "url": "https://content.ces.ncsu.edu/tomato-yellow-leaf-curl-virus"}, {"title": "UC IPM: Tomato Yellow Leaf Curl", "url": "https://ipm.ucanr.edu/agriculture/tomato/tomato-yellow-leaf-curl/"}]
+  },
+  {
+    "id": "tomat-mosaik", "plant_id": "tomat", "name": "Virus mosaik", "healthy": false,
+    "pv_label": "Tomato___Tomato_mosaic_virus", "plantdoc_folder": "Tomato leaf mosaic virus",
+    "summary": "Daun belang hijau tua dan hijau muda, kadang mengecil atau berubah bentuk. Virus hanya bisa dipastikan lewat uji laboratorium.",
+    "actions": ["Cabut dan buang tanaman yang terserang.", "Cuci tangan dan alat setelah memegang tanaman sakit.", "Pilih benih dari sumber terpercaya dan varietas bertanda tahan ToMV/TMV."],
+    "sources": [{"title": "University of Minnesota Extension: Tomato viruses", "url": "https://extension.umn.edu/disease-management/tomato-viruses"}]
+  }
+]

@@ -60,3 +60,28 @@ def test_broken_data_shows_message_instead_of_crash(tmp_path, monkeypatch):
     monkeypatch.setenv("AIRBLOOM_DATA_DIR", str(data))
     at = run("pages/1_Katalog.py")
     assert any("selada" in e.value for e in at.error)
+
+
+def test_garden_accepts_cek_foto_kind(user_dir):
+    store = GardenStore(user_dir)
+    gp = store.add_plant("tomat", "Tomat", date(2026, 12, 1))
+    store.add_entry(gp, "cek_foto", date(2026, 12, 2), "Cek foto: belum yakin", today=date(2026, 12, 2))
+    assert store.entries(gp)[0].kind == "cek_foto"
+
+
+def test_cek_foto_empty_garden_message():
+    at = run("pages/3_Cek_Foto.py")
+    assert "Tambahkan tanaman ke Kebunku dulu." in texts(at)
+
+
+def test_cek_foto_unsupported_plant_message(user_dir):
+    GardenStore(user_dir).add_plant("selada", "Selada", date(2026, 12, 1))
+    at = run("pages/3_Cek_Foto.py")
+    assert "belum bisa dicek otomatis" in texts(at)
+
+
+def test_cek_foto_without_model_shows_message(user_dir, tmp_path, monkeypatch):
+    monkeypatch.setenv("AIRBLOOM_MODEL_DIR", str(tmp_path / "tidak-ada"))
+    GardenStore(user_dir).add_plant("tomat", "Tomat", date(2026, 12, 1))
+    at = run("pages/3_Cek_Foto.py")
+    assert "Fitur cek foto belum siap di komputer ini." in texts(at)

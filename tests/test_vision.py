@@ -1,0 +1,48 @@
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import torch
+from PIL import Image
+
+from airbloom.vision import build_model, eval_transform
+
+ROOT = Path(__file__).parent.parent
+
+
+def test_build_model_output_shape():
+    model = build_model(21, pretrained=False).eval()
+    with torch.no_grad():
+        assert model(torch.zeros(2, 3, 224, 224)).shape == (2, 21)
+
+
+def test_eval_transform_shape_and_deterministic():
+    img = Image.new("RGB", (400, 300), (10, 200, 30))
+    a, b = eval_transform()(img), eval_transform()(img)
+    assert a.shape == (3, 224, 224)
+    assert torch.equal(a, b)
+
+
+def make_folders(root: Path, splits=("pv_train", "pv_val"), classes=("a", "b"), n=4):
+    for s in splits:
+        for i, c in enumerate(classes):
+            d = root / s / c
+            d.mkdir(parents=True)
+            for k in range(n):
+                Image.new("RGB", (64, 64), (200 * i, 30 * k, 90)).save(d / f"{k}.jpg")
+
+
+def test_train_smoke(tmp_path):
+    make_folders(tmp_path / "data")
+    out = tmp_path / "m"
+    r = subprocess.run([sys.executable, str(ROOT / "scripts/train_disease.py"), "--data", str(tmp_path / "data"),
+                        "--out", str(out), "--epochs-head", "1", "--epochs-full", "1", "--no-pretrained",
+                        "--device", "cpu", "--batch", "4", "--workers", "0", "--classes-from-folders",
+                        "--report-dir", str(tmp_path / "rep")],
+                       capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stderr
+    meta = json.loads((out / "meta.json").read_text(encoding="utf-8"))
+    assert meta["classes"] == ["a", "b"] and meta["threshold"] is None
+    assert (out / "model.pt").is_file()
+    assert len((tmp_path / "rep/train_log.csv").read_text(encoding="utf-8").splitlines()) == 3

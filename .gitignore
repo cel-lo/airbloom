@@ -6,3 +6,5 @@ data/user/
 *.db
 .superpowers/
 .pytest_cache/
+data/raw/
+models/**/*.pt

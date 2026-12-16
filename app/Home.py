@@ -12,9 +12,10 @@ from airbloom.reminders import watering_status  # noqa: E402
 st.set_page_config(page_title="AirBloom", page_icon="🌱")
 st.title("AirBloom")
 st.markdown("Teman merawat tanaman: pilih tanaman yang cocok, catat perkembangannya, dan dapatkan pengingat.")
-c1, c2 = st.columns(2)
+c1, c2, c3 = st.columns(3)
 c1.page_link("pages/1_Katalog.py", label="Jelajahi katalog")
 c2.page_link("pages/2_Kebunku.py", label="Buka Kebunku")
+c3.page_link("pages/3_Cek_Foto.py", label="Cek foto daun")
 
 st.subheader("Pengingat siram")
 catalog, store = get_catalog(), get_store()

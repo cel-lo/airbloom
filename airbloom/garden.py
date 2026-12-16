@@ -10,7 +10,8 @@ from pathlib import Path
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 ENTRY_KINDS = {"catatan": "Catatan", "siram": "Siram", "pupuk": "Pupuk", "pangkas": "Pangkas",
-               "pindah_pot": "Pindah pot", "panen": "Panen", "foto": "Foto progres"}
+               "pindah_pot": "Pindah pot", "panen": "Panen", "foto": "Foto progres",
+               "cek_foto": "Cek foto"}
 MAX_PHOTO_BYTES = 10 * 1024 * 1024
 MAX_PHOTO_SIDE = 1280
 MAX_PHOTO_PIXELS = 50_000_000  # ~foto HP 50 MP; mencegah gambar raksasa menghabiskan memori
@@ -47,7 +48,7 @@ class Entry:
     photo_path: str | None
 
 
-def _to_jpeg(photo: bytes) -> bytes:
+def normalize_photo(photo: bytes) -> bytes:
     if len(photo) > MAX_PHOTO_BYTES:
         raise GardenError("Foto terlalu besar. Maksimal 10 MB.")
     try:
@@ -117,7 +118,7 @@ class GardenStore:
             raise GardenError("Tanggal catatan tidak boleh sebelum tanggal mulai tanam.")
         rel = None
         if photo is not None:
-            jpeg = _to_jpeg(photo)
+            jpeg = normalize_photo(photo)
             rel = f"photos/{uuid.uuid4().hex}.jpg"
             (self.root / rel).write_bytes(jpeg)
         try:

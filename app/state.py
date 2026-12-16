@@ -30,3 +30,21 @@ def get_catalog() -> Catalog:
 
 def get_store() -> GardenStore:
     return GardenStore(Path(os.environ.get("AIRBLOOM_USER_DIR", ROOT / "data" / "user")))
+
+
+@st.cache_resource
+def _load_model(model_dir: str, data_dir: str):
+    from airbloom.disease import DiseaseModel, ModelNotReady
+    from airbloom.disease_classes import load_classes
+    try:
+        return DiseaseModel.load(Path(model_dir), load_classes(Path(data_dir))), None
+    except (ModelNotReady, ImportError):
+        return None, "Fitur cek foto belum siap di komputer ini."
+    except ValueError as e:
+        return None, f"Fitur cek foto belum siap: {e}"
+
+
+def get_disease_model():
+    """(model, None) atau (None, pesan untuk pengguna)."""
+    return _load_model(os.environ.get("AIRBLOOM_MODEL_DIR", str(ROOT / "models" / "disease")),
+                       os.environ.get("AIRBLOOM_DATA_DIR", str(ROOT / "data")))

@@ -28,7 +28,7 @@ if plant:
 
 with st.form("catat", clear_on_submit=True):
     st.markdown("**Catat perkembangan**")
-    kind = st.selectbox("Jenis", list(ENTRY_KINDS), format_func=ENTRY_KINDS.get)
+    kind = st.selectbox("Jenis", [k for k in ENTRY_KINDS if k != "cek_foto"], format_func=ENTRY_KINDS.get)
     on = st.date_input("Tanggal", value=date.today(), min_value=gp.started_on, max_value=date.today())
     note = st.text_area("Catatan", placeholder="contoh: muncul daun baru, ada bercak kuning")
     photo = st.file_uploader("Foto (opsional)", type=["jpg", "jpeg", "png"])
