@@ -42,6 +42,8 @@ def _load_model(model_dir: str, data_dir: str):
         return None, "Fitur cek foto belum siap di komputer ini."
     except ValueError as e:
         return None, f"Fitur cek foto belum siap: {e}"
+    except Exception:  # file model rusak/setengah tertulis atau arsitektur tidak cocok
+        return None, "Fitur cek foto belum siap: file model rusak. Latih ulang atau salin ulang modelnya."
 
 
 def get_disease_model():

@@ -48,10 +48,10 @@ class ImageListDataset(torch.utils.data.Dataset):
         return len(self.items)
 
     def __getitem__(self, i):
-        from PIL import Image
+        from PIL import Image, ImageOps
         path, label = self.items[i]
         with Image.open(path) as im:
-            return self.transform(im.convert("RGB")), label
+            return self.transform(ImageOps.exif_transpose(im).convert("RGB")), label
 
 
 def batches(ds, batch_size: int, shuffle: bool, threads: int, seed: int = 42):

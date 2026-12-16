@@ -24,7 +24,7 @@ from PIL import Image  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from airbloom.disease import DiseaseModel, masked_probs  # noqa: E402
+from airbloom.disease import DiseaseModel, score  # noqa: E402
 from airbloom.disease_classes import load_classes  # noqa: E402
 from airbloom.metrics import (accuracy, choose_threshold, confusion, coverage_curve,  # noqa: E402
                               macro_f1, per_class_prf)
@@ -51,12 +51,9 @@ def logits_for(model, items, device, batch=64):
 
 
 def masked_pred(model, logits, plant_ids):
-    preds, confs = [], []
-    for row, pid in zip(logits, plant_ids):
-        p = masked_probs(row, model.allowed(pid))
-        preds.append(int(p.argmax()))
-        confs.append(float(p.max()))
-    return np.array(preds), np.array(confs)
+    """Prediksi dan keyakinan persis seperti aplikasi (airbloom.disease.score)."""
+    out = [score(row, model.allowed(pid)) for row, pid in zip(logits, plant_ids)]
+    return np.array([p for p, _ in out], dtype=int), np.array([c for _, c in out])
 
 
 def summarize(model, logits, y):
@@ -188,17 +185,26 @@ def main(argv=None):
     # 3. Penolakan dan OOD.
     _, _, pd_l, pd_y, pd_pred, pd_conf = figs["pd_test"]
     acc = pd_conf >= t
-    wrong_plants = [plants[(plants.index(classes[i].plant_id) + 1) % len(plants)] for i in pd_y]
-    _, wrong_conf = masked_pred(model, pd_l, wrong_plants)
+    # Foto PlantDoc diperiksa sebagai tiap tanaman lain (bukan tanaman aslinya): berapa persen ditolak.
+    true_plants = np.array([classes[i].plant_id for i in pd_y])
+    wrong = {}
+    for wp in plants:
+        other = true_plants != wp
+        if other.any():
+            _, c = masked_pred(model, pd_l[other], [wp] * int(other.sum()))
+            wrong[wp] = float((c < t).mean())
     metrics["rejection"] = {
         "pd_test_coverage": float(acc.mean()) if len(acc) else 0.0,
         "pd_test_accuracy_accepted": float((pd_pred == pd_y)[acc].mean()) if acc.any() else 0.0,
-        "pd_test_wrong_plant_rejected": float((wrong_conf < t).mean()) if len(wrong_conf) else 0.0}
+        "wrong_plant_rejected_by_plant": wrong}
     metrics["ood"] = {}
     for name in ("ood_pv", "ood_pd"):
         l, _ = logits_for(model, flat_items(args.data / name), dev)
-        _, conf = masked_pred(model, l, ["tomat"] * len(l))
-        metrics["ood"][name] = {"n": int(len(l)), "rejected": float((conf < t).mean()) if len(l) else 0.0}
+        by_plant = {}
+        for pl in plants:
+            _, conf = masked_pred(model, l, [pl] * len(l))
+            by_plant[pl] = float((conf < t).mean()) if len(l) else 0.0
+        metrics["ood"][name] = {"n": int(len(l)), "rejected_by_plant": by_plant}
 
     # 4. Latensi di CPU, seperti di laptop demo.
     model.model.to("cpu")
@@ -247,11 +253,18 @@ def main(argv=None):
         "", f"**Ambang penolakan:** {t:.2f}, dipilih dari {m['calibration_n']} foto PlantDoc train (kalibrasi).", "",
         f"- PlantDoc test: {m['rejection']['pd_test_coverage']:.1%} foto dijawab, akurasi pada yang dijawab "
         f"{m['rejection']['pd_test_accuracy_accepted']:.1%}.",
-        f"- Foto PlantDoc diperiksa dengan jenis tanaman yang salah: {m['rejection']['pd_test_wrong_plant_rejected']:.1%} ditolak.",
-        *(f"- Daun tanaman lain ({k}, n={v['n']}) diperiksa sebagai tomat: {v['rejected']:.1%} ditolak."
-          for k, v in m["ood"].items()),
+        "", "**Penolakan per tanaman yang dipilih pengguna** (persen foto yang dijawab \"belum yakin\"):", "",
+        "| Diperiksa sebagai | Foto PlantDoc tanaman lain | Daun tanaman lain (PV) | Daun tanaman lain (PlantDoc) |",
+        "|---|---|---|---|",
+        *(f"| {pl} | {m['rejection']['wrong_plant_rejected_by_plant'].get(pl, 0):.1%} | "
+          f"{m['ood']['ood_pv']['rejected_by_plant'][pl]:.1%} | {m['ood']['ood_pd']['rejected_by_plant'][pl]:.1%} |"
+          for pl in plants),
+        "", f"Daun tanaman lain: PV n={m['ood']['ood_pv']['n']}, PlantDoc n={m['ood']['ood_pd']['n']}. "
+        "Keyakinan dihitung atas semua 21 kelas, jadi tidak bergantung pada jumlah kelas tiap tanaman.", "",
         f"- Waktu per foto di CPU: median {m['latency_ms']['median']:.0f} ms, p95 {m['latency_ms']['p95']:.0f} ms. "
-        f"Ukuran model {m['model_size_mb']:.1f} MB.", "",
+        f"Ukuran model {m['model_size_mb']:.1f} MB. (Hanya waktu model; belum termasuk membaca dan mengecilkan foto.)",
+        "", f"Macro-F1 PlantDoc dirata-rata atas {m['pd_test']['classes_present']} kelas yang ada di PlantDoc test; "
+        "lima kelas tidak punya padanan PlantDoc.", "",
         "## Contoh salah di PlantDoc test", "", "| File | Label | Prediksi | Keyakinan |", "|---|---|---|---|",
         *(f"| {a} | {b} | {c} | {d:.0%} |" for a, b, c, d in fails), "",
         "Grafik: `pv_vs_pd.png`, `confusion_pv.png`, `confusion_pd.png`, `coverage_pd.png`. "

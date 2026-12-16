@@ -5,7 +5,7 @@ import pytest
 import torch
 from PIL import Image
 
-from airbloom.disease import DiseaseModel, ModelNotReady, masked_probs
+from airbloom.disease import DiseaseModel, ModelNotReady, masked_probs, score
 from airbloom.disease_classes import DiseaseClass
 from airbloom.vision import build_model
 
@@ -49,7 +49,7 @@ def test_diagnose_unsupported_plant():
 
 
 def test_diagnose_ok_top3_only_from_plant():
-    d = FakeModel([3.0, 0.0, 50.0, 40.0, 30.0, 0.0]).diagnose(IMG, "cabai")
+    d = FakeModel([60.0, 0.0, 50.0, 40.0, 30.0, 0.0]).diagnose(IMG, "cabai")
     assert d.status == "ok"
     assert [c.id for c, _ in d.top] == ["cabai-bercak", "cabai-sehat"]
     assert sum(p for _, p in d.top) == pytest.approx(1.0)
@@ -88,3 +88,17 @@ def test_preprocess_handles_rgba_gray_tiny(tmp_path):
     for img in (Image.new("RGBA", (300, 300)), Image.new("L", (300, 300)), Image.new("RGB", (10, 10))):
         assert m.logits(img).shape == (len(CLASSES),)
     assert m.diagnose(Image.new("RGB", (10, 10)), "tomat").status in ("ok", "uncertain")
+
+
+def test_score_confidence_uses_all_classes_not_plant_count():
+    # Daun yang jelas mirip tomat, diperiksa sebagai cabai (2 kelas): peluang dalam cabai >= 0.5,
+    # tapi keyakinan dihitung atas semua kelas sehingga rendah.
+    logits = np.array([0.0, 0.0, 10.0, 9.0, 8.0, 7.0])
+    pred, conf = score(logits, [0, 1])
+    assert pred in (0, 1) and conf < 0.01
+
+
+def test_two_class_plant_can_be_uncertain():
+    d = FakeModel([0.0, 0.0, 10.0, 9.0, 8.0, 7.0], threshold=0.5).diagnose(IMG, "cabai")
+    assert d.status == "uncertain"
+    assert sum(p for _, p in d.top) == pytest.approx(1.0)

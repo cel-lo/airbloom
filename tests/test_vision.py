@@ -63,3 +63,13 @@ def test_batches_cover_every_item_once():
     assert torch.cat([y for _, y in plain]).tolist() == list(range(10))
     mixed = torch.cat([y for _, y in batches(Fake(), 4, True, 3, seed=1)]).tolist()
     assert sorted(mixed) == list(range(10)) and mixed != list(range(10))
+
+
+def test_dataset_applies_exif_orientation(tmp_path):
+    from torchvision import transforms
+    from airbloom.vision import ImageListDataset
+    exif = Image.Exif()
+    exif[0x0112] = 6  # diputar 90°: foto HP tegak
+    Image.new("RGB", (40, 20), "green").save(tmp_path / "a.jpg", exif=exif)
+    x, _ = ImageListDataset([(tmp_path / "a.jpg", 0)], transforms.ToTensor())[0]
+    assert tuple(x.shape[1:]) == (40, 20)

@@ -82,6 +82,7 @@ def main(argv=None):
     model = build_model(len(class_ids), pretrained=not args.no_pretrained).to(device)
     scaler = torch.amp.GradScaler(device.type, enabled=device.type == "cuda")
     args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "meta.json").unlink(missing_ok=True)  # meta lama tidak boleh dipasangkan dengan bobot baru
     args.report_dir.mkdir(parents=True, exist_ok=True)
     log_rows, best, stale, epochs_run = [], -1.0, 0, 0
     phases = [("head", args.epochs_head, 1e-3), ("full", args.epochs_full, 3e-4)]
@@ -105,7 +106,9 @@ def main(argv=None):
             print("epoch {} [{}] train_loss {} val_loss {} val_acc {} val_macro_f1 {} ({}s)".format(*row), flush=True)
             if f1 > best:
                 best, stale = f1, 0
-                torch.save(model.state_dict(), args.out / "model.pt")
+                tmp = args.out / "model.pt.tmp"  # tulis dulu ke file sementara supaya model.pt tidak pernah setengah jadi
+                torch.save(model.state_dict(), tmp)
+                os.replace(tmp, args.out / "model.pt")
             else:
                 stale += 1
                 if phase == "full" and stale >= args.patience:

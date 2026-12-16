@@ -37,6 +37,8 @@ def test_eval_end_to_end_tiny(tmp_path):
     metrics = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
     for key in ("pv_test", "pd_test", "threshold", "ood", "latency_ms", "rejection"):
         assert key in metrics
+    assert set(metrics["ood"]["ood_pv"]["rejected_by_plant"]) == {"cabai", "tomat"}
+    assert set(metrics["rejection"]["wrong_plant_rejected_by_plant"]) == {"cabai", "tomat"}
     assert json.loads((model_dir / "meta.json").read_text(encoding="utf-8"))["threshold"] is not None
     for name in ("per_class.csv", "confusion_pv.png", "confusion_pd.png", "coverage_pd.png", "pv_vs_pd.png",
                  "RINGKASAN.md", "model_meta.json"):

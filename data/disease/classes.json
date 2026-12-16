@@ -102,7 +102,7 @@
     "pv_label": "Tomato___Late_blight", "plantdoc_folder": "Tomato leaf late blight",
     "summary": "Daun berubah kelabu kehijauan lalu layu dalam waktu singkat, sering disertai busuk besar pada buah. Penyakit ini sangat merusak dan cepat menular.",
     "actions": ["Segera cabut dan buang tanaman yang terserang, jangan dikompos.", "Jangan biarkan daun basah lama; siram di pangkal.", "Hubungi penyuluh pertanian karena penyakit ini cepat menular."],
-    "sources": [{"title": "UC IPM: Late Blight (Home and Landscape)", "url": "http://ipm.ucanr.edu/PMG/GARDEN/VEGES/DISEASES/lateblight.html"}, {"title": "NC State Extension: Potato Late Blight", "url": "https://content.ces.ncsu.edu/potato-late-blight"}]
+    "sources": [{"title": "UC IPM: Late Blight (Home and Landscape)", "url": "https://ipm.ucanr.edu/home-and-landscape/late-blight/"}, {"title": "NC State Extension: Potato Late Blight", "url": "https://content.ces.ncsu.edu/potato-late-blight"}]
   },
   {
     "id": "tomat-jamur-daun", "plant_id": "tomat", "name": "Jamur daun (leaf mold)", "healthy": false,
@@ -122,7 +122,7 @@
     "id": "tomat-tungau", "plant_id": "tomat", "name": "Tungau laba-laba", "healthy": false,
     "pv_label": "Tomato___Spider_mites Two-spotted_spider_mite", "plantdoc_folder": null,
     "summary": "Hama sangat kecil di balik daun. Daun tampak berbintik-bintik kuning pucat lalu keperakan, kadang ada jaring halus di bawah daun.",
-    "actions": ["Periksa bagian bawah daun dengan kaca pembesar.", "Buang daun yang sangat parah.", "Semprot bagian bawah daun dengan air bersih untuk mengurangi tungau.", "Jika berlanjut, tanyakan ke penyuluh pertanian."],
+    "actions": ["Periksa bagian bawah daun dengan kaca pembesar.", "Buang daun yang sangat parah.", "Jika berlanjut, tanyakan ke penyuluh pertanian."],
     "sources": [{"title": "NC State Extension: Pests of Tomato", "url": "https://content.ces.ncsu.edu/insect-and-related-pests-of-vegetables/pests-of-tomato"}]
   },
   {
@@ -130,7 +130,7 @@
     "pv_label": "Tomato___Target_Spot", "plantdoc_folder": null,
     "summary": "Bintik cokelat gelap yang membesar dengan bagian tengah cokelat muda sampai kelabu dan lingkaran gelap. Disukai udara panas dan lembap serta tajuk yang rapat.",
     "actions": ["Pangkas supaya tajuk tidak terlalu rapat.", "Bersihkan gulma dan sisa tanaman.", "Gilir tanam dengan tanaman selain terong-terongan."],
-    "sources": [{"title": "UF/IFAS EDIS: Target Spot of Tomato in Florida (PP351)", "url": "https://edis.ifas.ufl.edu/pp351"}]
+    "sources": [{"title": "UF/IFAS EDIS: Target Spot of Tomato in Florida (PP351)", "url": "https://ask.ifas.ufl.edu/en/publication/PP351"}]
   },
   {
     "id": "tomat-keriting-kuning", "plant_id": "tomat", "name": "Virus keriting kuning", "healthy": false,

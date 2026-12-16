@@ -35,6 +35,15 @@ def masked_probs(logits: np.ndarray, allowed: list[int]) -> np.ndarray:
     return out
 
 
+def score(logits: np.ndarray, allowed: list[int]) -> tuple[int, float]:
+    """Kelas terbaik di antara kelas tanaman, dan keyakinannya atas SEMUA kelas.
+    Keyakinan tidak dihitung ulang di dalam kelas tanaman: tanaman dengan 2 kelas tidak otomatis >= 50%,
+    jadi foto yang tidak mirip daun tanaman itu tetap bisa ditolak."""
+    full = masked_probs(logits, list(range(len(logits))))
+    best = max(allowed, key=lambda i: full[i])
+    return best, float(full[best])
+
+
 class DiseaseModel:
     def __init__(self, model, classes: list[DiseaseClass], threshold: float | None):
         self.model = model
@@ -72,10 +81,11 @@ class DiseaseModel:
         allowed = self.allowed(plant_id)
         if not allowed:
             return Diagnosis("unsupported", (), MSG_UNSUPPORTED)
-        probs = masked_probs(self.logits(img), allowed)
+        logits = self.logits(img)
+        probs = masked_probs(logits, allowed)
         order = sorted(allowed, key=lambda i: -probs[i])[:3]
         top = tuple((self.classes[i], float(probs[i])) for i in order)
-        best, p = top[0]
-        if p < self.threshold:
+        best = top[0][0]
+        if score(logits, allowed)[1] < self.threshold:
             return Diagnosis("uncertain", top, MSG_UNCERTAIN)
         return Diagnosis("ok", top, MSG_HEALTHY if best.healthy else f"Kemungkinan besar: {best.name}.")

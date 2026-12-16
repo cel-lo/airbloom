@@ -85,3 +85,16 @@ def test_cek_foto_without_model_shows_message(user_dir, tmp_path, monkeypatch):
     GardenStore(user_dir).add_plant("tomat", "Tomat", date(2026, 12, 1))
     at = run("pages/3_Cek_Foto.py")
     assert "Fitur cek foto belum siap di komputer ini." in texts(at)
+
+
+def test_cek_foto_corrupt_model_shows_message(user_dir, tmp_path, monkeypatch):
+    import json
+    model_dir = tmp_path / "rusak"
+    model_dir.mkdir()
+    (model_dir / "model.pt").write_bytes(b"setengah tertulis")
+    ids = [c["id"] for c in json.loads((APP.parent / "data/disease/classes.json").read_text(encoding="utf-8"))]
+    (model_dir / "meta.json").write_text(json.dumps({"classes": sorted(ids), "threshold": 0.5}), encoding="utf-8")
+    monkeypatch.setenv("AIRBLOOM_MODEL_DIR", str(model_dir))
+    GardenStore(user_dir).add_plant("tomat", "Tomat", date(2026, 12, 1))
+    at = run("pages/3_Cek_Foto.py")
+    assert "belum siap" in texts(at)
