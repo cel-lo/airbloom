@@ -1,0 +1,38 @@
+[
+  {
+    "id": "selada",
+    "local_name": "Selada",
+    "scientific_name": "Lactuca sativa",
+    "aliases": ["lettuce"],
+    "group": "sayur_daun",
+    "locations": ["pot_balkon"],
+    "lights": ["sedang", "tinggi"],
+    "water_interval_days": 1,
+    "difficulty": 1,
+    "days_to_harvest": 40,
+    "mature_size_cm": 25,
+    "heat_tolerance": "low",
+    "season_notes": {},
+    "common_problems": ["busuk daun"],
+    "supported_by_disease_model": false,
+    "sources": [{"title": "Contoh", "url": "https://example.org/selada"}]
+  },
+  {
+    "id": "cabai-rawit",
+    "local_name": "Cabai rawit",
+    "scientific_name": "Capsicum frutescens",
+    "aliases": ["cabe rawit"],
+    "group": "sayur_buah",
+    "locations": ["pot_balkon", "pekarangan"],
+    "lights": ["tinggi"],
+    "water_interval_days": 2,
+    "difficulty": 2,
+    "days_to_harvest": 90,
+    "mature_size_cm": 100,
+    "heat_tolerance": "high",
+    "season_notes": {"hujan": "Jaga drainase."},
+    "common_problems": ["kutu daun"],
+    "supported_by_disease_model": false,
+    "sources": [{"title": "Contoh", "url": "https://example.org/cabai"}]
+  }
+]
