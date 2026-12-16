@@ -1,0 +1,4 @@
+{
+  "otak-B": "ollama:qwen2.5:3b",
+  "otak-A": "ollama:qwen2.5:7b"
+}
