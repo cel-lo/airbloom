@@ -1,0 +1,54 @@
+import sys
+from datetime import date
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import streamlit as st  # noqa: E402
+
+from state import get_catalog, get_store  # noqa: E402
+
+from airbloom.garden import ENTRY_KINDS, GardenError  # noqa: E402
+from airbloom.reminders import format_date, watering_status  # noqa: E402
+
+st.title("Kebunku")
+catalog, store = get_catalog(), get_store()
+plants = store.list_plants()
+if not plants:
+    st.info("Kebunku masih kosong. Tambahkan tanaman dari Katalog.")
+    st.stop()
+
+gp = st.selectbox("Tanaman", plants, format_func=lambda p: p.nickname)
+plant = catalog.get(gp.plant_id)
+entries = store.entries(gp.id)
+st.subheader(gp.nickname)
+st.caption(f"{plant.local_name if plant else gp.plant_id} · mulai tanam {format_date(gp.started_on)}")
+if plant:
+    status = watering_status(plant, gp, entries, date.today())
+    (st.warning if status.days_overdue else st.info)(status.message)
+
+with st.form("catat", clear_on_submit=True):
+    st.markdown("**Catat perkembangan**")
+    kind = st.selectbox("Jenis", list(ENTRY_KINDS), format_func=ENTRY_KINDS.get)
+    on = st.date_input("Tanggal", value=date.today(), min_value=gp.started_on, max_value=date.today())
+    note = st.text_area("Catatan", placeholder="contoh: muncul daun baru, ada bercak kuning")
+    photo = st.file_uploader("Foto (opsional)", type=["jpg", "jpeg", "png"])
+    if st.form_submit_button("Simpan"):
+        try:
+            store.add_entry(gp.id, kind, on, note, photo.getvalue() if photo else None)
+            st.rerun()
+        except GardenError as e:
+            st.error(str(e))
+
+st.markdown("**Riwayat**")
+if not entries:
+    st.caption("Belum ada catatan.")
+for e in entries:
+    st.markdown(f"**{format_date(e.on)} · {ENTRY_KINDS[e.kind]}**" + (f"  \n{e.note}" if e.note else ""))
+    if e.photo_path:
+        st.image(str(store.root / e.photo_path), width=320)
+
+with st.expander("Hapus tanaman ini"):
+    st.warning("Semua catatan dan foto tanaman ini akan ikut terhapus dan tidak bisa dikembalikan.")
+    if st.checkbox("Saya yakin", key=f"yakin-{gp.id}") and st.button("Hapus"):
+        store.remove_plant(gp.id)
+        st.rerun()

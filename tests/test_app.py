@@ -1,0 +1,52 @@
+from datetime import date
+from pathlib import Path
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from airbloom.garden import GardenStore
+
+APP = Path(__file__).resolve().parents[1] / "app"
+
+
+@pytest.fixture(autouse=True)
+def user_dir(tmp_path, monkeypatch):
+    monkeypatch.setenv("AIRBLOOM_USER_DIR", str(tmp_path))
+    return tmp_path
+
+
+def run(page):
+    at = AppTest.from_file(str(APP / page), default_timeout=30)
+    at.run()
+    assert not at.exception, at.exception
+    return at
+
+
+def texts(at):
+    return " ".join(m.value for m in [*at.markdown, *at.caption, *at.info, *at.subheader, *at.warning, *at.error])
+
+
+def test_home_runs_without_exception():
+    run("Home.py")
+
+
+def test_catalog_search_filters_results():
+    at = run("pages/1_Katalog.py")
+    at.text_input(key="cari").input("cabe").run()
+    names = [s.value for s in at.subheader]
+    assert names == ["Cabai"]
+
+
+def test_kebunku_empty_state():
+    at = run("pages/2_Kebunku.py")
+    assert "Kebunku masih kosong. Tambahkan tanaman dari Katalog." in texts(at)
+
+
+def test_kebunku_shows_entry_after_add(user_dir):
+    store = GardenStore(user_dir)
+    gp = store.add_plant("selada", "Selada balkon", date(2026, 12, 1))
+    store.add_entry(gp, "catatan", date(2026, 12, 2), "daun pertama muncul", today=date(2026, 12, 2))
+    at = run("pages/2_Kebunku.py")
+    body = texts(at)
+    assert "daun pertama muncul" in body
+    assert "menyiram" in body.lower()
