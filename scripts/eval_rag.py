@@ -183,6 +183,9 @@ def write_summary(m: dict, out: Path):
         L.append(f"| {name} | {r['hit@1']:.0%} | {r['hit@3']:.0%} | {r['hit@5']:.0%} | {r['mrr']:.2f} |")
     L += ["", f"Metode terpilih untuk aplikasi: **{m['best_method']}** (hit@3 tertinggi, lalu MRR). "
           f"Ambang \"belum punya sumber\": **{m['min_score']:.3f}**.", "",
+          f"Skor teratas terendah untuk pertanyaan dalam cakupan: {m['score_gap']['in_min'] or 0:.3f}; "
+          f"skor teratas tertinggi untuk pertanyaan di luar cakupan: {m['score_gap']['out_max'] or 0:.3f}. "
+          "Makin kecil jaraknya, makin rapuh penolakannya.", "",
           "Batasan: ambang dipilih dari set uji yang sama (datanya kecil), jadi angkanya cenderung optimistis.",
           "", "## Jawaban per otak", "",
           "| Otak | Di luar cakupan ditolak | Dosis → templat | Dijawab | Menyebut sumber | Pola dosis | Median | p95 | Kata (median) |",
@@ -218,8 +221,9 @@ def run(data_dir: Path, questions_path: Path, out: Path, embed, brains: list, ca
     retrievers = {"bm25": bm25, "embedding": emb, "hybrid": HybridRetriever(bm25, emb)}
     ret = {n: retrieval_metrics(r, questions) for n, r in retrievers.items()}
     best = max(ret, key=lambda n: (ret[n]["hit@3"], ret[n]["mrr"]))
-    min_score = choose_min_score(top_scores(retrievers[best], questions, GRADED),
-                                 top_scores(retrievers[best], questions, ("di_luar",)))
+    s_in = top_scores(retrievers[best], questions, GRADED)
+    s_out = top_scores(retrievers[best], questions, ("di_luar",))
+    min_score = choose_min_score(s_in, s_out)
     catalog = Catalog.load(data_dir)
     answers, all_rows, skipped = {}, {}, []
     for brain in brains:
@@ -236,7 +240,8 @@ def run(data_dir: Path, questions_path: Path, out: Path, embed, brains: list, ca
         fname = "answers_" + re.sub(r"[^a-z0-9.]+", "-", brain.name.lower()) + ".jsonl"
         (out / fname).write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows), encoding="utf-8")
     m = {"n_questions": len(questions), "n_chunks": len(chunks), "retrieval": ret, "best_method": best,
-         "min_score": min_score, "answers": answers, "skipped_brains": skipped}
+         "min_score": min_score,
+         "score_gap": {"in_min": min(s_in, default=None), "out_max": max(s_out, default=None)}, "answers": answers, "skipped_brains": skipped}
     if all_rows:
         write_manual_sheet(all_rows, out)
     (out / "metrics.json").write_text(json.dumps(m, indent=2, ensure_ascii=False), encoding="utf-8")
