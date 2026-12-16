@@ -84,3 +84,10 @@ def test_parse_plant_returns_typed_plant():
     assert plant.id == "cabai-rawit"
     assert plant.locations == ("pot_balkon", "pekarangan")
     assert plant.sources[0].url == "https://example.org/cabai"
+
+
+def test_difficulty_accepts_null_when_unknown():
+    raw = valid_raw()
+    raw["difficulty"] = None
+    assert validate_plant(raw) == []
+    assert parse_plant(raw).difficulty is None

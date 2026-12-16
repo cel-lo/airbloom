@@ -28,7 +28,7 @@ class Plant:
     locations: tuple[str, ...]
     lights: tuple[str, ...]
     water_interval_days: int | None
-    difficulty: int
+    difficulty: int | None
     days_to_harvest: int | None
     mature_size_cm: int | None
     heat_tolerance: str
@@ -70,8 +70,8 @@ def validate_plant(raw: dict) -> list[str]:
     for key in ("water_interval_days", "days_to_harvest", "mature_size_cm"):
         if not _opt_pos_int(raw.get(key)):
             errors.append(f"{key} harus bilangan bulat positif atau null.")
-    if raw.get("difficulty") not in (1, 2, 3) or isinstance(raw.get("difficulty"), bool):
-        errors.append("tingkat kesulitan harus 1, 2, atau 3.")
+    if raw.get("difficulty") not in (None, 1, 2, 3) or isinstance(raw.get("difficulty"), bool):
+        errors.append("tingkat kesulitan harus 1, 2, 3, atau null jika belum diketahui.")
     if raw.get("heat_tolerance") not in LEVELS:
         errors.append(f"heat_tolerance harus salah satu dari {LEVELS}.")
     notes = raw.get("season_notes", {})
@@ -98,7 +98,7 @@ def parse_plant(raw: dict) -> Plant:
         id=raw["id"], local_name=raw["local_name"], scientific_name=raw["scientific_name"],
         aliases=tuple(raw.get("aliases", [])), group=raw["group"],
         locations=tuple(raw["locations"]), lights=tuple(raw["lights"]),
-        water_interval_days=raw.get("water_interval_days"), difficulty=raw["difficulty"],
+        water_interval_days=raw.get("water_interval_days"), difficulty=raw.get("difficulty"),
         days_to_harvest=raw.get("days_to_harvest"), mature_size_cm=raw.get("mature_size_cm"),
         heat_tolerance=raw["heat_tolerance"], season_notes=dict(raw.get("season_notes", {})),
         common_problems=tuple(raw.get("common_problems", [])),

@@ -1,0 +1,767 @@
+[
+  {
+    "id": "cabai",
+    "local_name": "Cabai",
+    "scientific_name": "Capsicum annuum",
+    "aliases": [
+      "cabe",
+      "cabai merah",
+      "cabai keriting",
+      "cabai besar",
+      "paprika"
+    ],
+    "group": "sayur_buah",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "tinggi"
+    ],
+    "water_interval_days": 1,
+    "difficulty": 1,
+    "days_to_harvest": 75,
+    "mature_size_cm": 112,
+    "heat_tolerance": "high",
+    "season_notes": {
+      "hujan": "Curah hujan tinggi membuat cabai mudah terserang penyakit jamur.",
+      "kemarau": "Saat terik, jangan biarkan media kering; siram ke media, bukan ke daun."
+    },
+    "common_problems": [
+      "thrips",
+      "kutu kebul",
+      "kutu daun",
+      "lalat buah",
+      "antraknosa",
+      "virus kuning",
+      "layu fusarium",
+      "layu bakteri"
+    ],
+    "supported_by_disease_model": true,
+    "sources": [
+      {
+        "title": "BPTP Jakarta (2016). Budidaya Cabe di Perkotaan: Sebuah Panduan Teknis",
+        "url": "https://repository.pertanian.go.id/bitstreams/6e6468c8-818e-45c2-94be-717b93a88dc5/download"
+      },
+      {
+        "title": "NC State Extension Plant Toolbox: Capsicum annuum",
+        "url": "https://plants.ces.ncsu.edu/plants/capsicum-annuum/"
+      }
+    ]
+  },
+  {
+    "id": "tomat",
+    "local_name": "Tomat",
+    "scientific_name": "Solanum lycopersicum",
+    "group": "sayur_buah",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "tinggi"
+    ],
+    "water_interval_days": 1,
+    "difficulty": 3,
+    "days_to_harvest": null,
+    "mature_size_cm": 305,
+    "heat_tolerance": "unknown",
+    "common_problems": [
+      "busuk ujung buah",
+      "hawar daun (early/late blight)",
+      "bercak bakteri",
+      "kutu kebul",
+      "kutu daun",
+      "tungau"
+    ],
+    "supported_by_disease_model": true,
+    "sources": [
+      {
+        "title": "BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit",
+        "url": "https://repository.pertanian.go.id/bitstreams/9465c77c-c9db-4292-960e-f946c9aa037e/download"
+      },
+      {
+        "title": "NC State Extension Plant Toolbox: Solanum lycopersicum",
+        "url": "https://plants.ces.ncsu.edu/plants/solanum-lycopersicum/"
+      }
+    ],
+    "aliases": [],
+    "season_notes": {}
+  },
+  {
+    "id": "kentang",
+    "local_name": "Kentang",
+    "scientific_name": "Solanum tuberosum",
+    "group": "umbi",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "tinggi"
+    ],
+    "water_interval_days": null,
+    "difficulty": 2,
+    "days_to_harvest": null,
+    "mature_size_cm": 61,
+    "heat_tolerance": "unknown",
+    "common_problems": [
+      "hawar daun (late blight)",
+      "layu bakteri",
+      "busuk umbi bila tergenang"
+    ],
+    "supported_by_disease_model": true,
+    "sources": [
+      {
+        "title": "NC State Extension Plant Toolbox: Solanum tuberosum",
+        "url": "https://plants.ces.ncsu.edu/plants/solanum-tuberosum/"
+      }
+    ],
+    "aliases": [],
+    "season_notes": {}
+  },
+  {
+    "id": "jagung",
+    "local_name": "Jagung",
+    "scientific_name": "Zea mays",
+    "group": "sayur_buah",
+    "locations": [
+      "pekarangan"
+    ],
+    "lights": [
+      "tinggi"
+    ],
+    "water_interval_days": null,
+    "difficulty": 2,
+    "days_to_harvest": null,
+    "mature_size_cm": 244,
+    "heat_tolerance": "unknown",
+    "common_problems": [
+      "penggerek batang",
+      "bercak daun",
+      "karat daun",
+      "busuk tongkol"
+    ],
+    "supported_by_disease_model": true,
+    "sources": [
+      {
+        "title": "NC State Extension Plant Toolbox: Zea mays",
+        "url": "https://plants.ces.ncsu.edu/plants/zea-mays/"
+      }
+    ],
+    "aliases": [],
+    "season_notes": {}
+  },
+  {
+    "id": "stroberi",
+    "local_name": "Stroberi",
+    "scientific_name": "Fragaria × ananassa",
+    "aliases": [
+      "strawberry"
+    ],
+    "group": "buah",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "sedang",
+      "tinggi"
+    ],
+    "water_interval_days": null,
+    "difficulty": 3,
+    "days_to_harvest": null,
+    "mature_size_cm": 30,
+    "heat_tolerance": "unknown",
+    "common_problems": [
+      "busuk buah abu-abu (botrytis)",
+      "antraknosa buah",
+      "bercak daun",
+      "tungau",
+      "kutu daun",
+      "siput"
+    ],
+    "supported_by_disease_model": true,
+    "sources": [
+      {
+        "title": "NC State Extension Plant Toolbox: Fragaria x ananassa",
+        "url": "https://plants.ces.ncsu.edu/plants/fragaria-x-ananassa/"
+      }
+    ],
+    "season_notes": {}
+  },
+  {
+    "id": "bayam",
+    "local_name": "Bayam",
+    "scientific_name": "Amaranthus tricolor",
+    "aliases": [
+      "amaranthus"
+    ],
+    "group": "sayur_daun",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "sedang",
+      "tinggi"
+    ],
+    "water_interval_days": 1,
+    "difficulty": 1,
+    "days_to_harvest": 20,
+    "mature_size_cm": 152,
+    "heat_tolerance": "high",
+    "common_problems": [
+      "ulat daun",
+      "kutu daun",
+      "penggorok daun",
+      "rebah kecambah",
+      "karat putih"
+    ],
+    "sources": [
+      {
+        "title": "BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit",
+        "url": "https://repository.pertanian.go.id/bitstreams/9465c77c-c9db-4292-960e-f946c9aa037e/download"
+      },
+      {
+        "title": "BPTP Riau (2014). Petunjuk Teknis Budidaya Sayuran Dataran Rendah",
+        "url": "https://repository.pertanian.go.id/bitstreams/58b20ed8-bf71-4893-94cb-fe8a131bde4c/download"
+      },
+      {
+        "title": "NC State Extension Plant Toolbox: Amaranthus tricolor",
+        "url": "https://plants.ces.ncsu.edu/plants/amaranthus-tricolor/"
+      }
+    ],
+    "season_notes": {},
+    "supported_by_disease_model": false
+  },
+  {
+    "id": "kangkung",
+    "local_name": "Kangkung darat",
+    "scientific_name": "Ipomoea reptans",
+    "aliases": [
+      "kangkung"
+    ],
+    "group": "sayur_daun",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "tinggi"
+    ],
+    "water_interval_days": 1,
+    "difficulty": null,
+    "days_to_harvest": 60,
+    "mature_size_cm": null,
+    "heat_tolerance": "unknown",
+    "season_notes": {
+      "kemarau": "Siram teratur dua kali sehari, pagi dan sore."
+    },
+    "common_problems": [
+      "ulat grayak",
+      "kutu daun",
+      "karat putih"
+    ],
+    "sources": [
+      {
+        "title": "BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit",
+        "url": "https://repository.pertanian.go.id/bitstreams/9465c77c-c9db-4292-960e-f946c9aa037e/download"
+      },
+      {
+        "title": "BPTP Riau (2014). Petunjuk Teknis Budidaya Sayuran Dataran Rendah",
+        "url": "https://repository.pertanian.go.id/bitstreams/58b20ed8-bf71-4893-94cb-fe8a131bde4c/download"
+      }
+    ],
+    "supported_by_disease_model": false
+  },
+  {
+    "id": "sawi-hijau",
+    "local_name": "Sawi hijau",
+    "scientific_name": "Brassica rapa var. parachinensis",
+    "aliases": [
+      "caisim",
+      "caisin",
+      "sawi"
+    ],
+    "group": "sayur_daun",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "tinggi"
+    ],
+    "water_interval_days": 1,
+    "difficulty": null,
+    "days_to_harvest": 45,
+    "mature_size_cm": null,
+    "heat_tolerance": "unknown",
+    "common_problems": [
+      "ulat daun kubis (Plutella xylostella)"
+    ],
+    "sources": [
+      {
+        "title": "BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit",
+        "url": "https://repository.pertanian.go.id/bitstreams/9465c77c-c9db-4292-960e-f946c9aa037e/download"
+      },
+      {
+        "title": "BPTP Riau (2014). Petunjuk Teknis Budidaya Sayuran Dataran Rendah",
+        "url": "https://repository.pertanian.go.id/bitstreams/58b20ed8-bf71-4893-94cb-fe8a131bde4c/download"
+      }
+    ],
+    "season_notes": {},
+    "supported_by_disease_model": false
+  },
+  {
+    "id": "selada",
+    "local_name": "Selada",
+    "scientific_name": "Lactuca sativa",
+    "aliases": [
+      "lettuce"
+    ],
+    "group": "sayur_daun",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "sedang",
+      "tinggi"
+    ],
+    "water_interval_days": 1,
+    "difficulty": 2,
+    "days_to_harvest": 60,
+    "mature_size_cm": 30,
+    "heat_tolerance": "low",
+    "common_problems": [
+      "ulat daun",
+      "kutu daun",
+      "rebah kecambah",
+      "embun tepung",
+      "busuk daun"
+    ],
+    "sources": [
+      {
+        "title": "BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit",
+        "url": "https://repository.pertanian.go.id/bitstreams/9465c77c-c9db-4292-960e-f946c9aa037e/download"
+      },
+      {
+        "title": "BPTP Riau (2014). Petunjuk Teknis Budidaya Sayuran Dataran Rendah",
+        "url": "https://repository.pertanian.go.id/bitstreams/58b20ed8-bf71-4893-94cb-fe8a131bde4c/download"
+      },
+      {
+        "title": "NC State Extension Plant Toolbox: Lactuca sativa",
+        "url": "https://plants.ces.ncsu.edu/plants/lactuca-sativa/"
+      }
+    ],
+    "season_notes": {},
+    "supported_by_disease_model": false
+  },
+  {
+    "id": "pakcoy",
+    "local_name": "Pakcoy",
+    "scientific_name": "Brassica rapa subsp. chinensis",
+    "aliases": [
+      "pakchoi",
+      "pak choi",
+      "bok choy",
+      "sawi sendok"
+    ],
+    "group": "sayur_daun",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "tinggi"
+    ],
+    "water_interval_days": 1,
+    "difficulty": null,
+    "days_to_harvest": 45,
+    "mature_size_cm": null,
+    "heat_tolerance": "unknown",
+    "season_notes": {
+      "kemarau": "Siram teratur sejak tanam sampai panen."
+    },
+    "common_problems": [
+      "ulat daun"
+    ],
+    "sources": [
+      {
+        "title": "BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit",
+        "url": "https://repository.pertanian.go.id/bitstreams/9465c77c-c9db-4292-960e-f946c9aa037e/download"
+      },
+      {
+        "title": "BPTP Riau (2014). Petunjuk Teknis Budidaya Sayuran Dataran Rendah",
+        "url": "https://repository.pertanian.go.id/bitstreams/58b20ed8-bf71-4893-94cb-fe8a131bde4c/download"
+      }
+    ],
+    "supported_by_disease_model": false
+  },
+  {
+    "id": "kemangi",
+    "local_name": "Kemangi",
+    "scientific_name": "Ocimum × africanum",
+    "aliases": [
+      "basil",
+      "selasih"
+    ],
+    "group": "herba",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "sedang",
+      "tinggi"
+    ],
+    "water_interval_days": 1,
+    "difficulty": 1,
+    "days_to_harvest": null,
+    "mature_size_cm": null,
+    "heat_tolerance": "unknown",
+    "common_problems": [
+      "kutu daun",
+      "siput",
+      "layu fusarium",
+      "embun bulu (downy mildew)"
+    ],
+    "sources": [
+      {
+        "title": "BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit",
+        "url": "https://repository.pertanian.go.id/bitstreams/9465c77c-c9db-4292-960e-f946c9aa037e/download"
+      },
+      {
+        "title": "NC State Extension Plant Toolbox: Ocimum basilicum (kerabat kemangi)",
+        "url": "https://plants.ces.ncsu.edu/plants/ocimum-basilicum/"
+      }
+    ],
+    "season_notes": {},
+    "supported_by_disease_model": false
+  },
+  {
+    "id": "serai",
+    "local_name": "Serai",
+    "scientific_name": "Cymbopogon citratus",
+    "aliases": [
+      "sereh",
+      "lemongrass"
+    ],
+    "group": "herba",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "tinggi"
+    ],
+    "water_interval_days": null,
+    "difficulty": 2,
+    "days_to_harvest": null,
+    "mature_size_cm": 122,
+    "heat_tolerance": "high",
+    "common_problems": [],
+    "sources": [
+      {
+        "title": "NC State Extension Plant Toolbox: Cymbopogon citratus",
+        "url": "https://plants.ces.ncsu.edu/plants/cymbopogon-citratus/"
+      }
+    ],
+    "season_notes": {},
+    "supported_by_disease_model": false
+  },
+  {
+    "id": "jahe",
+    "local_name": "Jahe",
+    "scientific_name": "Zingiber officinale",
+    "aliases": [
+      "ginger"
+    ],
+    "group": "herba",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "sedang"
+    ],
+    "water_interval_days": null,
+    "difficulty": 2,
+    "days_to_harvest": null,
+    "mature_size_cm": 122,
+    "heat_tolerance": "high",
+    "common_problems": [
+      "busuk rimpang bila terlalu basah",
+      "ujung daun cokelat bila terkena matahari penuh"
+    ],
+    "sources": [
+      {
+        "title": "NC State Extension Plant Toolbox: Zingiber officinale",
+        "url": "https://plants.ces.ncsu.edu/plants/zingiber-officinale/"
+      }
+    ],
+    "season_notes": {},
+    "supported_by_disease_model": false
+  },
+  {
+    "id": "daun-bawang",
+    "local_name": "Daun bawang",
+    "scientific_name": "Allium fistulosum",
+    "aliases": [
+      "bawang daun",
+      "loncang"
+    ],
+    "group": "herba",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "tinggi"
+    ],
+    "water_interval_days": null,
+    "difficulty": null,
+    "days_to_harvest": 75,
+    "mature_size_cm": null,
+    "heat_tolerance": "unknown",
+    "season_notes": {
+      "hujan": "Waktu tanam yang baik adalah awal musim hujan atau awal kemarau."
+    },
+    "common_problems": [
+      "bercak ungu",
+      "embun tepung/busuk daun",
+      "busuk leher batang",
+      "antraknosa"
+    ],
+    "sources": [
+      {
+        "title": "BPTP Riau (2014). Petunjuk Teknis Budidaya Sayuran Dataran Rendah",
+        "url": "https://repository.pertanian.go.id/bitstreams/58b20ed8-bf71-4893-94cb-fe8a131bde4c/download"
+      },
+      {
+        "title": "BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit",
+        "url": "https://repository.pertanian.go.id/bitstreams/9465c77c-c9db-4292-960e-f946c9aa037e/download"
+      }
+    ],
+    "supported_by_disease_model": false
+  },
+  {
+    "id": "seledri",
+    "local_name": "Seledri",
+    "scientific_name": "Apium graveolens",
+    "aliases": [
+      "celery"
+    ],
+    "group": "herba",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "tinggi"
+    ],
+    "water_interval_days": 1,
+    "difficulty": 2,
+    "days_to_harvest": 90,
+    "mature_size_cm": 91,
+    "heat_tolerance": "unknown",
+    "common_problems": [
+      "kutu daun",
+      "ulat",
+      "nematoda",
+      "siput",
+      "busuk akar bila drainase buruk"
+    ],
+    "sources": [
+      {
+        "title": "BPTP Riau (2014). Petunjuk Teknis Budidaya Sayuran Dataran Rendah",
+        "url": "https://repository.pertanian.go.id/bitstreams/58b20ed8-bf71-4893-94cb-fe8a131bde4c/download"
+      },
+      {
+        "title": "BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit",
+        "url": "https://repository.pertanian.go.id/bitstreams/9465c77c-c9db-4292-960e-f946c9aa037e/download"
+      },
+      {
+        "title": "NC State Extension Plant Toolbox: Apium graveolens",
+        "url": "https://plants.ces.ncsu.edu/plants/apium-graveolens/"
+      }
+    ],
+    "season_notes": {},
+    "supported_by_disease_model": false
+  },
+  {
+    "id": "lidah-mertua",
+    "local_name": "Lidah mertua",
+    "scientific_name": "Dracaena trifasciata",
+    "aliases": [
+      "sansevieria",
+      "snake plant"
+    ],
+    "group": "hias",
+    "locations": [
+      "pot_balkon",
+      "dalam_ruang"
+    ],
+    "lights": [
+      "rendah",
+      "sedang"
+    ],
+    "water_interval_days": null,
+    "difficulty": 1,
+    "days_to_harvest": null,
+    "mature_size_cm": 120,
+    "heat_tolerance": "high",
+    "common_problems": [
+      "busuk akar karena kebanyakan air",
+      "kutu putih",
+      "tungau"
+    ],
+    "sources": [
+      {
+        "title": "NC State Extension Plant Toolbox: Dracaena trifasciata",
+        "url": "https://plants.ces.ncsu.edu/plants/dracaena-trifasciata/"
+      }
+    ],
+    "season_notes": {},
+    "supported_by_disease_model": false
+  },
+  {
+    "id": "sirih-gading",
+    "local_name": "Sirih gading",
+    "scientific_name": "Epipremnum aureum",
+    "aliases": [
+      "pothos"
+    ],
+    "group": "hias",
+    "locations": [
+      "pot_balkon",
+      "dalam_ruang"
+    ],
+    "lights": [
+      "rendah",
+      "sedang"
+    ],
+    "water_interval_days": null,
+    "difficulty": 1,
+    "days_to_harvest": null,
+    "mature_size_cm": null,
+    "heat_tolerance": "unknown",
+    "common_problems": [
+      "busuk akar dan tepi daun hitam karena kebanyakan air",
+      "belang daun hilang bila kurang cahaya",
+      "kutu putih",
+      "kutu sisik"
+    ],
+    "sources": [
+      {
+        "title": "NC State Extension Plant Toolbox: Epipremnum aureum",
+        "url": "https://plants.ces.ncsu.edu/plants/epipremnum-aureum/"
+      }
+    ],
+    "season_notes": {},
+    "supported_by_disease_model": false
+  },
+  {
+    "id": "tapak-dara",
+    "local_name": "Tapak dara",
+    "scientific_name": "Catharanthus roseus",
+    "aliases": [
+      "vinca"
+    ],
+    "group": "hias",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "sedang",
+      "tinggi"
+    ],
+    "water_interval_days": null,
+    "difficulty": 1,
+    "days_to_harvest": null,
+    "mature_size_cm": 46,
+    "heat_tolerance": "high",
+    "common_problems": [
+      "layu bakteri",
+      "busuk akar Phytophthora",
+      "busuk akar hitam"
+    ],
+    "sources": [
+      {
+        "title": "NC State Extension Plant Toolbox: Catharanthus roseus",
+        "url": "https://plants.ces.ncsu.edu/plants/catharanthus-roseus/"
+      }
+    ],
+    "season_notes": {},
+    "supported_by_disease_model": false
+  },
+  {
+    "id": "lili-paris",
+    "local_name": "Lili paris",
+    "scientific_name": "Chlorophytum comosum",
+    "aliases": [
+      "spider plant"
+    ],
+    "group": "hias",
+    "locations": [
+      "pot_balkon",
+      "dalam_ruang"
+    ],
+    "lights": [
+      "rendah",
+      "sedang"
+    ],
+    "water_interval_days": null,
+    "difficulty": 2,
+    "days_to_harvest": null,
+    "mature_size_cm": 46,
+    "heat_tolerance": "unknown",
+    "common_problems": [
+      "ujung daun cokelat (klorin/fluorida di air keran)"
+    ],
+    "sources": [
+      {
+        "title": "NC State Extension Plant Toolbox: Chlorophytum comosum",
+        "url": "https://plants.ces.ncsu.edu/plants/chlorophytum-comosum/"
+      }
+    ],
+    "season_notes": {},
+    "supported_by_disease_model": false
+  },
+  {
+    "id": "kembang-sepatu",
+    "local_name": "Kembang sepatu",
+    "scientific_name": "Hibiscus rosa-sinensis",
+    "aliases": [
+      "bunga sepatu",
+      "hibiscus"
+    ],
+    "group": "hias",
+    "locations": [
+      "pekarangan"
+    ],
+    "lights": [
+      "sedang",
+      "tinggi"
+    ],
+    "water_interval_days": null,
+    "difficulty": 2,
+    "days_to_harvest": null,
+    "mature_size_cm": 300,
+    "heat_tolerance": "unknown",
+    "common_problems": [
+      "kutu sisik",
+      "daun dan kuncup rontok bila dipindah"
+    ],
+    "sources": [
+      {
+        "title": "NC State Extension Plant Toolbox: Hibiscus rosa-sinensis",
+        "url": "https://plants.ces.ncsu.edu/plants/hibiscus-rosa-sinensis/"
+      }
+    ],
+    "season_notes": {},
+    "supported_by_disease_model": false
+  }
+]
