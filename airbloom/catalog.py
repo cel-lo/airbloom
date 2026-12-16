@@ -77,10 +77,10 @@ def check_data(data_dir: Path) -> list[str]:
         return ["plants.json harus berisi daftar tanaman."]
     problems, seen = [], set()
     for item in raw:
-        pid = item.get("id") if isinstance(item, dict) else None
         if not isinstance(item, dict):
             problems.append("ada entri yang bukan objek tanaman.")
             continue
+        pid = item.get("id") if isinstance(item.get("id"), str) else repr(item.get("id"))
         problems += [f"{pid}: {e}" for e in validate_plant(item)]
         if pid in seen:
             problems.append(f"{pid}: id ganda.")
@@ -89,7 +89,11 @@ def check_data(data_dir: Path) -> list[str]:
         if not guide_path.is_file():
             problems.append(f"{pid}: panduan {guide_path.name} tidak ditemukan.")
             continue
-        guide = parse_guide(pid, guide_path.read_text(encoding="utf-8"))
+        try:
+            guide = parse_guide(pid, guide_path.read_text(encoding="utf-8"))
+        except UnicodeDecodeError:
+            problems.append(f"{pid}: panduan {guide_path.name} harus disimpan sebagai UTF-8.")
+            continue
         titles = [s.title for s in guide.sections]
         problems += [f"{pid}: bagian '{t}' tidak ada di panduan." for t in REQUIRED_SECTIONS if t not in titles]
         problems += [f"{pid}: bagian '{s.title}' tidak punya baris Sumber." for s in guide.sections if not s.sources]

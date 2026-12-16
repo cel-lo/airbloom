@@ -50,3 +50,13 @@ def test_kebunku_shows_entry_after_add(user_dir):
     body = texts(at)
     assert "daun pertama muncul" in body
     assert "menyiram" in body.lower()
+
+
+def test_broken_data_shows_message_instead_of_crash(tmp_path, monkeypatch):
+    import shutil
+    data = tmp_path / "data"
+    shutil.copytree(Path(__file__).parent / "fixtures", data)
+    (data / "guides" / "selada.md").unlink()
+    monkeypatch.setenv("AIRBLOOM_DATA_DIR", str(data))
+    at = run("pages/1_Katalog.py")
+    assert any("selada" in e.value for e in at.error)

@@ -84,3 +84,21 @@ def test_check_data_reports_invalid_plant(data_dir):
     plants[0]["difficulty"] = 7
     (data_dir / "plants.json").write_text(json.dumps(plants), encoding="utf-8")
     assert any("kesulitan" in p for p in check_data(data_dir))
+
+
+@pytest.mark.parametrize("field,value", [("group", ["x"]), ("locations", [{}]), ("lights", [["a"]]),
+                                         ("id", ["a"]), ("heat_tolerance", {"a": 1})])
+def test_check_data_reports_wrong_types_without_crashing(data_dir, field, value):
+    plants = json.loads((data_dir / "plants.json").read_text(encoding="utf-8"))
+    plants[0][field] = value
+    (data_dir / "plants.json").write_text(json.dumps(plants), encoding="utf-8")
+    assert check_data(data_dir)
+
+
+def test_check_data_reports_non_utf8_guide(data_dir):
+    (data_dir / "guides" / "selada.md").write_bytes("## Menanam\nkopi \xe9".encode("latin-1"))
+    assert any("selada" in p for p in check_data(data_dir))
+
+
+def test_real_data_is_clean():
+    assert check_data(Path(__file__).resolve().parents[1] / "data") == []

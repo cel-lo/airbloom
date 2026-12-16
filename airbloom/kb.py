@@ -47,7 +47,7 @@ def _opt_pos_int(v):
 
 
 def _subset(values, allowed):
-    return isinstance(values, list) and values and all(v in allowed for v in values)
+    return isinstance(values, list) and values and all(isinstance(v, str) and v in allowed for v in values)
 
 
 def validate_plant(raw: dict) -> list[str]:
@@ -61,7 +61,7 @@ def validate_plant(raw: dict) -> list[str]:
     aliases = raw.get("aliases", [])
     if not (isinstance(aliases, list) and all(_is_text(a) for a in aliases)):
         errors.append("aliases harus daftar teks.")
-    if raw.get("group") not in GROUPS:
+    if not (isinstance(raw.get("group"), str) and raw["group"] in GROUPS):
         errors.append(f"kelompok {raw.get('group')!r} tidak dikenal.")
     if not _subset(raw.get("locations"), LOCATIONS):
         errors.append(f"tempat {raw.get('locations')!r} tidak valid.")
@@ -72,7 +72,7 @@ def validate_plant(raw: dict) -> list[str]:
             errors.append(f"{key} harus bilangan bulat positif atau null.")
     if raw.get("difficulty") not in (None, 1, 2, 3) or isinstance(raw.get("difficulty"), bool):
         errors.append("tingkat kesulitan harus 1, 2, 3, atau null jika belum diketahui.")
-    if raw.get("heat_tolerance") not in LEVELS:
+    if not (isinstance(raw.get("heat_tolerance"), str) and raw["heat_tolerance"] in LEVELS):
         errors.append(f"heat_tolerance harus salah satu dari {LEVELS}.")
     notes = raw.get("season_notes", {})
     if not (isinstance(notes, dict) and set(notes) <= set(SEASONS) and all(_is_text(v) for v in notes.values())):

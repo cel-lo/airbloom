@@ -9,13 +9,23 @@ if str(ROOT) not in sys.path:
 
 import streamlit as st  # noqa: E402
 
-from airbloom.catalog import Catalog  # noqa: E402
+from airbloom.catalog import Catalog, check_data  # noqa: E402
 from airbloom.garden import GardenStore  # noqa: E402
 
 
 @st.cache_resource
+def _load(data_dir: str) -> tuple[Catalog | None, list[str]]:
+    problems = check_data(Path(data_dir))
+    return (None if problems else Catalog.load(Path(data_dir))), problems
+
+
 def get_catalog() -> Catalog:
-    return Catalog.load(ROOT / "data")
+    catalog, problems = _load(os.environ.get("AIRBLOOM_DATA_DIR", str(ROOT / "data")))
+    if problems:
+        st.error("Data tanaman bermasalah, perbaiki dulu sebelum aplikasi bisa dipakai:\n\n"
+                 + "\n".join(f"- {p}" for p in problems))
+        st.stop()
+    return catalog
 
 
 def get_store() -> GardenStore:

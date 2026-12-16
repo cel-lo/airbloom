@@ -7,12 +7,13 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 ENTRY_KINDS = {"catatan": "Catatan", "siram": "Siram", "pupuk": "Pupuk", "pangkas": "Pangkas",
                "pindah_pot": "Pindah pot", "panen": "Panen", "foto": "Foto progres"}
 MAX_PHOTO_BYTES = 10 * 1024 * 1024
 MAX_PHOTO_SIDE = 1280
+MAX_PHOTO_PIXELS = 50_000_000  # ~foto HP 50 MP; mencegah gambar raksasa menghabiskan memori
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS garden_plants (
@@ -53,11 +54,15 @@ def _to_jpeg(photo: bytes) -> bytes:
         with Image.open(io.BytesIO(photo)) as img:
             img.verify()
         with Image.open(io.BytesIO(photo)) as img:
-            img = img.convert("RGB")
+            if img.width * img.height > MAX_PHOTO_PIXELS:
+                raise GardenError("Resolusi foto terlalu besar. Gunakan foto biasa dari kamera HP.")
+            img = ImageOps.exif_transpose(img).convert("RGB")
             img.thumbnail((MAX_PHOTO_SIDE, MAX_PHOTO_SIDE))
             out = io.BytesIO()
             img.save(out, "JPEG", quality=88)
             return out.getvalue()
+    except Image.DecompressionBombError:
+        raise GardenError("Resolusi foto terlalu besar. Gunakan foto biasa dari kamera HP.") from None
     except (UnidentifiedImageError, OSError, SyntaxError, ValueError):
         raise GardenError("File ini bukan foto yang bisa dibaca. Gunakan JPG atau PNG.") from None
 

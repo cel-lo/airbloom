@@ -106,3 +106,29 @@ def test_data_persists_across_instances(store, gp, tmp_path):
     again = GardenStore(tmp_path)
     assert [p.id for p in again.list_plants()] == [gp]
     assert len(again.entries(gp)) == 1
+
+
+def image_bytes(mode, size, fmt="PNG", exif=None):
+    buf = io.BytesIO()
+    kwargs = {"exif": exif} if exif is not None else {}
+    Image.new(mode, size).save(buf, fmt, **kwargs)
+    return buf.getvalue()
+
+
+def test_add_entry_rejects_decompression_bomb(store, gp, tmp_path):
+    with pytest.raises(GardenError):
+        store.add_entry(gp, "foto", TODAY, photo=image_bytes("1", (20000, 20000)), today=TODAY)
+    assert store.entries(gp) == [] and photo_files(tmp_path) == []
+
+
+def test_add_entry_rejects_huge_dimensions_below_bomb_limit(store, gp):
+    with pytest.raises(GardenError):
+        store.add_entry(gp, "foto", TODAY, photo=image_bytes("1", (11000, 11000)), today=TODAY)
+
+
+def test_photo_exif_orientation_is_applied(store, gp, tmp_path):
+    exif = Image.Exif()
+    exif[0x0112] = 6  # rotate 90° clockwise when displayed
+    store.add_entry(gp, "foto", TODAY, photo=image_bytes("RGB", (40, 20), "JPEG", exif), today=TODAY)
+    with Image.open(tmp_path / store.entries(gp)[0].photo_path) as img:
+        assert img.size == (20, 40)
