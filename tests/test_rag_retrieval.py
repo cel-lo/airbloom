@@ -67,3 +67,12 @@ def test_plant_boost_prefers_user_plant():
     for r in (BM25Retriever(CHUNKS), EmbeddingRetriever(CHUNKS, fake_embed)):
         assert r.search("daun kuning", k=1)[0][0].plant_id == "cabai"
         assert r.search("daun kuning", k=1, plant_id="tomat")[0][0].plant_id == "tomat"
+
+
+def test_hash_embedder_is_deterministic_and_word_based():
+    from airbloom.rag.retrieval import hash_embedder
+    e = hash_embedder()
+    v = e(["siram pagi", "siram pagi", "pupuk kompos"])
+    assert v.shape[0] == 3 and (v[0] == v[1]).all() and not (v[0] == v[2]).all()
+    top = EmbeddingRetriever(CHUNKS, e).search("pupuk kompos", k=1)
+    assert top[0][0].id == "guide:tomat:Memupuk"

@@ -2,6 +2,7 @@
 import hashlib
 import math
 import re
+import zlib
 from collections import Counter
 from pathlib import Path
 from typing import Callable
@@ -109,3 +110,14 @@ def e5_embedder(model_name: str = "intfloat/multilingual-e5-small") -> Callable[
     from sentence_transformers import SentenceTransformer
     model = SentenceTransformer(model_name, device="cpu")
     return lambda texts: model.encode(texts, normalize_embeddings=True, batch_size=32)
+
+
+def hash_embedder(dim: int = 512) -> Callable[[list[str]], np.ndarray]:
+    """Kantong-kata ter-hash tanpa unduhan: untuk tes dan cadangan luring, bukan pengganti e5."""
+    def embed(texts):
+        out = np.zeros((len(texts), dim), dtype=np.float32)
+        for i, t in enumerate(texts):
+            for w in tokenize(t.split(": ", 1)[-1] if t.startswith(("query: ", "passage: ")) else t):
+                out[i, zlib.crc32(w.encode("utf-8")) % dim] += 1
+        return out + 1e-6
+    return embed

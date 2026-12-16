@@ -8,3 +8,4 @@ data/user/
 .pytest_cache/
 data/raw/
 models/**/*.pt
+models/rag/
