@@ -48,8 +48,9 @@ Pengaturan ada di `.env` di server (salin dari `.env.example`); pengguna tidak p
    ollama pull qwen2.5:3b
    ```
 
-2. (Opsional) Isi `GEMINI_API_KEY` di `.env` untuk otak API sebagai pembanding dan cadangan.
-3. Ganti otak dengan `AIRBLOOM_LLM=ollama`, `gemini`, atau `none` (hanya menampilkan potongan panduan).
+2. Jalankan `scripts\eval_rag.py` sekali: skrip ini mengunduh model pencarian makna (multilingual-e5-small, sekitar 470 MB) dan menulis ambang ke `reports/rag/metrics.json`. Aplikasi sendiri tidak mengunduh apa pun; tanpa model ini halaman memakai pencarian kata kunci.
+3. (Opsional) Isi `GEMINI_API_KEY` di `.env` untuk otak API sebagai pembanding dan cadangan (`AIRBLOOM_LLM_BACKUP=none` mematikan cadangan).
+4. Ganti otak dengan `AIRBLOOM_LLM=ollama`, `gemini`, atau `none` (hanya menampilkan potongan panduan).
 
 Jika Ollama mati dan Gemini tidak diatur, halaman tetap jalan dan menampilkan bagian panduan yang paling cocok. Evaluasi:
 

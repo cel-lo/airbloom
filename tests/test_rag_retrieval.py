@@ -49,7 +49,7 @@ def test_embedding_cache_rebuilt_when_corpus_changes(tmp_path):
     assert calls == [4, 3]
 
 
-def test_embedding_scores_are_cosine():
+def test_embedding_scores_are_bounded():
     top = EmbeddingRetriever(CHUNKS, fake_embed).search("siram pagi", k=1)
     assert top[0][0].id == "guide:cabai:Menyiram"
     assert 0.5 < top[0][1] <= 1.0001  # kosinus: cocok sebagian, tidak pernah lebih dari 1
@@ -76,3 +76,17 @@ def test_hash_embedder_is_deterministic_and_word_based():
     assert v.shape[0] == 3 and (v[0] == v[1]).all() and not (v[0] == v[2]).all()
     top = EmbeddingRetriever(CHUNKS, e).search("pupuk kompos", k=1)
     assert top[0][0].id == "guide:tomat:Memupuk"
+
+
+def test_embedding_score_is_relative_to_median():
+    r = EmbeddingRetriever(CHUNKS, fake_embed)
+    cos = r.scores("siram pagi")
+    top = r.search("siram pagi", k=1)[0][1]
+    assert abs(top - (cos.max() - np.median(cos))) < 1e-6
+
+
+def test_corrupt_cache_is_rebuilt(tmp_path):
+    cache = tmp_path / "idx.npz"
+    cache.write_bytes(b"bukan npz")
+    r = EmbeddingRetriever(CHUNKS, fake_embed, cache)
+    assert r.search("pupuk kompos", k=1)[0][0].id == "guide:tomat:Memupuk"

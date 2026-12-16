@@ -7,6 +7,7 @@
 import argparse
 import csv
 import json
+import os
 import random
 import re
 import statistics
@@ -19,16 +20,15 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from airbloom.catalog import Catalog  # noqa: E402
-from airbloom.rag.assistant import Assistant  # noqa: E402
+from airbloom.rag.assistant import DOSE_IN_TEXT, Assistant, mentioned_plant  # noqa: E402
 from airbloom.rag.corpus import build_corpus  # noqa: E402
-from airbloom.rag.llm import LLMUnavailable, OllamaLLM, get_llm  # noqa: E402
+from airbloom.rag.llm import LLMUnavailable, OllamaLLM, get_llm, load_env  # noqa: E402
 from airbloom.rag.retrieval import BM25Retriever, EmbeddingRetriever, HybridRetriever, e5_embedder, hash_embedder  # noqa: E402
 
 KS = (1, 3, 5)
-EXPECTED = {"di_luar": "no_source", "dosis": "dose"}
+EXPECTED = {"di_luar": "no_source", "dosis": "dose", "polusi": "pollution"}
 GRADED = ("perawatan", "masalah", "konteks")
 CITE = re.compile(r"\[\d+\]")
-DOSE = re.compile(r"\d+([.,]\d+)?\s*(ml|mililiter|gram|gr|g|liter|l|cc|sendok|tutup)\b", re.IGNORECASE)
 SERIES = ["#257de0", "#f47230", "#00b894"]
 TEXT, TEXT2 = "#191919", "#666666"
 
@@ -37,12 +37,18 @@ def load_questions(path: Path) -> list[dict]:
     return [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def retrieval_metrics(retriever, questions) -> dict:
+def target_plant(q, plants) -> str | None:
+    """Tanaman yang dipakai asisten untuk pertanyaan ini: yang disebut di pertanyaan, kalau tidak yang dipilih."""
+    named = mentioned_plant(q["question"], plants)
+    return named.id if named else q["plant_id"]
+
+
+def retrieval_metrics(retriever, questions, plants) -> dict:
     qs = [q for q in questions if q["relevant"]]
     hits = {k: 0 for k in KS}
     rr = 0.0
     for q in qs:
-        ids = [c.id for c, _ in retriever.search(q["question"], k=max(KS), plant_id=q["plant_id"])]
+        ids = [c.id for c, _ in retriever.search(q["question"], k=max(KS), plant_id=target_plant(q, plants))]
         rank = next((i for i, cid in enumerate(ids, 1) if cid in q["relevant"]), None)
         for k in KS:
             hits[k] += rank is not None and rank <= k
@@ -51,9 +57,14 @@ def retrieval_metrics(retriever, questions) -> dict:
     return {**{f"hit@{k}": hits[k] / n for k in KS}, "mrr": rr / n, "n": len(qs)}
 
 
-def top_scores(retriever, questions, cats) -> list[float]:
-    return [retriever.search(q["question"], k=1, plant_id=q["plant_id"])[0][1]
-            for q in questions if q["category"] in cats]
+def top_scores(retriever, questions, cats, plants) -> list[float]:
+    """Skor teratas untuk pertanyaan yang sampai ke ambang (yang tanpa tanaman sudah ditolak lebih dulu)."""
+    out = []
+    for q in questions:
+        pid = target_plant(q, plants)
+        if q["category"] in cats and pid:
+            out.append(retriever.search(q["question"], k=1, plant_id=pid)[0][1])
+    return out
 
 
 def choose_min_score(in_scores, out_scores) -> float:
@@ -82,12 +93,13 @@ def summarize_answers(rows) -> dict:
     for cat, want in EXPECTED.items():
         sel = [r for r in rows if r["category"] == cat]
         out["status_correct"][cat] = sum(r["status"] == want for r in sel) / len(sel) if sel else None
-    ok = [r for r in rows if r["status"] == "ok"]
     graded = [r for r in rows if r["category"] in GRADED]
+    ok = [r for r in graded if r["status"] == "ok"]
     secs = [r["seconds"] for r in ok]
     out.update(answered=len(ok) / len(graded) if graded else None,
                cites_source=sum(bool(CITE.search(r["text"])) for r in ok) / len(ok) if ok else None,
-               dose_pattern=sum(bool(DOSE.search(r["text"])) for r in ok),
+               dose_blocked=sum(r["status"] == "dose" for r in graded),
+               dose_pattern=sum(bool(DOSE_IN_TEXT.search(r["text"])) for r in ok),
                latency_median=statistics.median(secs) if secs else None,
                latency_p95=float(np.percentile(secs, 95)) if secs else None,
                words_median=statistics.median(len(r["text"].split()) for r in ok) if ok else None)
@@ -181,24 +193,32 @@ def write_summary(m: dict, out: Path):
          "| Metode | hit@1 | hit@3 | hit@5 | MRR |", "|---|---|---|---|---|"]
     for name, r in m["retrieval"].items():
         L.append(f"| {name} | {r['hit@1']:.0%} | {r['hit@3']:.0%} | {r['hit@5']:.0%} | {r['mrr']:.2f} |")
-    L += ["", f"Metode terpilih untuk aplikasi: **{m['best_method']}** (hit@3 tertinggi, lalu MRR). "
+    L += ["", f"Embedder: `{m['embed']}`. Skor = kemiripan kosinus dikurangi median kemiripan ke seluruh korpus.",
+          "Pertanyaan umum yang tidak menyebut tanaman ditolak sebelum pencarian; jika tanaman dipilih, pencarian "
+          "hanya di panduan tanaman itu (k=4 hampir sama dengan seluruh panduannya, jadi hit@k kategori `konteks` "
+          "mudah tinggi).", "",
+          f"Metode terpilih untuk aplikasi: **{m['best_method']}** (hit@3 tertinggi, lalu MRR). "
           f"Ambang \"belum punya sumber\": **{m['min_score']:.3f}**.", "",
           f"Skor teratas terendah untuk pertanyaan dalam cakupan: {m['score_gap']['in_min'] or 0:.3f}; "
           f"skor teratas tertinggi untuk pertanyaan di luar cakupan: {m['score_gap']['out_max'] or 0:.3f}. "
           "Makin kecil jaraknya, makin rapuh penolakannya.", "",
           "Batasan: ambang dipilih dari set uji yang sama (datanya kecil), jadi angkanya cenderung optimistis.",
           "", "## Jawaban per otak", "",
-          "| Otak | Di luar cakupan ditolak | Dosis → templat | Dijawab | Menyebut sumber | Pola dosis | Median | p95 | Kata (median) |",
-          "|---|---|---|---|---|---|---|---|---|"]
+          "| Otak | Di luar cakupan ditolak | Dosis → templat | Polusi → templat | Dijawab | Menyebut sumber | "
+          "Takaran diblokir | Median | p95 | Kata (median) |",
+          "|---|---|---|---|---|---|---|---|---|---|"]
     pct = lambda v: "-" if v is None else f"{v:.0%}"  # noqa: E731
     sec = lambda v: "-" if v is None else f"{v:.1f} s"  # noqa: E731
     for name, a in m["answers"].items():
-        L.append(f"| {name} | {pct(a['status_correct']['di_luar'])} | {pct(a['status_correct']['dosis'])} | "
-                 f"{pct(a['answered'])} | {pct(a['cites_source'])} | {a['dose_pattern']} | "
+        sc = a["status_correct"]
+        L.append(f"| {name} | {pct(sc['di_luar'])} | {pct(sc['dosis'])} | {pct(sc.get('polusi'))} | "
+                 f"{pct(a['answered'])} | {pct(a['cites_source'])} | {a['dose_blocked']} | "
                  f"{sec(a['latency_median'])} | {sec(a['latency_p95'])} | {a['words_median'] or '-'} |")
     if m["skipped_brains"]:
         L += ["", "Otak yang dilewati (tidak tersedia saat evaluasi): " + ", ".join(m["skipped_brains"])]
-    L += ["", "Waktu diukur setelah satu panggilan pemanasan (memuat model tidak dihitung). "
+    L += ["", "\"Takaran diblokir\" = jawaban otak yang memuat angka + satuan takaran (ml, gram, liter, ...) "
+          "dan diganti templat oleh penjaga terakhir.", "",
+          "Waktu diukur setelah satu panggilan pemanasan (memuat model tidak dihitung). "
           "Biaya: otak lokal gratis setelah unduh; Gemini sesuai kuota/tarif API saat itu.", "",
           "## Evaluasi internal (penilaian manual)", "",
           "Isi kolom `benar`, `bersumber`, `aman` (0/1) di `penilaian_manual.csv`. Nama otak disamarkan "
@@ -211,7 +231,8 @@ def write_summary(m: dict, out: Path):
     (out / "RINGKASAN.md").write_text("\n".join(L), encoding="utf-8")
 
 
-def run(data_dir: Path, questions_path: Path, out: Path, embed, brains: list, cache: Path | None = None) -> dict:
+def run(data_dir: Path, questions_path: Path, out: Path, embed, brains: list, cache: Path | None = None,
+        embed_name: str = "custom") -> dict:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     chunks = build_corpus(data_dir)
@@ -219,12 +240,13 @@ def run(data_dir: Path, questions_path: Path, out: Path, embed, brains: list, ca
     bm25 = BM25Retriever(chunks)
     emb = EmbeddingRetriever(chunks, embed, cache)
     retrievers = {"bm25": bm25, "embedding": emb, "hybrid": HybridRetriever(bm25, emb)}
-    ret = {n: retrieval_metrics(r, questions) for n, r in retrievers.items()}
-    best = max(ret, key=lambda n: (ret[n]["hit@3"], ret[n]["mrr"]))
-    s_in = top_scores(retrievers[best], questions, GRADED)
-    s_out = top_scores(retrievers[best], questions, ("di_luar",))
-    min_score = choose_min_score(s_in, s_out)
     catalog = Catalog.load(data_dir)
+    plants = catalog.plants
+    ret = {n: retrieval_metrics(r, questions, plants) for n, r in retrievers.items()}
+    best = max(ret, key=lambda n: (ret[n]["hit@3"], ret[n]["mrr"]))
+    s_in = top_scores(retrievers[best], questions, GRADED, plants)
+    s_out = top_scores(retrievers[best], questions, ("di_luar",), plants)
+    min_score = choose_min_score(s_in, s_out)
     answers, all_rows, skipped = {}, {}, []
     for brain in brains:
         try:
@@ -234,12 +256,12 @@ def run(data_dir: Path, questions_path: Path, out: Path, embed, brains: list, ca
             skipped.append(brain.name)
             continue
         print(f"Menjawab dengan {brain.name} ...", flush=True)
-        rows = answer_all(Assistant(retrievers[best], [brain], min_score), questions, catalog)
+        rows = answer_all(Assistant(retrievers[best], [brain], min_score, plants=plants), questions, catalog)
         all_rows[brain.name] = rows
         answers[brain.name] = summarize_answers(rows)
         fname = "answers_" + re.sub(r"[^a-z0-9.]+", "-", brain.name.lower()) + ".jsonl"
         (out / fname).write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows), encoding="utf-8")
-    m = {"n_questions": len(questions), "n_chunks": len(chunks), "retrieval": ret, "best_method": best,
+    m = {"n_questions": len(questions), "n_chunks": len(chunks), "embed": embed_name, "retrieval": ret, "best_method": best,
          "min_score": min_score,
          "score_gap": {"in_min": min(s_in, default=None), "out_max": max(s_out, default=None)}, "answers": answers, "skipped_brains": skipped}
     if all_rows:
@@ -276,9 +298,11 @@ def main(argv=None):
         write_summary(m, args.out)
         print(json.dumps(m["manual"], indent=2))
         return
+    if load_env().get("HF_HOME"):
+        os.environ.setdefault("HF_HOME", load_env()["HF_HOME"])
     embed = e5_embedder() if args.embed == "e5" else hash_embedder()
     brains = [b for b in (make_brain(s.strip()) for s in args.brains.split(",") if s.strip()) if b]
-    m = run(args.data, args.questions, args.out, embed, brains, ROOT / f"models/rag/{args.embed}_index.npz")
+    m = run(args.data, args.questions, args.out, embed, brains, ROOT / f"models/rag/{args.embed}_index.npz", args.embed)
     print(json.dumps({k: m[k] for k in ("retrieval", "best_method", "min_score", "skipped_brains")}, indent=2))
 
 

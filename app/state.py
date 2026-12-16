@@ -63,6 +63,8 @@ def _load_retriever(data_dir: str, rag_dir: str, embed_kind: str):
     bm25 = BM25Retriever(chunks)
     metrics_path = ROOT / "reports" / "rag" / "metrics.json"
     metrics = json.loads(metrics_path.read_text(encoding="utf-8")) if metrics_path.is_file() else {}
+    if metrics.get("embed") != embed_kind:  # ambang hasil evaluasi hanya berlaku untuk embedder yang dievaluasi
+        metrics = {}
     try:
         if embed_kind == "hash":
             embed = hash_embedder()
@@ -70,24 +72,32 @@ def _load_retriever(data_dir: str, rag_dir: str, embed_kind: str):
             hf_home = load_env().get("HF_HOME")  # lokasi cache model makna boleh diatur di .env
             if hf_home:
                 os.environ.setdefault("HF_HOME", hf_home)
+            # jangan mengunduh 470 MB diam-diam di tengah chat; unduh lewat scripts/eval_rag.py
+            os.environ.setdefault("HF_HUB_OFFLINE", "1")
             embed = e5_embedder()
         emb = EmbeddingRetriever(chunks, embed, Path(rag_dir) / f"{embed_kind}_index.npz")
     except Exception:  # model makna belum terunduh/terpasang: tetap jalan dengan pencarian kata kunci
+        import logging
+        logging.getLogger("airbloom").warning("Model makna tidak bisa dimuat; Tanya Master memakai BM25.",
+                                              exc_info=True)
+        # shortcut: hasil ini tersimpan di cache sampai server di-restart; restart setelah model diunduh
         return bm25, 1e-9  # skor BM25 0 = tidak ada kata yang cocok sama sekali → "belum punya sumber"
     method = metrics.get("best_method", "embedding")
     retriever = {"bm25": bm25, "embedding": emb, "hybrid": HybridRetriever(bm25, emb)}.get(method, emb)
-    # ambang dari evaluasi hanya berlaku untuk embedder yang dievaluasi (e5)
-    min_score = metrics.get("min_score", 0.80) if embed_kind == "e5" else 0.0
-    return retriever, min_score
+    # tanpa hasil evaluasi: 0,06 (skor relatif; pertanyaan uji dalam cakupan semuanya ≥ ~0,065)
+    return retriever, metrics.get("min_score", 0.06)
 
 
 def get_assistant():
     """Master tanaman. Otak dipilih lewat AIRBLOOM_LLM di server (.env); pengguna tidak mengatur apa pun."""
     from airbloom.rag.assistant import Assistant
     from airbloom.rag.llm import get_llm_chain
+    catalog = get_catalog()
     retriever, min_score = _load_retriever(os.environ.get("AIRBLOOM_DATA_DIR", str(ROOT / "data")),
                                            os.environ.get("AIRBLOOM_RAG_DIR", str(ROOT / "models" / "rag")),
                                            os.environ.get("AIRBLOOM_EMBED", "e5"))
-    if "AIRBLOOM_MIN_SCORE" in os.environ:
-        min_score = float(os.environ["AIRBLOOM_MIN_SCORE"])
-    return Assistant(retriever, get_llm_chain(), min_score)
+    try:
+        min_score = float(os.environ.get("AIRBLOOM_MIN_SCORE", min_score))
+    except ValueError:
+        pass
+    return Assistant(retriever, get_llm_chain(), min_score, plants=catalog.plants)

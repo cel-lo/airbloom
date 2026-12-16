@@ -1,6 +1,8 @@
 """Dua "otak" yang bisa ditukar: lokal (Ollama) dan API (Gemini). Dipilih lewat env AIRBLOOM_LLM di server."""
+import http.client
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -14,18 +16,24 @@ class LLMUnavailable(Exception):
 
 
 def _post(url: str, body: dict, headers: dict, timeout: float, what: str) -> dict:
-    req = urllib.request.Request(url, json.dumps(body).encode("utf-8"),
-                                 {"Content-Type": "application/json", **headers}, method="POST")
     try:
+        req = urllib.request.Request(url, json.dumps(body).encode("utf-8"),
+                                     {"Content-Type": "application/json", **headers}, method="POST")
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read().decode("utf-8"))
     # Pesan error sengaja tidak menyertakan isi respons: bisa memuat API key.
     except urllib.error.HTTPError as e:
         raise LLMUnavailable(f"{what} menolak permintaan (HTTP {e.code}).") from None
-    except (urllib.error.URLError, TimeoutError, OSError):
+    except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException, ValueError):
         raise LLMUnavailable(f"{what} tidak bisa dihubungi.") from None
     except (json.JSONDecodeError, UnicodeDecodeError):
         raise LLMUnavailable(f"{what} mengirim jawaban yang tidak bisa dibaca.") from None
+
+
+def _nonempty(text: str, what: str) -> str:
+    if not text.strip():
+        raise LLMUnavailable(f"{what} mengirim jawaban kosong.")
+    return text.strip()
 
 
 class OllamaLLM:
@@ -38,7 +46,7 @@ class OllamaLLM:
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]}
         data = _post(f"{self.url}/api/chat", body, {}, self.timeout, "Ollama")
         try:
-            return data["message"]["content"].strip()
+            return _nonempty(data["message"]["content"], "Ollama")
         except (KeyError, TypeError, AttributeError):
             raise LLMUnavailable("Ollama mengirim jawaban yang tidak lengkap.") from None
 
@@ -57,9 +65,10 @@ class GeminiLLM:
                 "generationConfig": {"temperature": 0.2}}
         data = _post(GEMINI_URL.format(model=self.model), body, {"x-goog-api-key": self._key}, self.timeout, "Gemini")
         try:
-            return "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"]).strip()
+            text = "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
         except (KeyError, IndexError, TypeError, AttributeError):
             raise LLMUnavailable("Gemini tidak mengirim jawaban (mungkin diblokir atau kuota habis).") from None
+        return _nonempty(text, "Gemini")
 
 
 def load_env(path: Path | None = None) -> dict:
@@ -67,12 +76,14 @@ def load_env(path: Path | None = None) -> dict:
     path = Path(path) if path else ROOT / ".env"
     values = {}
     if path.is_file():
-        for line in path.read_text(encoding="utf-8").splitlines():
+        for line in path.read_text(encoding="utf-8-sig").splitlines():  # -sig: .env dari Notepad ber-BOM
             line = line.strip()
             if line and not line.startswith("#") and "=" in line:
                 k, _, v = line.partition("=")
+                v = re.split(r"\s+#", v, maxsplit=1)[0]  # komentar di ujung baris
                 values[k.strip()] = v.strip().strip('"').strip("'")
-    return values | {k: v for k, v in os.environ.items() if k in values or k.startswith(("AIRBLOOM_", "GEMINI_", "OLLAMA_"))}
+    return values | {k: v for k, v in os.environ.items()
+                     if v and (k in values or k.startswith(("AIRBLOOM_", "GEMINI_", "OLLAMA_")))}
 
 
 def _make(choice: str, env: dict):
@@ -94,5 +105,7 @@ def get_llm_chain(env_path: Path | None = None) -> list:
     primary = env.get("AIRBLOOM_LLM", "ollama").lower()
     if primary == "none":
         return []
-    order = [primary] + [c for c in ("ollama", "gemini") if c != primary]
+    # AIRBLOOM_LLM_BACKUP=none: jangan pernah pindah ke otak lain (mis. agar data tidak keluar komputer)
+    backups = [] if env.get("AIRBLOOM_LLM_BACKUP", "").lower() == "none" else ["ollama", "gemini"]
+    order = [primary] + [c for c in backups if c != primary]
     return [x for x in (_make(c, env) for c in order) if x is not None]

@@ -94,3 +94,35 @@ def test_chain_order_primary_then_backup(tmp_path, monkeypatch):
     assert [x.name.split(":")[0] for x in L.get_llm_chain(env_path=tmp_path / "tidak-ada")] == ["ollama"]
     monkeypatch.setenv("AIRBLOOM_LLM", "none")
     assert L.get_llm_chain(env_path=env) == []
+
+
+def test_empty_reply_raises_unavailable(captured):
+    captured({"candidates": [{"content": {"parts": []}}]})
+    with pytest.raises(L.LLMUnavailable):
+        L.GeminiLLM(KEY).generate("a", "b")
+    captured({"message": {"content": "  "}})
+    with pytest.raises(L.LLMUnavailable):
+        L.OllamaLLM().generate("a", "b")
+
+
+def test_bad_url_raises_unavailable():
+    with pytest.raises(L.LLMUnavailable):
+        L.OllamaLLM(url="localhost:11434").generate("a", "b")
+
+
+def test_dotenv_bom_and_inline_comment(tmp_path, monkeypatch):
+    for k in ("GEMINI_API_KEY", "AIRBLOOM_LLM"):
+        monkeypatch.delenv(k, raising=False)
+    env = tmp_path / ".env"
+    env.write_text(f"GEMINI_API_KEY={KEY}  # kunci server\nAIRBLOOM_LLM=gemini\n", encoding="utf-8-sig")
+    assert L.load_env(env)["GEMINI_API_KEY"] == KEY
+    monkeypatch.setenv("AIRBLOOM_LLM", "")  # env kosong tidak boleh menimpa .env
+    assert L.load_env(env)["AIRBLOOM_LLM"] == "gemini"
+
+
+def test_backup_can_be_disabled(tmp_path, monkeypatch):
+    for k in ("AIRBLOOM_LLM", "GEMINI_API_KEY", "AIRBLOOM_LLM_BACKUP"):
+        monkeypatch.delenv(k, raising=False)
+    env = tmp_path / ".env"
+    env.write_text(f"GEMINI_API_KEY={KEY}\nAIRBLOOM_LLM_BACKUP=none\n", encoding="utf-8")
+    assert [x.name.split(":")[0] for x in L.get_llm_chain(env_path=env)] == ["ollama"]

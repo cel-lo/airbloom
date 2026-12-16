@@ -26,13 +26,25 @@ MSG_DOSE = ("Aku tidak memberi dosis atau takaran pestisida, karena takaran yang
             "tanaman. Ikuti petunjuk di label produk, dan untuk memastikan obat yang tepat, tanyakan ke penyuluh "
             "pertanian atau toko pertanian. Aku bisa bantu cara perawatan tanpa obat, misalnya membuang daun sakit "
             "dan mengatur penyiraman.")
-_PESTICIDE = re.compile(r"\b(pestisida|fungisida|insektisida|herbisida|bakterisida|akarisida|racun|obat)\b")
-_AMOUNT = re.compile(r"\b(dosis|takaran|berapa|ml|liter|gram|sendok|campur|campuran|konsentrasi)\b")
+MSG_NO_PLANT = ("Tanaman apa yang kamu maksud? Sebutkan namanya di pertanyaan, atau pilih tanaman dari Kebunku "
+                "di atas. Aku hanya menjawab tentang tanaman yang ada di panduan AirBloom.")
+MSG_POLLUTION = ("Panduan AirBloom tidak memuat bukti bahwa tanaman bisa membersihkan polusi udara, jadi aku tidak "
+                 "mengklaimnya. Tanaman tetap bisa kamu rawat untuk keindahan dan hasil panennya. Untuk kualitas "
+                 "udara, pantau informasi ISPU resmi.")
+# Tanpa \b di akhir supaya akhiran -nya/-ku ikut tertangkap (fungisidanya, takarannya).
+_PESTICIDE = re.compile(r"\b(pestisida|fungisida|insektisida|herbisida|bakterisida|akarisida|racun|obat semprot|"
+                        r"obat hama|obat jamur|mankozeb|mancozeb|abamektin|imidakloprid|klorpirifos|deltametrin|"
+                        r"profenofos|propineb|dithane|decis|curacron|antracol|confidor)")
+_AMOUNT = re.compile(r"\b(dosis|takaran|berapa|seberapa|brp|ml|cc|liter|gram|sendok|tutup|campur|konsentrasi)")
+# Angka + satuan takaran di jawaban. Korpus tidak memuat pola ini sama sekali, jadi pasti bukan dari sumber.
+DOSE_IN_TEXT = re.compile(r"\d+([.,]\d+)?\s*(ml|mililiter|gram|gr|g|liter|l|cc|sendok|tutup)\b", re.IGNORECASE)
+_POLLUTION = re.compile(r"\b(polusi|polutan|membersihkan udara|menyaring udara|menyerap racun|udara bersih|"
+                        r"pembersih udara|penyerap (racun|polusi|asap))")
 
 
 @dataclass(frozen=True)
 class Answer:
-    status: Literal["ok", "no_source", "dose", "fallback"]
+    status: Literal["ok", "no_source", "dose", "pollution", "fallback"]
     text: str
     sources: tuple[Source, ...]
     chunks: tuple[Chunk, ...]
@@ -43,6 +55,18 @@ class Answer:
 def is_dose_question(text: str) -> bool:
     t = text.lower()
     return bool(_PESTICIDE.search(t) and _AMOUNT.search(t))
+
+
+def mentioned_plant(question: str, plants) -> Plant | None:
+    """Tanaman pertama yang disebut di pertanyaan (nama, id, atau alias; boleh berakhiran -ku/-mu/-nya)."""
+    q = question.casefold()
+    best = None
+    for p in plants:
+        for name in {p.local_name, p.id.replace("-", " "), *p.aliases}:
+            m = re.search(r"\b" + re.escape(name.casefold()) + r"(ku|mu|nya)?\b", q)
+            if m and (best is None or (m.start(), -len(name)) < best[0]):
+                best = ((m.start(), -len(name)), p)
+    return best[1] if best else None
 
 
 def _profile(plant: Plant) -> str:
@@ -83,8 +107,10 @@ def _dedupe(chunks) -> tuple[Source, ...]:
 
 
 class Assistant:
-    def __init__(self, retriever, llms: list, min_score: float, k: int = 4):
+    def __init__(self, retriever, llms: list, min_score: float, k: int = 4, plants=()):
+        """plants: katalog untuk mengenali nama tanaman di pertanyaan; kosong = tidak dicek (tes unit)."""
         self.retriever, self.llms, self.min_score, self.k = retriever, list(llms), min_score, k
+        self.plants = list(plants)
 
     def answer(self, question: str, plant: Plant | None = None, entries: list[Entry] = ()) -> Answer:
         t0 = time.perf_counter()
@@ -93,6 +119,14 @@ class Assistant:
             time.perf_counter() - t0)
         if is_dose_question(question):
             return done("dose", MSG_DOSE)
+        if _POLLUTION.search(question.lower()):
+            return done("pollution", MSG_POLLUTION)
+        if self.plants:
+            named = mentioned_plant(question, self.plants)
+            if named and (plant is None or named.id != plant.id):
+                plant, entries = named, ()  # catatan Kebunku milik tanaman lain tidak relevan
+            if plant is None:
+                return done("no_source", MSG_NO_PLANT)
         hits = self.retriever.search(question, k=self.k, plant_id=plant.id if plant else None)
         if not hits or hits[0][1] < self.min_score:
             return done("no_source", MSG_NO_SOURCE)
@@ -100,7 +134,10 @@ class Assistant:
         prompt = build_prompt(question, chunks, plant, entries)
         for llm in self.llms:
             try:
-                return done("ok", llm.generate(SYSTEM_PROMPT, prompt), chunks, llm.name)
+                text = llm.generate(SYSTEM_PROMPT, prompt)
+                if DOSE_IN_TEXT.search(text):  # penjaga terakhir: aturan prompt saja tidak cukup untuk model kecil
+                    return done("dose", MSG_DOSE, brain=llm.name)
+                return done("ok", text, chunks, llm.name)
             except LLMUnavailable:
                 continue
         top = chunks[:3]

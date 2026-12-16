@@ -103,3 +103,69 @@ def test_answer_falls_back_when_llm_down():
     assert len(a.chunks) == 3 and "siram pagi" in a.text
     a2 = Assistant(FakeRetriever(), [], 0.5).answer("kapan disiram?")
     assert a2.status == "fallback"
+
+
+# --- perbaikan dari review akhir ---
+
+def mk(pid, name, aliases=()):
+    from airbloom.kb import parse_plant
+    return parse_plant(valid_raw() | {"id": pid, "local_name": name, "aliases": list(aliases)})
+
+
+PLANTS = [mk("tomat", "Tomat"), mk("cabai", "Cabai", ["cabe"]), mk("sawi-hijau", "Sawi hijau", ["sawi"]),
+          mk("pakcoy", "Pakcoy", ["sawi sendok"])]
+
+
+@pytest.mark.parametrize("q", [
+    "Tomatku kena busuk daun, fungisidanya brp ml per liter?",
+    "Cabaiku banyak kutu kebul, seberapa banyak insektisida yang harus disemprot?",
+    "Tomat kena hawar daun, mankozeb takarannya berapa?",
+    "dosisnya obat semprot untuk ulat berapa?",
+])
+def test_dose_question_variants(q):
+    assert is_dose_question(q)
+
+
+def test_llm_answer_with_dose_numbers_is_replaced():
+    llm = FakeLLM(reply="Semprot fungisida 2 ml per liter air [1].")
+    a = Assistant(FakeRetriever(), [llm], 0.5).answer("Bagaimana mengatasi busuk daun tomat?")
+    assert a.status == "dose" and "ml" not in a.text
+
+
+def test_normal_numbers_in_answer_are_kept():
+    llm = FakeLLM(reply="Siram 1-2 kali sehari, pot minimal 35 cm, tambah 2-3 genggam kompos [1].")
+    assert Assistant(FakeRetriever(), [llm], 0.5).answer("kapan disiram?").status == "ok"
+
+
+def test_pollution_question_uses_template():
+    llm = FakeLLM()
+    a = Assistant(FakeRetriever(), [llm], 0.5).answer("Apakah lidah mertua bisa menyerap polusi udara di kamar?")
+    assert a.status == "pollution" and "ISPU" in a.text and llm.prompts == []
+
+
+def test_general_question_without_plant_name_asks_for_plant():
+    llm, r = FakeLLM(), FakeRetriever()
+    a = Assistant(r, [llm], 0.5, plants=PLANTS).answer("Bagaimana cara merawat kucing yang sakit?")
+    assert a.status == "no_source" and "pilih tanaman" in a.text
+    assert llm.prompts == [] and r.calls == []
+
+
+@pytest.mark.parametrize("q,pid", [("Cabaiku daunnya keriting", "cabai"), ("kapan cabe dipanen?", "cabai"),
+                                   ("sawi sendok disiram kapan?", "pakcoy"), ("sawi hijau dipupuk apa?", "sawi-hijau")])
+def test_plant_named_in_question_is_used(q, pid):
+    r = FakeRetriever()
+    Assistant(r, [FakeLLM()], 0.5, plants=PLANTS).answer(q)
+    assert r.calls == [pid]
+
+
+def test_named_plant_overrides_selected_plant_and_drops_its_notes():
+    r, llm = FakeRetriever(), FakeLLM()
+    Assistant(r, [llm], 0.5, plants=PLANTS).answer("kapan cabai disiram?", PLANTS[0], ENTRIES)
+    assert r.calls == ["cabai"]
+    assert "daun bawah menguning" not in llm.prompts[0][1]
+
+
+def test_selected_plant_used_when_question_names_none():
+    r = FakeRetriever()
+    Assistant(r, [FakeLLM()], 0.5, plants=PLANTS).answer("kenapa daunnya kuning?", PLANTS[0], ENTRIES)
+    assert r.calls == ["tomat"]

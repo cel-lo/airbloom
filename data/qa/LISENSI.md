@@ -17,6 +17,6 @@ Jawaban hanya disusun dari panduan di `data/guides/` dan kartu penyakit di `data
 
 ## Privasi
 
-- **Mode lokal (Ollama):** pertanyaan, catatan Kebunku, dan hasil cek foto tidak keluar dari komputer.
+- **Mode lokal (Ollama):** pertanyaan, catatan Kebunku, dan hasil cek foto tidak keluar dari komputer, **kecuali** Ollama mati dan `GEMINI_API_KEY` diisi: saat itu Gemini dipakai sebagai cadangan. Isi `AIRBLOOM_LLM_BACKUP=none` di `.env` agar cadangan ini tidak pernah dipakai.
 - **Mode Gemini:** pertanyaan, potongan panduan, profil tanaman, 5 catatan terakhir, dan hasil cek foto terakhir dikirim ke Google. Foto tidak dikirim.
 - API key hanya ada di `.env` di server (tidak masuk git) dan tidak pernah ditampilkan ke pengguna.

@@ -65,10 +65,13 @@ class EmbeddingRetriever:
         texts = [f"passage: {c.text}" for c in chunks]
         key = hashlib.sha256("\n".join(texts).encode("utf-8")).hexdigest()
         if cache_path and Path(cache_path).is_file():
-            cached = np.load(cache_path)
-            if str(cached["key"]) == key:
-                self.vecs = cached["vecs"]
-                return
+            try:
+                cached = np.load(cache_path)
+                if str(cached["key"]) == key:
+                    self.vecs = cached["vecs"]
+                    return
+            except Exception:  # cache rusak/setengah tertulis: bangun ulang saja
+                pass
         self.vecs = self._norm(np.asarray(embed(texts), dtype=np.float32))
         if cache_path:
             Path(cache_path).parent.mkdir(parents=True, exist_ok=True)
@@ -82,14 +85,20 @@ class EmbeddingRetriever:
         q = self._norm(np.asarray(self.embed([f"query: {query}"]), dtype=np.float32))[0]
         return self.vecs @ q
 
-    def search(self, query: str, k: int = 5, plant_id: str | None = None) -> list[tuple[Chunk, float]]:
+    def relative(self, query: str) -> np.ndarray:
+        """Kosinus dikurangi median kosinus seluruh korpus. Kosinus e5 berdempetan (~0,75–0,92) untuk teks apa pun,
+        jadi selisih terhadap median lebih jelas memisahkan pertanyaan yang benar-benar cocok."""
         s = self.scores(query)
+        return s - np.median(s)
+
+    def search(self, query: str, k: int = 5, plant_id: str | None = None) -> list[tuple[Chunk, float]]:
+        s = self.relative(query)
         order = sorted(_pool(self.chunks, plant_id), key=lambda i: -s[i])[:k]
         return [(self.chunks[i], float(s[i])) for i in order]
 
 
 class HybridRetriever:
-    """Reciprocal Rank Fusion dari BM25 dan embedding; skor yang dilaporkan = kosinus embedding."""
+    """Reciprocal Rank Fusion dari BM25 dan embedding; skor yang dilaporkan = skor relatif embedding."""
 
     def __init__(self, bm25: BM25Retriever, emb: EmbeddingRetriever, rrf_k: int = 60):
         self.bm25, self.emb, self.rrf_k = bm25, emb, rrf_k
@@ -97,7 +106,7 @@ class HybridRetriever:
 
     def search(self, query: str, k: int = 5, plant_id: str | None = None) -> list[tuple[Chunk, float]]:
         pool = _pool(self.chunks, plant_id)
-        b, e = self.bm25.scores(query), self.emb.scores(query)
+        b, e = self.bm25.scores(query), self.emb.relative(query)
         fused = Counter()
         for s in (b, e):
             for rank, i in enumerate(sorted(pool, key=lambda i: -s[i])):

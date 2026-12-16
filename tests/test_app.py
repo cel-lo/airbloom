@@ -132,3 +132,15 @@ def test_tanya_lists_garden_plants_and_general(tanya_env, user_dir):
     GardenStore(user_dir).add_plant("tomat", "Tomat teras", date(2026, 12, 1))
     at = run("pages/4_Tanya_Master.py")
     assert list(at.selectbox[0].options) == ["Pertanyaan umum", "Tomat teras"]
+
+
+def test_tanya_general_question_without_plant_asks_which_plant(tanya_env):
+    body = texts(ask("Bagaimana cara merawat kucing yang sakit?"))
+    assert "pilih tanaman" in body and "Asisten sedang tidak tersedia" not in body
+
+
+def test_tanya_bad_min_score_does_not_crash(tanya_env, monkeypatch):
+    monkeypatch.delenv("AIRBLOOM_MIN_SCORE")
+    monkeypatch.setenv("AIRBLOOM_MIN_SCORE", "bukan angka")  # nilai rusak tidak boleh membuat halaman crash
+    body = texts(ask("Berapa kali sehari cabai harus disiram?"))
+    assert "— Menyiram:" in body or "belum punya sumber" in body

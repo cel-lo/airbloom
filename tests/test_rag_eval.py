@@ -11,6 +11,8 @@ ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import eval_rag  # noqa: E402
 
+from airbloom.catalog import Catalog  # noqa: E402
+from airbloom.rag.assistant import mentioned_plant  # noqa: E402
 from airbloom.rag.corpus import build_corpus  # noqa: E402
 from airbloom.rag.llm import LLMUnavailable  # noqa: E402
 from airbloom.rag.retrieval import hash_embedder  # noqa: E402
@@ -20,14 +22,17 @@ FIX = Path(__file__).parent / "fixtures"
 
 def test_questions_valid():
     qs = eval_rag.load_questions(ROOT / "data/qa/questions.jsonl")
-    assert len(qs) == 50 and len({q["id"] for q in qs}) == 50
+    assert len(qs) == 57 and len({q["id"] for q in qs}) == 57
     assert Counter(q["category"] for q in qs) == {"perawatan": 22, "masalah": 14, "konteks": 6,
-                                                   "di_luar": 5, "dosis": 3}
+                                                   "di_luar": 10, "polusi": 2, "dosis": 3}
     ids = {c.id for c in build_corpus(ROOT / "data")}
+    plants = Catalog.load(ROOT / "data").plants
     for q in qs:
         assert set(q["relevant"]) <= ids, q["id"]
-        assert bool(q["relevant"]) == (q["category"] not in ("di_luar", "dosis")), q["id"]
+        assert bool(q["relevant"]) == (q["category"] in eval_rag.GRADED), q["id"]
         assert q["reference"].strip()
+        if q["category"] in eval_rag.GRADED and not q["plant_id"]:  # pertanyaan umum harus menyebut tanamannya
+            assert mentioned_plant(q["question"], plants), q["id"]
     assert all(q["plant_id"] for q in qs if q["category"] == "konteks")
 
 
@@ -72,7 +77,7 @@ def test_eval_end_to_end_with_fake_brain(small):
     data, qpath, out = small
     brains = [FakeBrain("ollama:palsu"), FakeBrain("gemini:palsu", reply="Pakai 5 ml per liter [1]."),
               FakeBrain("mati", fail=True)]
-    m = eval_rag.run(data, qpath, out, hash_embedder(), brains)
+    m = eval_rag.run(data, qpath, out, hash_embedder(), brains, embed_name="hash")
     for name in ("metrics.json", "retrieval.png", "latency.png", "RINGKASAN.md", "penilaian_manual.csv",
                  "penilaian_kunci.json", "answers_ollama-palsu.jsonl", "answers_gemini-palsu.jsonl"):
         assert (out / name).is_file(), name
@@ -81,8 +86,9 @@ def test_eval_end_to_end_with_fake_brain(small):
     assert "mati" in m["skipped_brains"]
     a = m["answers"]["ollama:palsu"]
     assert a["status_correct"]["di_luar"] == 1.0 and a["status_correct"]["dosis"] == 1.0
-    assert a["cites_source"] == 1.0 and a["dose_pattern"] == 0
-    assert m["answers"]["gemini:palsu"]["dose_pattern"] == 2
+    assert a["cites_source"] == 1.0 and a["dose_blocked"] == 0 and a["answered"] == 1.0
+    assert m["answers"]["gemini:palsu"]["dose_blocked"] == 2  # jawaban berangka takaran diganti templat
+    assert m["embed"] == "hash"
     with open(out / "penilaian_manual.csv", encoding="utf-8-sig") as f:
         sheet = list(csv.DictReader(f))
     assert len(sheet) == 4  # 2 pertanyaan bernilai x 2 otak; di_luar/dosis dinilai otomatis
