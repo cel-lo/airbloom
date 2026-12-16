@@ -1,0 +1,22 @@
+# Lisensi dan privasi: master tanaman
+
+## Model yang dipakai
+
+| Komponen | Model | Lisensi | Catatan |
+|---|---|---|---|
+| Otak lokal (default) | Qwen2.5-3B-Instruct lewat Ollama (`qwen2.5:3b`) | Qwen Research License | Hanya untuk riset/evaluasi non-komersial. Cukup untuk tugas kampus; untuk produk komersial ganti ke 7B atau model lain. |
+| Otak lokal pembanding | Qwen2.5-7B-Instruct (`qwen2.5:7b`) | Apache 2.0 | Boleh komersial. |
+| Otak API (pembanding & cadangan) | Gemini (`gemini-flash-latest`) | Ketentuan Gemini API Google | Dipakai lewat API key milik pemilik server. |
+| Pencarian makna | intfloat/multilingual-e5-small | MIT | Wang et al., 2024, "Multilingual E5 Text Embeddings: A Technical Report". |
+
+Lisensi diperiksa pada 17 Desember 2026 dari halaman model di Hugging Face. Periksa ulang sebelum dipakai di luar tugas ini.
+
+## Isi jawaban
+
+Jawaban hanya disusun dari panduan di `data/guides/` dan kartu penyakit di `data/disease/classes.json`, yang sumbernya tercatat di `data/SUMBER.md` dan `data/disease/LISENSI.md`. Set uji `data/qa/questions.jsonl` ditulis dari panduan yang sama dan diperiksa pemilik.
+
+## Privasi
+
+- **Mode lokal (Ollama):** pertanyaan, catatan Kebunku, dan hasil cek foto tidak keluar dari komputer.
+- **Mode Gemini:** pertanyaan, potongan panduan, profil tanaman, 5 catatan terakhir, dan hasil cek foto terakhir dikirim ke Google. Foto tidak dikirim.
+- API key hanya ada di `.env` di server (tidak masuk git) dan tidak pernah ditampilkan ke pengguna.

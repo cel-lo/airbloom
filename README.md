@@ -36,11 +36,37 @@ Model dilatih sendiri (EfficientNet-B0, transfer learning) untuk 21 kelas pada c
 
 Unduhan sekitar 2,5 GB dan disimpan di folder `--root`. Bobot model disimpan di `models/disease/model.pt` (tidak masuk git). Jika file itu tidak ada, halaman Cek Foto menampilkan pesan "belum siap".
 
+## Master tanaman (tanya-jawab)
+
+Halaman **Tanya Master** menjawab pertanyaan dari panduan bersumber kita (RAG), ditambah profil tanaman, catatan Kebunku, dan hasil cek foto terakhir. Hasil evaluasi: `reports/rag/RINGKASAN.md`. Lisensi model dan catatan privasi: `data/qa/LISENSI.md`.
+
+Pengaturan ada di `.env` di server (salin dari `.env.example`); pengguna tidak pernah mengurus ini.
+
+1. Pasang [Ollama](https://ollama.com), lalu tarik modelnya:
+
+   ```powershell
+   ollama pull qwen2.5:3b
+   ```
+
+2. (Opsional) Isi `GEMINI_API_KEY` di `.env` untuk otak API sebagai pembanding dan cadangan.
+3. Ganti otak dengan `AIRBLOOM_LLM=ollama`, `gemini`, atau `none` (hanya menampilkan potongan panduan).
+
+Jika Ollama mati dan Gemini tidak diatur, halaman tetap jalan dan menampilkan bagian panduan yang paling cocok. Evaluasi:
+
+```powershell
+.venv\Scripts\python scripts\eval_rag.py
+.venv\Scripts\python scripts\eval_rag.py --rekap
+```
+
+Perintah kedua dijalankan setelah mengisi `reports/rag/penilaian_manual.csv`.
+
 ## Isi
 
 - `airbloom/`: logika (skema tanaman, katalog, Kebunku, pengingat, kelas penyakit, metrik, inferensi model)
 - `app/`: halaman Streamlit
 - `data/plants.json`, `data/guides/`: basis pengetahuan; sumbernya di `data/SUMBER.md`
 - `scripts/`: pemeriksa data, penyiapan data penyakit, training, evaluasi
-- `reports/disease/`: angka dan grafik evaluasi (dihasilkan skrip)
+- `airbloom/rag/`: master tanaman (potongan panduan, pencarian, dua otak, asisten)
+- `data/qa/`: 50 pertanyaan uji master tanaman
+- `reports/disease/`, `reports/rag/`: angka dan grafik evaluasi (dihasilkan skrip)
 - `tests/`: pytest
