@@ -1,0 +1,95 @@
+{
+  "n_descriptions": 30,
+  "k": 5,
+  "weights": {
+    "difficulty": 0.5,
+    "heat": 0.3,
+    "harvest": 0.2
+  },
+  "extraction": {
+    "kata-kunci": {
+      "per_field": {
+        "location": 0.9333333333333333,
+        "light": 0.9666666666666667,
+        "time": 1.0,
+        "goal": 1.0,
+        "hot": 1.0,
+        "quick_harvest": 1.0
+      },
+      "mean": 0.9833333333333334,
+      "guessed": 0,
+      "invalid": 0,
+      "latency_median": 1.9849991076625884e-05,
+      "latency_p95": 0.00011359000491211146
+    },
+    "ollama:qwen2.5:3b": {
+      "per_field": {
+        "location": 0.8666666666666667,
+        "light": 0.6333333333333333,
+        "time": 0.3333333333333333,
+        "goal": 0.8666666666666667,
+        "hot": 0.8666666666666667,
+        "quick_harvest": 0.9333333333333333
+      },
+      "mean": 0.75,
+      "guessed": 27,
+      "invalid": 5,
+      "latency_median": 2.8164833999908296,
+      "latency_p95": 2.8951067249974587
+    },
+    "ollama:qwen2.5:7b": {
+      "per_field": {
+        "location": 0.8666666666666667,
+        "light": 0.9333333333333333,
+        "time": 0.8666666666666667,
+        "goal": 1.0,
+        "hot": 0.9666666666666667,
+        "quick_harvest": 0.9333333333333333
+      },
+      "mean": 0.9277777777777777,
+      "guessed": 2,
+      "invalid": 0,
+      "latency_median": 3.8981061999947997,
+      "latency_p95": 4.04636817999708
+    }
+  },
+  "fallback": {
+    "kata-kunci": 0,
+    "ollama:qwen2.5:3b": 0,
+    "ollama:qwen2.5:7b": 0
+  },
+  "ranking": {
+    "n": 25,
+    "hybrid": {
+      "p@5": 0.568,
+      "ndcg@5": 0.7422272178579148
+    },
+    "baseline": {
+      "p@5": 0.52,
+      "ndcg@5": 0.6859178952644405
+    }
+  },
+  "end_to_end": {
+    "kata-kunci": {
+      "p@5": 0.52,
+      "ndcg@5": 0.6833802786188126,
+      "asked_back": 2
+    },
+    "ollama:qwen2.5:3b": {
+      "p@5": 0.424,
+      "ndcg@5": 0.5516490876362736,
+      "asked_back": 6
+    },
+    "ollama:qwen2.5:7b": {
+      "p@5": 0.424,
+      "ndcg@5": 0.5333532285276189,
+      "asked_back": 5
+    }
+  },
+  "explain_guarded": {
+    "n": 107,
+    "ollama:qwen2.5:3b": 107,
+    "ollama:qwen2.5:7b": 0
+  },
+  "skipped_brains": []
+}

@@ -61,6 +61,14 @@ Jika Ollama mati dan Gemini tidak diatur, halaman tetap jalan dan menampilkan ba
 
 Perintah kedua dijalankan setelah mengisi `reports/rag/penilaian_manual.csv`.
 
+## Saran tanaman (rekomendasi)
+
+Halaman **Cari tanaman cocok** membaca cerita pengguna ("kos, balkon panas siang, sering pergi") menjadi enam kriteria memakai otak yang sama dengan Tanya Master. Tempat dan cahaya wajib; jika belum jelas, halaman bertanya balik. Tanaman yang tidak cocok tempat, cahaya, atau tujuannya dibuang, lalu sisanya diurutkan dengan skor berbobot (kesulitan vs waktu luang, tahan panas, cepat panen). Setiap saran punya alasan yang hanya memakai fakta katalog. Tanpa otak, cerita dibaca dengan kata kunci dan alasannya dari templat. Hasil evaluasi: `reports/rec/RINGKASAN.md`.
+
+```powershell
+.venv\Scripts\python scripts\eval_rec.py
+```
+
 ## Isi
 
 - `airbloom/`: logika (skema tanaman, katalog, Kebunku, pengingat, kelas penyakit, metrik, inferensi model)
@@ -68,6 +76,8 @@ Perintah kedua dijalankan setelah mengisi `reports/rag/penilaian_manual.csv`.
 - `data/plants.json`, `data/guides/`: basis pengetahuan; sumbernya di `data/SUMBER.md`
 - `scripts/`: pemeriksa data, penyiapan data penyakit, training, evaluasi
 - `airbloom/rag/`: master tanaman (potongan panduan, pencarian, dua otak, asisten)
-- `data/qa/`: 50 pertanyaan uji master tanaman
-- `reports/disease/`, `reports/rag/`: angka dan grafik evaluasi (dihasilkan skrip)
+- `airbloom/rec/`: saran tanaman (kriteria, pemeringkatan, alasan)
+- `data/qa/`: 57 pertanyaan uji master tanaman
+- `data/rec/`: 30 cerita uji saran tanaman beserta label relevansi
+- `reports/disease/`, `reports/rag/`, `reports/rec/`: angka dan grafik evaluasi (dihasilkan skrip)
 - `tests/`: pytest
