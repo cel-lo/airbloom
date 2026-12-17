@@ -22,7 +22,7 @@ Buka http://localhost:8501. Data Kebunku tersimpan di `data/user/` (tidak masuk 
 
 ## Deteksi penyakit daun
 
-Model dilatih sendiri (EfficientNet-B0, transfer learning) untuk 21 kelas pada cabai, tomat, kentang, jagung, dan stroberi. Hasil evaluasi: `reports/disease/RINGKASAN.md`. Lisensi data: `data/disease/LISENSI.md`.
+Model dilatih sendiri (EfficientNet-B0, transfer learning) untuk 21 kelas pada cabai, tomat, kentang, jagung, dan stroberi. Model aplikasi adalah varian v2 (PlantVillage + 75% PlantDoc train, augmentasi kuat). Hasil evaluasi: `reports/disease/RINGKASAN.md`; perbandingan varian: `reports/disease/VARIAN.md`. Lisensi data: `data/disease/LISENSI.md`.
 
 `pip install -r requirements.txt` memasang PyTorch versi CPU, dan itu cukup untuk menjalankan aplikasi. Untuk melatih ulang dengan GPU NVIDIA:
 

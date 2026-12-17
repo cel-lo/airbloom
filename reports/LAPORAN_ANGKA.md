@@ -5,10 +5,10 @@ Label dan penilaian disusun oleh tim yang sama dengan pembuat sistem, jadi semua
 
 | Komponen | Metrik | Nilai | Keterangan |
 |---|---|---|---|
-| Deteksi penyakit | Akurasi foto lab (PlantVillage test) | 99.4% | n=5333, macro-F1 0.99 |
-| Deteksi penyakit | Akurasi foto lapangan (PlantDoc test) | 41.2% | n=136, macro-F1 0.40; uji silang, data tidak dipakai melatih |
-| Deteksi penyakit | Foto lapangan yang berani dijawab | 14.7% | akurasi pada yang dijawab 50%; sisanya "belum yakin" |
-| Deteksi penyakit | Waktu per foto (CPU, median) | 42 ms | ukuran model 16.4 MB |
+| Deteksi penyakit | Akurasi foto lab (PlantVillage test) | 96.6% | n=5333, macro-F1 0.96 |
+| Deteksi penyakit | Akurasi foto lapangan (PlantDoc test) | 64% | n=136, macro-F1 0.62; uji silang, data tidak dipakai melatih |
+| Deteksi penyakit | Foto lapangan yang berani dijawab | 62.5% | akurasi pada yang dijawab 71.8%; sisanya "belum yakin" |
+| Deteksi penyakit | Waktu per foto (CPU, median) | 17 ms | ukuran model 16.4 MB |
 | Master tanaman | Retrieval hit@3 (embedding) | 100% | MRR 0.94; 57 pertanyaan uji |
 | Master tanaman | Jawaban menyebut sumber (ollama:qwen2.5:3b) | 97.6% | median 3.6 s per jawaban |
 | Master tanaman | Jawaban menyebut sumber (ollama:qwen2.5:7b) | 100% | median 6.3 s per jawaban |

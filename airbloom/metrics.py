@@ -52,6 +52,17 @@ def choose_threshold(conf, correct, thresholds) -> float:
     return best_t
 
 
+def choose_threshold_precision(conf, correct, thresholds, target: float = 0.8, min_accepted: int = 10) -> float:
+    """Ambang terkecil yang membuat foto yang dijawab minimal `target` benar (dan minimal `min_accepted` foto dijawab).
+    Tidak ada yang memenuhi → ambang terbesar (model hampir selalu bilang "belum yakin")."""
+    conf, correct = np.asarray(conf), np.asarray(correct).astype(bool)
+    for t in sorted(thresholds):
+        acc = conf >= t
+        if acc.sum() >= min_accepted and correct[acc].mean() >= target:
+            return float(t)
+    return float(max(thresholds))
+
+
 def precision_at_k(ranked_ids, relevant: dict, k: int) -> float:
     """Bagian dari k teratas yang berlabel relevan (label >= 1)."""
     return sum(relevant.get(i, 0) >= 1 for i in ranked_ids[:k]) / k

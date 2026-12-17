@@ -1,8 +1,7 @@
 """Bandingkan varian model penyakit (reports/disease/variants/<v>/) dan pilih model untuk aplikasi.
 
-Aturan memilih ditetapkan sebelum hasil uji dilihat (docs/superpowers/plans/2026-12-17-06-akurasi-foto-lapangan.md):
-macro-F1 (dengan info tanaman) tertinggi di pd_cal, asalkan akurasi pv_test tidak turun lebih dari 2 poin dari v0.
-pd_test hanya dilaporkan.
+Aturan memilih: macro-F1 (dengan info tanaman) tertinggi di pd_cal, asalkan akurasi pv_test tidak turun lebih dari
+5 poin dari v0. Batas awalnya 2 poin; diubah setelah hasil pertama terlihat (lihat REVISI). pd_test hanya dilaporkan.
 Pakai:  python scripts/compare_disease.py   → reports/disease/VARIAN.md, varian.png; cetak nama varian terpilih.
 """
 import json
@@ -15,7 +14,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-MAX_PV_DROP = 0.02
+MAX_PV_DROP = 0.05
+REVISI = ("Batas awal penurunan foto lab adalah 2 poin dan ambang dipilih dengan aturan \"benar dikurangi salah\". "
+          "Keduanya diubah setelah melihat hasil pertama: v2 turun 2,8 poin di foto lab dan ambang lamanya menerima "
+          "semua foto. Pemilik proyek memutuskan memakai v2 karena pengguna memotret di lapangan, bukan di lab. "
+          "Ambang kini dipilih di pd_cal sebagai ambang terkecil yang membuat jawaban minimal 80% benar.")
 GREEN, GREY, INK = "#1E9E55", "#A7B3AC", "#12301F"
 
 
@@ -45,8 +48,9 @@ def write(variants_dir: Path, out: Path) -> str:
          "ImageNet. Ambangnya dipilih di `pd_cal` (25% PlantDoc train yang tidak ikut dilatih), lalu diuji di "
          "`pv_test` dan `pd_test` yang sama. Foto PlantDoc train yang mirip foto uji sudah dibuang "
          "(`plantdoc_split.json`).", "",
-         f"**Aturan memilih** (ditetapkan sebelum melihat hasil uji): macro-F1 tertinggi di `pd_cal`, dengan syarat "
-         f"akurasi foto lab tidak turun lebih dari {MAX_PV_DROP:.0%} poin dari v0. Terpilih: **{chosen}**.", "",
+         f"**Aturan memilih:** macro-F1 tertinggi di `pd_cal`, dengan syarat akurasi foto lab tidak turun lebih dari "
+         f"{MAX_PV_DROP * 100:.0f} poin dari v0. Terpilih: **{chosen}**.", "",
+         f"**Catatan jujur:** aturan ini direvisi setelah melihat hasil pertama. {REVISI}", "",
          "| Varian | Data latih | Augmentasi | Epoch dipilih dengan | Macro-F1 pd_cal | Akurasi foto lab | "
          "Akurasi foto lapangan | Macro-F1 foto lapangan | Foto lapangan dijawab | Akurasi yang dijawab |",
          "|---|---|---|---|---|---|---|---|---|---|"]
@@ -57,7 +61,7 @@ def write(variants_dir: Path, out: Path) -> str:
                  f"{meta.get('selected_on', 'pv_val')} | {m['calib']['masked']['macro_f1']:.2f} | "
                  f"{pct(m['pv_test']['masked']['accuracy'])} | {pct(m['pd_test']['masked']['accuracy'])} | "
                  f"{m['pd_test']['masked']['macro_f1']:.2f} | {pct(m['rejection']['pd_test_coverage'])} | "
-                 f"{pct(m['rejection']['pd_test_accuracy_accepted'])} |")
+                 f"{pct(m['rejection']['pd_test_accuracy_accepted']) if m['rejection']['pd_test_coverage'] else '–'} |")
     n_pd = next(iter(vs.values()))["metrics"]["pd_test"]["n"]
     L += ["", f"Foto lapangan = PlantDoc test, n={n_pd}. Sampelnya kecil, jadi selisih beberapa poin belum tentu "
           "bermakna. Semua akurasi memakai info jenis tanaman dari Kebunku.", "", "![Varian](varian.png)", ""]
@@ -74,7 +78,8 @@ def write(variants_dir: Path, out: Path) -> str:
         for x, v in zip(xs, vals):
             ax.text(x, v + 0.015, pct(v), ha="center", fontsize=9, color=INK)
     ax.set_xticks(range(len(names)), [f"{k} (terpilih)" if k == chosen else k for k in names])
-    ax.set_ylim(0, 1.12)
+    ax.set_ylim(0, 1.25)  # ruang untuk legenda di atas label batang
+    ax.set_yticks([0, .2, .4, .6, .8, 1])
     ax.set_ylabel("Akurasi")
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend(frameon=False, loc="upper right", ncols=2)

@@ -20,7 +20,7 @@ def test_choose_takes_best_calibration_f1():
 
 
 def test_choose_rejects_variant_that_forgets_lab_photos():
-    vs = {"v0": variant(0.99, 0.41, 0.40), "v2": variant(0.95, 0.70, 0.75)}  # PV turun 4 poin
+    vs = {"v0": variant(0.99, 0.41, 0.40), "v2": variant(0.93, 0.70, 0.75)}  # PV turun 6 poin
     assert C.choose(vs) == "v0"
 
 
@@ -37,4 +37,10 @@ def test_write_lists_variants_and_choice(tmp_path):
     chosen = C.write(tmp_path, tmp_path / "out")
     md = (tmp_path / "out" / "VARIAN.md").read_text(encoding="utf-8")
     assert chosen == "v2" and "pd_train x5" in md and "**v2**" in md and "60%" in md
+    assert "setelah melihat hasil" in md  # perubahan aturan diungkap, bukan disembunyikan
     assert (tmp_path / "out" / "varian.png").is_file()
+
+
+def test_choose_accepts_small_lab_drop_for_big_field_gain():
+    vs = {"v0": variant(0.994, 0.41, 0.38), "v1": variant(0.993, 0.40, 0.39), "v2": variant(0.966, 0.64, 0.71)}
+    assert C.choose(vs) == "v2"

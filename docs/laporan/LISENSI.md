@@ -7,7 +7,7 @@ Ringkasan satu halaman. Rincian, kutipan ilmiah, dan catatan privasi ada di berk
 | Bahan | Lisensi / status | Dipakai untuk | Rincian |
 |---|---|---|---|
 | PlantVillage (konfigurasi `color`) | CC BY-SA 3.0 | Melatih dan menguji model penyakit (foto lab) | [data/disease/LISENSI.md](../../data/disease/LISENSI.md) |
-| PlantDoc | CC BY 4.0 | Kalibrasi ambang (train) dan uji foto lapangan (test). Tidak dipakai melatih. | [data/disease/LISENSI.md](../../data/disease/LISENSI.md) |
+| PlantDoc | CC BY 4.0 | 75% train ikut melatih model aplikasi, 25% train memilih ambang, test hanya untuk uji foto lapangan. | [data/disease/LISENSI.md](../../data/disease/LISENSI.md) |
 | Panduan BPTP Jakarta dan BPTP Riau (Kementan) | Publikasi pemerintah, dikutip dan diringkas dengan kata-kata sendiri | Panduan tanam, siram, pupuk, umur panen sayuran | [data/SUMBER.md](../../data/SUMBER.md) |
 | NC State Extension Plant Toolbox | Situs universitas, diringkas dengan atribusi per bagian | Atribut botani dan panduan 31 tanaman | [data/SUMBER.md](../../data/SUMBER.md) |
 | Kartu penyakit (NC State, U. Minnesota, UC IPM, UF/IFAS) | Diringkas dengan atribusi per kelas | Teks hasil Cek Foto | [data/disease/LISENSI.md](../../data/disease/LISENSI.md) |
@@ -18,7 +18,7 @@ Ringkasan satu halaman. Rincian, kutipan ilmiah, dan catatan privasi ada di berk
 | Model | Lisensi | Peran | Rincian |
 |---|---|---|---|
 | EfficientNet-B0, bobot ImageNet (torchvision) | Kode BSD-3; bobot ImageNet untuk riset/non-komersial | Titik awal transfer learning | [data/disease/LISENSI.md](../../data/disease/LISENSI.md) |
-| Model penyakit AirBloom (`models/disease/model.pt`) | Turunan PlantVillage, jadi dibagikan dengan CC BY-SA 3.0 | Cek Foto | [data/disease/LISENSI.md](../../data/disease/LISENSI.md) |
+| Model penyakit AirBloom (`models/disease/model.pt`) | Turunan PlantVillage (CC BY-SA 3.0) dan PlantDoc (CC BY 4.0), jadi dibagikan dengan CC BY-SA 3.0 dan atribusi keduanya | Cek Foto | [data/disease/LISENSI.md](../../data/disease/LISENSI.md) |
 | Qwen2.5-7B-Instruct (Ollama) | Apache 2.0 | Otak lokal bawaan | [data/qa/LISENSI.md](../../data/qa/LISENSI.md) |
 | Qwen2.5-3B-Instruct (Ollama) | Qwen Research License (non-komersial) | Pembanding ringan | [data/qa/LISENSI.md](../../data/qa/LISENSI.md) |
 | Gemini (`gemini-flash-latest`) | Ketentuan Gemini API Google | Cadangan dan pembanding; key hanya di server | [data/qa/LISENSI.md](../../data/qa/LISENSI.md) |

@@ -24,11 +24,13 @@
     "tomat-tungau"
   ],
   "img_size": 224,
-  "threshold": 0.75,
-  "trained_on": "plantvillage-color",
-  "epochs_run": 10,
-  "val_macro_f1": 0.9901,
+  "threshold": 0.42,
+  "trained_on": "plantvillage-color + pd_train x5",
+  "aug": "strong",
+  "selected_on": "pd_cal",
+  "epochs_run": 6,
+  "val_macro_f1": 0.6034,
   "pretrained": true,
-  "created": "2026-12-16T18:01:28+00:00",
-  "threshold_from": "PlantDoc train (kalibrasi), n=1424"
+  "created": "2026-12-17T15:01:49+00:00",
+  "threshold_from": "PlantDoc train (pd_cal), n=358, terkecil dengan jawaban >= 80% benar"
 }

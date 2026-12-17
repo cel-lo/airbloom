@@ -1,0 +1,82 @@
+{
+  "threshold": 0.42,
+  "threshold_rule": "precision>=0.8",
+  "calibration_split": "pd_cal",
+  "calibration_n": 358,
+  "calib": {
+    "n": 358,
+    "classes_present": 16,
+    "unmasked": {
+      "accuracy": 0.6313,
+      "macro_f1": 0.6037
+    },
+    "masked": {
+      "accuracy": 0.7346,
+      "macro_f1": 0.7082
+    }
+  },
+  "pv_test": {
+    "n": 5333,
+    "classes_present": 21,
+    "unmasked": {
+      "accuracy": 0.9617,
+      "macro_f1": 0.9583
+    },
+    "masked": {
+      "accuracy": 0.9664,
+      "macro_f1": 0.9635
+    }
+  },
+  "pd_test": {
+    "n": 136,
+    "classes_present": 16,
+    "unmasked": {
+      "accuracy": 0.5515,
+      "macro_f1": 0.5326
+    },
+    "masked": {
+      "accuracy": 0.6397,
+      "macro_f1": 0.6192
+    }
+  },
+  "rejection": {
+    "pd_test_coverage": 0.625,
+    "pd_test_accuracy_accepted": 0.7176,
+    "wrong_plant_rejected_by_plant": {
+      "cabai": 0.9664,
+      "jagung": 1.0,
+      "kentang": 0.9917,
+      "stroberi": 1.0,
+      "tomat": 0.9403
+    }
+  },
+  "ood": {
+    "ood_pv": {
+      "n": 1500,
+      "rejected_by_plant": {
+        "cabai": 0.714,
+        "jagung": 0.9993,
+        "kentang": 0.884,
+        "stroberi": 0.908,
+        "tomat": 0.8573
+      }
+    },
+    "ood_pd": {
+      "n": 100,
+      "rejected_by_plant": {
+        "cabai": 0.92,
+        "jagung": 1.0,
+        "kentang": 0.91,
+        "stroberi": 0.83,
+        "tomat": 0.86
+      }
+    }
+  },
+  "latency_ms": {
+    "device": "cpu",
+    "n": 100,
+    "median": 17.1905,
+    "p95": 55.2372
+  },
+  "model_size_mb": 16.4366
+}

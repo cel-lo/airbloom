@@ -26,11 +26,12 @@ sys.path.insert(0, str(ROOT))
 
 from airbloom.disease import DiseaseModel, score  # noqa: E402
 from airbloom.disease_classes import load_classes  # noqa: E402
-from airbloom.metrics import (accuracy, choose_threshold, confusion, coverage_curve,  # noqa: E402
+from airbloom.metrics import (accuracy, choose_threshold_precision, confusion, coverage_curve,  # noqa: E402
                               macro_f1, per_class_prf)
 from airbloom.vision import ImageListDataset, batches, eval_transform, flat_items, folder_items  # noqa: E402
 
 THRESHOLDS = [round(i / 100, 2) for i in range(100)]
+TARGET_PRECISION = 0.8  # foto yang dijawab harus minimal 80% benar di data kalibrasi
 # Palet dataviz (mode terang, gambar statis): ramp biru untuk magnitudo, slot kategori 1-2 untuk seri.
 BLUE_RAMP = ["#ffffff", "#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]
 SERIES = ["#257de0", "#f47230"]
@@ -168,16 +169,18 @@ def main(argv=None):
         raise SystemExit("pd_test tidak boleh dipakai memilih ambang.")
     cal_l, cal_y = logits_for(model, folder_items(args.data / args.calib_split, ids), dev)
     cal_pred, cal_conf = masked_pred(model, cal_l, [classes[i].plant_id for i in cal_y])
-    t = choose_threshold(cal_conf, cal_pred == cal_y, THRESHOLDS)
+    t = choose_threshold_precision(cal_conf, cal_pred == cal_y, THRESHOLDS, TARGET_PRECISION)
     for meta_path in (args.model_dir / "meta.json", args.out / "model_meta.json"):
         meta = json.loads((args.model_dir / "meta.json").read_text(encoding="utf-8"))
         meta["threshold"] = t
-        meta["threshold_from"] = f"PlantDoc train ({args.calib_split}), n={len(cal_y)}"
+        meta["threshold_from"] = (f"PlantDoc train ({args.calib_split}), n={len(cal_y)}, "
+                                  f"terkecil dengan jawaban >= {TARGET_PRECISION:.0%} benar")
         meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
     model.threshold = t
 
     # 2. Uji PV dan PlantDoc.
-    metrics, rows, figs = {"threshold": t, "calibration_split": args.calib_split,
+    metrics, rows, figs = {"threshold": t, "threshold_rule": f"precision>={TARGET_PRECISION}",
+                           "calibration_split": args.calib_split,
                            "calibration_n": int(len(cal_y))}, [], {}
     metrics["calib"] = summarize(model, cal_l, cal_y)[0]  # skor validasi lapangan, untuk memilih varian
     for split in ("pv_test", "pd_test"):
@@ -257,7 +260,8 @@ def main(argv=None):
         *(f"| {name} | {m[s]['n']} | {m[s]['unmasked']['accuracy']:.1%} | {m[s]['masked']['accuracy']:.1%} | "
           f"{m[s]['masked']['macro_f1']:.3f} |" for s, name in (("pv_test", "PlantVillage test (foto lab)"),
                                                                ("pd_test", "PlantDoc test (foto lapangan)"))),
-        "", f"**Ambang penolakan:** {t:.2f}, dipilih dari {m['calibration_n']} foto PlantDoc train (`{m['calibration_split']}`, tidak dipakai melatih model ini).", "",
+        "", f"**Ambang penolakan:** {t:.2f}, dipilih dari {m['calibration_n']} foto PlantDoc train (`{m['calibration_split']}`, tidak dipakai melatih model ini): "
+        f"ambang terkecil yang membuat foto yang dijawab minimal {TARGET_PRECISION:.0%} benar.", "",
         f"- PlantDoc test: {m['rejection']['pd_test_coverage']:.1%} foto dijawab, akurasi pada yang dijawab "
         f"{m['rejection']['pd_test_accuracy_accepted']:.1%}.",
         "", "**Penolakan per tanaman yang dipilih pengguna** (persen foto yang dijawab \"belum yakin\"):", "",

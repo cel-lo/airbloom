@@ -3,7 +3,7 @@
 | Bahan | Sumber | Lisensi | Dipakai untuk |
 |---|---|---|---|
 | PlantVillage (konfigurasi `color`) | [Hugging Face mohanty/PlantVillage](https://huggingface.co/datasets/mohanty/PlantVillage), asal: [spMohanty/PlantVillage-Dataset](https://github.com/spMohanty/PlantVillage-Dataset) | CC BY-SA 3.0 | Melatih model (train/val) dan uji foto lab (test) |
-| PlantDoc | [GitHub pratikkayal/PlantDoc-Dataset](https://github.com/pratikkayal/PlantDoc-Dataset) | CC BY 4.0 | Split `train`: hanya kalibrasi ambang penolakan. Split `test`: uji foto lapangan. Tidak dipakai melatih. |
+| PlantDoc | [GitHub pratikkayal/PlantDoc-Dataset](https://github.com/pratikkayal/PlantDoc-Dataset) | CC BY 4.0 | Split `train`: 75% (`pd_train`) ikut melatih model aplikasi, 25% (`pd_cal`) memilih epoch dan ambang. Split `test`: hanya uji foto lapangan, tidak pernah dipakai melatih atau memilih. |
 | Bobot awal EfficientNet-B0 (ImageNet) | [torchvision](https://pytorch.org/vision/stable/models/generated/torchvision.models.efficientnet_b0.html) | Kode BSD-3; bobot dilatih pada ImageNet (syarat pemakaian ImageNet untuk riset/non-komersial) | Titik awal transfer learning |
 | Penjelasan dan tindakan per penyakit (`classes.json`) | NC State Extension, University of Minnesota Extension, UC IPM, UF/IFAS EDIS (tautan per kelas) | Dikutip dan diringkas dengan atribusi | Teks di halaman Cek Foto |
 
@@ -16,7 +16,7 @@
 ## Catatan
 
 - Gambar dataset tidak didistribusikan ulang dan tidak masuk git. Skrip `scripts/prepare_disease_data.py` mengunduhnya dari sumber aslinya.
-- CC BY-SA 3.0 mensyaratkan karya turunan dibagikan dengan lisensi yang sama. Bobot model yang dilatih dari PlantVillage hanya dibagikan di berkas tugas, dengan atribusi di atas dan lisensi yang sama.
+- CC BY-SA 3.0 mensyaratkan karya turunan dibagikan dengan lisensi yang sama. Bobot model dilatih dari PlantVillage dan sebagian PlantDoc (CC BY 4.0, cukup atribusi), jadi dibagikan di berkas tugas dengan atribusi keduanya dan lisensi CC BY-SA 3.0.
 - Tidak ada dosis pestisida di teks aplikasi. Tindakan yang ditulis hanya tindakan budidaya.
 
 ## Batasan yang perlu disebut di laporan
