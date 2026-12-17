@@ -144,3 +144,53 @@ def test_tanya_bad_min_score_does_not_crash(tanya_env, monkeypatch):
     monkeypatch.setenv("AIRBLOOM_MIN_SCORE", "bukan angka")  # nilai rusak tidak boleh membuat halaman crash
     body = texts(ask("Berapa kali sehari cabai harus disiram?"))
     assert "— Menyiram:" in body or "belum punya sumber" in body
+
+
+@pytest.fixture
+def saran_env(monkeypatch):
+    """Tanpa otak: cerita dibaca dengan kata kunci, alasan dari templat."""
+    monkeypatch.setenv("AIRBLOOM_LLM", "none")
+
+
+def saran(story=None, **fields):
+    at = run("pages/0_Saran_Tanaman.py")
+    if story:
+        at.text_area(key="cerita").input(story)
+        at.button(key="isi").click().run()
+    for name, value in fields.items():
+        at.selectbox(key=f"f_{name}").set_value(value)
+    at.button(key="cari_tanaman").click().run()
+    assert not at.exception, at.exception
+    return at
+
+
+def test_saran_from_story_shows_plants(saran_env):
+    at = saran("kamar kos, meja dekat jendela, jarang kena matahari")
+    names = [s.value for s in at.subheader]
+    assert "Lidah mertua" in names and "Cabai" not in names
+    assert "cocok untuk dalam ruangan dekat jendela" in texts(at)
+
+
+def test_saran_asks_back_when_light_unknown(saran_env):
+    at = saran("ada balkon, pengen nanam sayur")
+    assert at.selectbox(key="f_location").value == "pot_balkon"
+    assert "cahaya" in " ".join(w.value for w in at.warning).lower()
+    assert not at.subheader
+
+
+def test_saran_shows_limiting_when_empty(saran_env):
+    at = saran(location="dalam_ruang", light="tinggi")
+    assert not at.subheader
+    assert "Yang membatasi" in texts(at) and "cahaya" in texts(at)
+
+
+def test_saran_add_to_kebunku(saran_env, user_dir):
+    at = saran(location="dalam_ruang", light="rendah")
+    at.button(key="add-lidah-mertua").click().run()
+    assert not at.exception, at.exception
+    assert [gp.plant_id for gp in GardenStore(user_dir).list_plants()] == ["lidah-mertua"]
+
+
+def test_home_links_saran():
+    at = run("Home.py")
+    assert "Saran_Tanaman" in [link.proto.page for link in at.get("page_link")]
