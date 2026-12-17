@@ -107,8 +107,9 @@ def write_summary(m: dict, out: Path):
     ex, rk = m["extraction"], m["ranking"]
     L = ["# Ringkasan evaluasi rekomendasi", "",
          f"Evaluasi internal: {m['n_descriptions']} deskripsi uji (`data/rec/descriptions.jsonl`). Kriteria acuan dan "
-         "label relevansi disusun Claude dari panduan bersumber dan belum diperiksa pemilik proyek. Label ditulis sebelum "
-         "kode pemeringkatan, tetapi setelah rumus skor direncanakan oleh penyusun yang sama.", "",
+         "label relevansi disusun Claude dari panduan bersumber dan belum diperiksa pemilik proyek. Label untuk 20 tanaman awal "
+         "ditulis sebelum kode pemeringkatan, tetapi setelah rumus skor direncanakan oleh penyusun yang sama. Label untuk "
+         "11 tanaman Tahap 5 ditambahkan setelah kode pemeringkatan dan hasil evaluasi sebelumnya sudah terlihat.", "",
          "## Membaca kriteria dari cerita", "",
          "| Otak | " + " | ".join(FIELD_LABEL[f] for f in FIELDS) + " | Rata-rata | Menebak | Tidak sah | Gagal → kata kunci | Median | p95 |",
          "|---" * (len(FIELDS) + 7) + "|"]
