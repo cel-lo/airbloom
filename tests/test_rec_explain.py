@@ -94,3 +94,19 @@ def test_prompt_names_ids():
     brain = Brain("{}")
     explain((BAYAM, TOMAT), [brain])
     assert '"bayam"' in brain.prompts[0]
+
+
+def test_care_advice_and_word_numbers_replaced():
+    for item, bad in ((TOMAT, "Tomat tahan panas dan cukup disiram seminggu sekali."),
+                      (BAYAM, "Bayam panen dalam dua minggu."),
+                      (BAYAM, "Bayam kaya zat besi, bagus buat kesehatan keluarga.")):
+        reasons, used = explain((item,), [Brain(json.dumps({item.plant.id: bad}))])
+        assert reasons[item.plant.id] == template_reason(item) and used is None, bad
+    ok = "Bayam gampang dirawat dan bisa dipanen sekitar 20 hari."
+    assert explain((BAYAM,), [Brain(json.dumps({"bayam": ok}))])[0]["bayam"] == ok
+
+
+def test_unreadable_reasons_do_not_try_next_brain():
+    good = Brain(json.dumps({"bayam": "Bayam mudah dirawat."}))
+    reasons, used = explain((BAYAM,), [Brain("maaf"), good])
+    assert used is None and good.prompts == []

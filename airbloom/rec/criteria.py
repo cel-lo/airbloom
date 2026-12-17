@@ -72,10 +72,10 @@ def missing_required(c: Criteria) -> list[str]:
     return [f for f in REQUIRED if getattr(c, f) is None]
 
 
-_NOT = r"(tidak|nggak|ngga|gak|ga|tak|kurang|jarang)"
+_NOT = r"\b(tidak|nggak|ngga|gak|ga|tak|kurang|jarang)\b"  # \b: "ga" jangan cocok di "bunga"/"juga"
 _RULES = {  # urutan penting: pola pertama yang cocok menang
     "location": [("dalam_ruang", r"\b(kamar|kantor|meja|ruang|lobi|dapur|dalam rumah|indoor)"),
-                 ("pot_balkon", r"\b(balkon|teras|pot|kos|apartemen|rumah susun)"),
+                 ("pot_balkon", r"\b(balkon|teras|pot|kos(an|ku)?\b|apartemen|rumah susun)"),
                  ("pekarangan", r"\b(halaman|pekarangan|kebun|lahan|tanah)")],
     "light": [("sedang", rf"{_NOT}( kena)?( matahari)? langsung|terang|setengah teduh|matahari pagi"),
               ("rendah", rf"{_NOT} (ada |kena )?(sinar )?matahari|gelap|teduh|cuma kena lampu"),
@@ -123,9 +123,10 @@ def extract_criteria(text: str, llms: list) -> Extraction:
             raw = _parse(llm.generate(SYSTEM_PROMPT, f"Cerita pengguna:\n{text}"))
         except LLMUnavailable:
             continue
-        if raw is not None:
-            criteria, invalid = validate_criteria(raw)
-            return Extraction(criteria, llm.name, time.perf_counter() - start, invalid)
+        if raw is None:  # jawaban tak terbaca: jangan kirim cerita ke otak berikutnya (mis. Gemini)
+            break
+        criteria, invalid = validate_criteria(raw)
+        return Extraction(criteria, llm.name, time.perf_counter() - start, invalid)
     start = time.perf_counter()
     return Extraction(keyword_criteria(text), "kata-kunci", time.perf_counter() - start, ())
 

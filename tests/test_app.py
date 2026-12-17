@@ -201,3 +201,17 @@ def test_saran_optional_fields_default_to_any(saran_env):
     for name in ("time", "goal", "hot", "quick_harvest"):
         assert at.selectbox(key=f"f_{name}").index == 0, name  # "Tidak masalah", bukan "Pilih dulu"
     assert at.selectbox(key="f_light").index is None
+
+
+def test_saran_results_cleared_when_form_changes(saran_env):
+    at = saran(location="dalam_ruang", light="rendah")
+    assert at.subheader
+    at.selectbox(key="f_location").set_value("pekarangan").run()
+    assert not at.subheader
+
+
+def test_saran_accepts_quick_harvest_false(saran_env):
+    at = run("pages/0_Saran_Tanaman.py")
+    at.session_state["f_quick_harvest"] = False  # otak kadang mengisi false
+    at.run()
+    assert not at.exception, at.exception

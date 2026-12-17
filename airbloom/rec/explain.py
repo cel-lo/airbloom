@@ -11,6 +11,15 @@ Untuk setiap tanaman, tulis satu kalimat ramah dalam bahasa Indonesia sederhana,
 Jangan menambah fakta, angka, dosis, atau klaim bahwa tanaman membersihkan udara.
 Balas hanya dengan JSON: {"<id>": "<kalimat>", ...}"""
 _NUMBER = re.compile(r"\d+")
+# (pola, kata fakta yang wajib ada): klaim yang hanya boleh muncul jika ada di fakta tanaman itu
+_RISKY = [
+    (r"\b(di)?siram|menyiram|pupuk|semprot|pangkas|obat|dosis|vitamin|gizi|zat|sehat|kesehatan", None),
+    (r"\b(satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas|belas|puluh|seminggu|sebulan|"
+     r"sehari|minggu|bulan|tahun)\b", None),
+    (r"panas", "panas"),
+    (r"panen", "panen"),
+    (r"\b(mudah|gampang|praktis)", "mudah"),
+]
 
 
 def template_reason(s: Scored) -> str:
@@ -23,6 +32,7 @@ def _clean(text, facts: str) -> bool:
     return (isinstance(text, str) and 0 < len(text.strip()) <= 300
             and set(_NUMBER.findall(text)) <= set(_NUMBER.findall(facts))
             and "; " not in text  # hanya menyalin daftar fakta, bukan kalimat
+            and not any(re.search(pat, text.lower()) and (need is None or need not in facts) for pat, need in _RISKY)
             and not POLLUTION.search(text.lower()))
 
 
@@ -33,10 +43,12 @@ def _ask(items, llms) -> tuple[dict, str] | tuple[None, None]:
         try:
             m = re.search(r"\{.*\}", llm.generate(SYSTEM_PROMPT, prompt) or "", re.DOTALL)
             raw = json.loads(m.group(0)) if m else None
-        except (LLMUnavailable, json.JSONDecodeError):
+        except LLMUnavailable:
             continue
-        if isinstance(raw, dict):
-            return raw, llm.name
+        except json.JSONDecodeError:
+            break
+        # jawaban tak terbaca: berhenti (pakai templat), jangan kirim ke otak berikutnya
+        return (raw, llm.name) if isinstance(raw, dict) else (None, None)
     return None, None
 
 

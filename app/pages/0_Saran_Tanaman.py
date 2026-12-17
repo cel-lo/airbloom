@@ -23,7 +23,7 @@ CHOICES = {  # field → (label, pilihan, teks pilihan)
     "goal": ("Tujuan", [ANY, "pangan", "hias", "keduanya"],
              {ANY: "Tidak masalah", "pangan": "Untuk dimakan", "hias": "Tanaman hias", "keduanya": "Keduanya"}),
     "hot": ("Tempatnya panas?", [ANY, True, False], {ANY: "Tidak masalah", True: "Ya, panas", False: "Tidak"}),
-    "quick_harvest": ("Ingin cepat panen?", [ANY, True], {ANY: "Tidak masalah", True: "Ya"}),
+    "quick_harvest": ("Ingin cepat panen?", [ANY, True, False], {ANY: "Tidak masalah", True: "Ya", False: "Tidak"}),
 }
 NAMES = {"location": "tempat menanam", "light": "cahaya"}
 
@@ -51,7 +51,7 @@ if st.button("Isi dari cerita", key="isi") and story.strip():
 
 for f, (label, options, names) in CHOICES.items():
     st.selectbox(label, options, key=f"f_{f}", format_func=lambda v, n=names: n[v],
-                 placeholder="Pilih dulu")
+                 placeholder="Pilih dulu", on_change=lambda: st.session_state.pop("saran", None))
 
 if st.button("Cari tanaman", key="cari_tanaman", type="primary"):
     criteria = Criteria(**{f: None if st.session_state[f"f_{f}"] == ANY else st.session_state[f"f_{f}"]

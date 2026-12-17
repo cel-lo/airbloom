@@ -77,3 +77,16 @@ def test_prompt_shows_choices_as_text_not_lists():
 def test_true_false_strings_accepted():
     c, invalid = validate_criteria({"hot": "true", "quick_harvest": "False", "location": "ya"})
     assert (c.hot, c.quick_harvest) == (True, False) and invalid == ("location",)
+
+
+def test_keywords_do_not_read_negation_inside_words():
+    assert keyword_criteria("Mau tanam bunga matahari di halaman yang terik").light == "tinggi"
+    assert keyword_criteria("Halaman rumah juga kena matahari langsung, mau sayur").light == "tinggi"
+    assert keyword_criteria("Balkon kosku juga panas siang").hot is True
+    assert keyword_criteria("ada lahan kosong di samping rumah").location == "pekarangan"
+
+
+def test_unreadable_reply_does_not_try_next_brain():
+    second = Brain("otak-b", '{"location": "pekarangan", "light": "tinggi"}')
+    ex = extract_criteria("balkon kena matahari langsung", [Brain("otak-a", "Maaf, saya tidak bisa."), second])
+    assert ex.brain == "kata-kunci" and ex.criteria.location == "pot_balkon"

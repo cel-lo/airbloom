@@ -27,6 +27,7 @@ def test_ranking_metrics_real_data_runs():
     assert m["n"] >= 24
     for system in ("hybrid", "baseline"):
         assert 0 <= m[system]["p@5"] <= 1 and 0 <= m[system]["ndcg@5"] <= 1
+    assert sum(m["hybrid_vs_baseline"].values()) == m["n"]  # menang/seri/kalah per skenario
 
 
 class Perfect:
@@ -50,7 +51,11 @@ def test_run_end_to_end_with_fake_brain(tmp_path):
     assert "kata-kunci" in m["extraction"]
     assert m["end_to_end"]["otak-palsu"]["p@5"] == m["ranking"]["hybrid"]["p@5"]
     assert m["explain_guarded"]["otak-palsu"] == m["explain_guarded"]["n"]  # semua jatuh ke templat
-    for name in ("metrics.json", "RINGKASAN.md", "extraction.png", "ranking.png", "answers_otak-palsu.jsonl"):
+    assert m["end_to_end"]["otak-palsu"]["ask_back_ok"] == m["end_to_end"]["otak-palsu"]["ask_back_n"] == 5
+    summary = (tmp_path / "RINGKASAN.md").read_text(encoding="utf-8")
+    assert "belum diperiksa pemilik" in summary and "setelah melihat hasil" in summary
+    for name in ("metrics.json", "RINGKASAN.md", "extraction.png", "ranking.png", "answers_otak-palsu.jsonl",
+                 "reasons_otak-palsu.jsonl"):
         assert (tmp_path / name).is_file(), name
 
 

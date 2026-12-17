@@ -61,16 +61,22 @@ def ranking_metrics(catalog, rows) -> dict:
     crit = [Criteria(**r["expected"]) for r in rows]
     hybrid = [[s.plant.id for s in recommend(catalog.plants, c, K).items] for c in crit]
     base = [[p.id for p in baseline(catalog.plants, c, K)] for c in crit]
-    return {"n": len(rows), "hybrid": _ranks(hybrid, rows), "baseline": _ranks(base, rows)}
+    h = [ndcg_at_k(ids, r["relevant"], K) for ids, r in zip(hybrid, rows)]
+    b = [ndcg_at_k(ids, r["relevant"], K) for ids, r in zip(base, rows)]
+    duel = {"menang": sum(x > y + 1e-9 for x, y in zip(h, b)), "seri": sum(abs(x - y) <= 1e-9 for x, y in zip(h, b)),
+            "kalah": sum(x < y - 1e-9 for x, y in zip(h, b))}
+    return {"n": len(rows), "hybrid": _ranks(hybrid, rows), "baseline": _ranks(base, rows), "hybrid_vs_baseline": duel}
 
 
-def _end_to_end(catalog, rows, got: dict) -> dict:
-    rows = _rankable(rows)
+def _end_to_end(catalog, all_rows, got: dict) -> dict:
+    rows = _rankable(all_rows)
     ids = []
     for r in rows:
         c = Criteria(**got[r["id"]])
         ids.append([] if missing_required(c) else [s.plant.id for s in recommend(catalog.plants, c, K).items])
-    return {**_ranks(ids, rows), "asked_back": sum(not x for x in ids)}
+    under = [r for r in all_rows if not (r["expected"]["location"] and r["expected"]["light"])]
+    return {**_ranks(ids, rows), "asked_back": sum(not x for x in ids),
+            "ask_back_ok": sum(bool(missing_required(Criteria(**got[r["id"]]))) for r in under), "ask_back_n": len(under)}
 
 
 def _plot(path: Path, groups: list[str], series: dict, title: str):
@@ -101,8 +107,8 @@ def write_summary(m: dict, out: Path):
     ex, rk = m["extraction"], m["ranking"]
     L = ["# Ringkasan evaluasi rekomendasi", "",
          f"Evaluasi internal: {m['n_descriptions']} deskripsi uji (`data/rec/descriptions.jsonl`). Kriteria acuan dan "
-         "label relevansi disusun Claude dari panduan bersumber dan diperiksa pemilik proyek. Label ditulis sebelum "
-         "rumus skor dibuat, tetapi penyusun dan penilai tetap orang yang sama.", "",
+         "label relevansi disusun Claude dari panduan bersumber dan belum diperiksa pemilik proyek. Label ditulis sebelum "
+         "kode pemeringkatan, tetapi setelah rumus skor direncanakan oleh penyusun yang sama.", "",
          "## Membaca kriteria dari cerita", "",
          "| Otak | " + " | ".join(FIELD_LABEL[f] for f in FIELDS) + " | Rata-rata | Menebak | Tidak sah | Gagal → kata kunci | Median | p95 |",
          "|---" * (len(FIELDS) + 7) + "|"]
@@ -113,17 +119,22 @@ def write_summary(m: dict, out: Path):
     L += ["", "\"Menebak\" = field yang tidak disebut di cerita tetapi tetap diisi. \"Tidak sah\" = nilai di luar skema yang dibuang menjadi null. \"Gagal → kata kunci\" = jawaban otak "
           "tidak bisa dibaca sehingga dipakai pembaca kata kunci.", "",
           "Catatan jujur: pola pembaca kata kunci ditulis sambil melihat 30 deskripsi ini, jadi angkanya optimistis "
-          "(terlalu cocok dengan set uji). Otak LLM tidak pernah melihat set uji.", "",
+          "(terlalu cocok dengan set uji). Bobot model LLM tidak dilatih dengan set uji, tetapi prompt dan pembaca "
+          "jawabannya diperbaiki setelah melihat hasil di set uji ini, jadi angka LLM juga sedikit optimistis.", "",
           f"## Pemeringkatan (kriteria acuan, {rk['n']} skenario)", "",
           f"| Sistem | P@{K} | NDCG@{K} |", "|---|---|---|",
           f"| Baseline: filter + abjad | {rk['baseline'][f'p@{K}']:.2f} | {rk['baseline'][f'ndcg@{K}']:.2f} |",
           f"| Hybrid: filter + skor berbobot | {rk['hybrid'][f'p@{K}']:.2f} | {rk['hybrid'][f'ndcg@{K}']:.2f} |", "",
           f"Bobot skor: kesulitan vs waktu luang {WEIGHTS['difficulty']}, panas {WEIGHTS['heat']}, cepat panen "
           f"{WEIGHTS['harvest']}. Atribut yang tidak diketahui tidak mendapat poin.", "",
+          f"Per skenario (NDCG@{K}), hybrid vs baseline: menang {rk['hybrid_vs_baseline']['menang']}, seri "
+          f"{rk['hybrid_vs_baseline']['seri']}, kalah {rk['hybrid_vs_baseline']['kalah']}. Sampelnya kecil, jadi selisih "
+          "rata-rata di atas belum tentu bermakna.", "",
           "## Ujung ke ujung (cerita → kriteria otak → peringkat)", "",
-          f"| Otak | P@{K} | NDCG@{K} | Ditanya balik |", "|---|---|---|---|"]
+          f"| Otak | P@{K} | NDCG@{K} | Ditanya balik (keliru) | Tanya balik yang benar |", "|---|---|---|---|---|"]
     for name, e in m["end_to_end"].items():
-        L.append(f"| {name} | {e[f'p@{K}']:.2f} | {e[f'ndcg@{K}']:.2f} | {e['asked_back']} |")
+        L.append(f"| {name} | {e[f'p@{K}']:.2f} | {e[f'ndcg@{K}']:.2f} | {e['asked_back']} | "
+                 f"{e['ask_back_ok']}/{e['ask_back_n']} |")
     g = m["explain_guarded"]
     L += ["", "## Alasan", "", f"Dari {g['n']} alasan tanaman, jumlah yang diganti templat karena gagal penjaga "
           "fakta atau tidak terbaca:", ""]
@@ -162,10 +173,15 @@ def run(data_dir: Path, desc_path: Path, out: Path, brains: list) -> dict:
         fallback[name] = sum(x["brain"] != name for x in results)
         e2e[name] = _end_to_end(catalog, rows, {x["id"]: x["got"] for x in results})
         if brain is not None:
-            guarded[name] = 0
-            for items in gold:
+            guarded[name], said = 0, []
+            for r, items in zip(rankable, gold):
                 reasons, _ = explain(items, [brain])
-                guarded[name] += sum(reasons[s.plant.id] == template_reason(s) for s in items)
+                for s in items:
+                    templ = reasons[s.plant.id] == template_reason(s)
+                    guarded[name] += templ
+                    said.append({"id": r["id"], "plant": s.plant.id, "text": reasons[s.plant.id], "template": templ})
+            rname = "reasons_" + re.sub(r"[^a-z0-9.]+", "-", name.lower()) + ".jsonl"
+            (out / rname).write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in said), encoding="utf-8")
         fname = "answers_" + re.sub(r"[^a-z0-9.]+", "-", name.lower()) + ".jsonl"
         (out / fname).write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in results), encoding="utf-8")
     m = {"n_descriptions": len(rows), "k": K, "weights": WEIGHTS, "extraction": ex, "fallback": fallback,
