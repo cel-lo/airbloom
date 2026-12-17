@@ -55,5 +55,5 @@ def test_corpus_without_disease_classes(data_dir):
 
 def test_real_corpus_builds():
     chunks = build_corpus(ROOT / "data")
-    assert 90 <= len(chunks) <= 140
+    assert 130 <= len(chunks) <= 190  # 31 tanaman x 4 bagian + kelas penyakit
     assert len({c.id for c in chunks}) == len(chunks)

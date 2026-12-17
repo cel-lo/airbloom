@@ -763,5 +763,416 @@
     ],
     "season_notes": {},
     "supported_by_disease_model": false
+  },
+  {
+    "id": "terong",
+    "local_name": "Terong",
+    "scientific_name": "Solanum melongena",
+    "aliases": [
+      "terung",
+      "eggplant"
+    ],
+    "group": "sayur_buah",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "sedang",
+      "tinggi"
+    ],
+    "water_interval_days": 1,
+    "difficulty": 2,
+    "days_to_harvest": null,
+    "mature_size_cm": 122,
+    "heat_tolerance": "high",
+    "season_notes": {},
+    "common_problems": [
+      "kumbang kutu (flea beetle)",
+      "ulat tanduk",
+      "ulat tanah",
+      "layu verticillium",
+      "layu bakteri",
+      "bercak daun cercospora"
+    ],
+    "supported_by_disease_model": false,
+    "sources": [
+      {
+        "title": "BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit",
+        "url": "https://repository.pertanian.go.id/bitstreams/9465c77c-c9db-4292-960e-f946c9aa037e/download"
+      },
+      {
+        "title": "NC State Extension Plant Toolbox: Solanum melongena",
+        "url": "https://plants.ces.ncsu.edu/plants/solanum-melongena/"
+      }
+    ]
+  },
+  {
+    "id": "kacang-panjang",
+    "local_name": "Kacang panjang",
+    "scientific_name": "Vigna unguiculata subsp. sesquipedalis",
+    "aliases": [
+      "kacang tunggak",
+      "long bean"
+    ],
+    "group": "sayur_buah",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "tinggi"
+    ],
+    "water_interval_days": 1,
+    "difficulty": 1,
+    "days_to_harvest": null,
+    "mature_size_cm": 305,
+    "heat_tolerance": "high",
+    "season_notes": {},
+    "common_problems": [
+      "kutu daun",
+      "wereng",
+      "nematoda puru akar",
+      "embun tepung"
+    ],
+    "supported_by_disease_model": false,
+    "sources": [
+      {
+        "title": "BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit",
+        "url": "https://repository.pertanian.go.id/bitstreams/9465c77c-c9db-4292-960e-f946c9aa037e/download"
+      },
+      {
+        "title": "NC State Extension Plant Toolbox: Vigna unguiculata (halaman spesies, mencakup kacang panjang)",
+        "url": "https://plants.ces.ncsu.edu/plants/vigna-unguiculata/"
+      }
+    ]
+  },
+  {
+    "id": "mentimun",
+    "local_name": "Mentimun",
+    "scientific_name": "Cucumis sativus",
+    "aliases": [
+      "timun",
+      "ketimun",
+      "cucumber"
+    ],
+    "group": "sayur_buah",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "tinggi"
+    ],
+    "water_interval_days": 1,
+    "difficulty": 2,
+    "days_to_harvest": null,
+    "mature_size_cm": 46,
+    "heat_tolerance": "high",
+    "season_notes": {},
+    "common_problems": [
+      "embun bulu (downy mildew)",
+      "embun tepung",
+      "antraknosa",
+      "busuk batang bergetah",
+      "hama labu-labuan"
+    ],
+    "supported_by_disease_model": false,
+    "sources": [
+      {
+        "title": "BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit",
+        "url": "https://repository.pertanian.go.id/bitstreams/9465c77c-c9db-4292-960e-f946c9aa037e/download"
+      },
+      {
+        "title": "NC State Extension Plant Toolbox: Cucumis sativus",
+        "url": "https://plants.ces.ncsu.edu/plants/cucumis-sativus/"
+      }
+    ]
+  },
+  {
+    "id": "kunyit",
+    "local_name": "Kunyit",
+    "scientific_name": "Curcuma longa",
+    "aliases": [
+      "kunir",
+      "turmeric"
+    ],
+    "group": "herba",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "sedang",
+      "tinggi"
+    ],
+    "water_interval_days": null,
+    "difficulty": 2,
+    "days_to_harvest": null,
+    "mature_size_cm": 122,
+    "heat_tolerance": "unknown",
+    "season_notes": {},
+    "common_problems": [
+      "tungau merah",
+      "siput dan bekicot"
+    ],
+    "supported_by_disease_model": false,
+    "sources": [
+      {
+        "title": "NC State Extension Plant Toolbox: Curcuma longa",
+        "url": "https://plants.ces.ncsu.edu/plants/curcuma-longa/"
+      }
+    ]
+  },
+  {
+    "id": "mint",
+    "local_name": "Mint",
+    "scientific_name": "Mentha spicata",
+    "aliases": [
+      "daun mint",
+      "spearmint",
+      "pudina"
+    ],
+    "group": "herba",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "sedang",
+      "tinggi"
+    ],
+    "water_interval_days": null,
+    "difficulty": 2,
+    "days_to_harvest": null,
+    "mature_size_cm": 61,
+    "heat_tolerance": "high",
+    "season_notes": {},
+    "common_problems": [
+      "karat daun",
+      "bercak daun",
+      "menyebar terlalu luas"
+    ],
+    "supported_by_disease_model": false,
+    "sources": [
+      {
+        "title": "NC State Extension Plant Toolbox: Mentha spicata",
+        "url": "https://plants.ces.ncsu.edu/plants/mentha-spicata/"
+      }
+    ]
+  },
+  {
+    "id": "lidah-buaya",
+    "local_name": "Lidah buaya",
+    "scientific_name": "Aloe vera",
+    "aliases": [
+      "aloe vera",
+      "aloe"
+    ],
+    "group": "hias",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "sedang",
+      "tinggi"
+    ],
+    "water_interval_days": null,
+    "difficulty": 1,
+    "days_to_harvest": null,
+    "mature_size_cm": 61,
+    "heat_tolerance": "unknown",
+    "season_notes": {},
+    "common_problems": [
+      "busuk akar karena kebanyakan air",
+      "kutu putih",
+      "kutu daun",
+      "kutu perisai",
+      "bercak daun",
+      "embun jelaga"
+    ],
+    "supported_by_disease_model": false,
+    "sources": [
+      {
+        "title": "NC State Extension Plant Toolbox: Aloe vera",
+        "url": "https://plants.ces.ncsu.edu/plants/aloe-vera/"
+      }
+    ]
+  },
+  {
+    "id": "monstera",
+    "local_name": "Monstera",
+    "scientific_name": "Monstera deliciosa",
+    "aliases": [
+      "janda bolong",
+      "swiss cheese plant"
+    ],
+    "group": "hias",
+    "locations": [
+      "pot_balkon",
+      "dalam_ruang"
+    ],
+    "lights": [
+      "sedang"
+    ],
+    "water_interval_days": null,
+    "difficulty": 2,
+    "days_to_harvest": null,
+    "mature_size_cm": 244,
+    "heat_tolerance": "unknown",
+    "season_notes": {},
+    "common_problems": [
+      "kutu perisai",
+      "getah mengiritasi kulit"
+    ],
+    "supported_by_disease_model": false,
+    "sources": [
+      {
+        "title": "NC State Extension Plant Toolbox: Monstera deliciosa",
+        "url": "https://plants.ces.ncsu.edu/plants/monstera-deliciosa/"
+      }
+    ]
+  },
+  {
+    "id": "zamioculcas",
+    "local_name": "Zamioculcas",
+    "scientific_name": "Zamioculcas zamiifolia",
+    "aliases": [
+      "zz plant",
+      "pohon dolar"
+    ],
+    "group": "hias",
+    "locations": [
+      "pot_balkon",
+      "dalam_ruang"
+    ],
+    "lights": [
+      "rendah",
+      "sedang"
+    ],
+    "water_interval_days": null,
+    "difficulty": 1,
+    "days_to_harvest": null,
+    "mature_size_cm": 122,
+    "heat_tolerance": "unknown",
+    "season_notes": {},
+    "common_problems": [
+      "kutu perisai",
+      "busuk akar karena kebanyakan air"
+    ],
+    "supported_by_disease_model": false,
+    "sources": [
+      {
+        "title": "NC State Extension Plant Toolbox: Zamioculcas zamiifolia",
+        "url": "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/"
+      }
+    ]
+  },
+  {
+    "id": "bugenvil",
+    "local_name": "Bugenvil",
+    "scientific_name": "Bougainvillea glabra",
+    "aliases": [
+      "bougainvillea",
+      "kembang kertas"
+    ],
+    "group": "hias",
+    "locations": [
+      "pot_balkon",
+      "pekarangan"
+    ],
+    "lights": [
+      "sedang",
+      "tinggi"
+    ],
+    "water_interval_days": null,
+    "difficulty": 1,
+    "days_to_harvest": null,
+    "mature_size_cm": 610,
+    "heat_tolerance": "high",
+    "season_notes": {},
+    "common_problems": [
+      "daun menguning (klorosis) di tanah basa",
+      "batang berduri"
+    ],
+    "supported_by_disease_model": false,
+    "sources": [
+      {
+        "title": "NC State Extension Plant Toolbox: Bougainvillea glabra",
+        "url": "https://plants.ces.ncsu.edu/plants/bougainvillea-glabra/"
+      }
+    ]
+  },
+  {
+    "id": "puring",
+    "local_name": "Puring",
+    "scientific_name": "Codiaeum variegatum",
+    "aliases": [
+      "croton"
+    ],
+    "group": "hias",
+    "locations": [
+      "pot_balkon",
+      "pekarangan",
+      "dalam_ruang"
+    ],
+    "lights": [
+      "sedang",
+      "tinggi"
+    ],
+    "water_interval_days": null,
+    "difficulty": 2,
+    "days_to_harvest": null,
+    "mature_size_cm": 244,
+    "heat_tolerance": "unknown",
+    "season_notes": {},
+    "common_problems": [
+      "tungau laba-laba",
+      "thrips",
+      "getah mengiritasi kulit"
+    ],
+    "supported_by_disease_model": false,
+    "sources": [
+      {
+        "title": "NC State Extension Plant Toolbox: Codiaeum variegatum",
+        "url": "https://plants.ces.ncsu.edu/plants/codiaeum-variegatum/"
+      }
+    ]
+  },
+  {
+    "id": "keladi",
+    "local_name": "Keladi hias",
+    "scientific_name": "Caladium bicolor",
+    "aliases": [
+      "caladium",
+      "keladi"
+    ],
+    "group": "hias",
+    "locations": [
+      "pot_balkon",
+      "dalam_ruang"
+    ],
+    "lights": [
+      "rendah",
+      "sedang"
+    ],
+    "water_interval_days": null,
+    "difficulty": 2,
+    "days_to_harvest": null,
+    "mature_size_cm": 61,
+    "heat_tolerance": "unknown",
+    "season_notes": {},
+    "common_problems": [
+      "siput dan bekicot",
+      "daun mudah sobek oleh angin"
+    ],
+    "supported_by_disease_model": false,
+    "sources": [
+      {
+        "title": "NC State Extension Plant Toolbox: Caladium bicolor",
+        "url": "https://plants.ces.ncsu.edu/plants/caladium-bicolor/"
+      }
+    ]
   }
 ]

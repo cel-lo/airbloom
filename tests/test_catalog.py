@@ -102,3 +102,12 @@ def test_check_data_reports_non_utf8_guide(data_dir):
 
 def test_real_data_is_clean():
     assert check_data(Path(__file__).resolve().parents[1] / "data") == []
+
+
+def test_real_catalog_is_complete_and_clean():
+    root = Path(__file__).resolve().parents[1] / "data"
+    cat = Catalog.load(root)
+    assert 25 <= len(cat.plants) <= 35
+    assert check_data(root) == []
+    by_group = {g: [p for p in cat.plants if p.group == g] for g in ("sayur_daun", "sayur_buah", "herba", "hias")}
+    assert all(len(v) >= 5 for v in by_group.values()), {g: len(v) for g, v in by_group.items()}

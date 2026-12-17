@@ -1,6 +1,6 @@
 # Sumber data tanaman
 
-Diakses 16 Desember 2026. Isi `plants.json` dan `guides/` adalah **ringkasan dengan kata-kata sendiri**, bukan salinan. Setiap bagian panduan menyebut sumbernya.
+Diakses 16 Desember 2026 (11 tanaman tambahan Tahap 5: 17 Desember 2026). Isi `plants.json` dan `guides/` adalah **ringkasan dengan kata-kata sendiri**, bukan salinan. Setiap bagian panduan menyebut sumbernya.
 
 | Kode | Sumber | Dipakai untuk | Catatan lisensi |
 |---|---|---|---|
@@ -14,7 +14,8 @@ Diakses 16 Desember 2026. Isi `plants.json` dan `guides/` adalah **ringkasan den
 - **water_interval_days = 1** untuk sayuran dan herba yang tercantum di JKT sebagai cocok untuk pot, berdasarkan anjuran penyiraman 1–2 kali sehari. Tanaman lain bernilai `null` karena sumbernya tidak menyebut jumlah hari.
 - **difficulty** berasal dari tingkat perawatan di NC (Low → 1, Medium → 2, High → 3). Nilainya `null` jika halaman NC tidak ada (kangkung, sawi hijau, pakcoy, daun bawang).
 - **heat_tolerance = high** hanya jika NC mencantumkan tahan panas. Selada `low` karena NC menyebut panas memicu berbunga dini. Selain itu `unknown`.
-- **days_to_harvest** diambil dari RIAU/CABE (awal panen). Nilainya `null` jika tidak ada sumber.
+- **days_to_harvest** diambil dari RIAU/CABE (awal panen). Nilainya `null` jika tidak ada sumber. Angka panen dari NC (iklim AS, misalnya terong 105–133 hari) sengaja tidak dipakai.
+- **mature_size_cm** untuk tanaman Tahap 5 = tinggi maksimum di NC, dibulatkan ke cm (monstera memakai tinggi di dalam ruangan).
 - **lights:** Full sun → `tinggi`, Partial shade/Dappled → `sedang`, Deep shade/cahaya rendah → `rendah`. Sayuran mengikuti JKT, yang menyebut sayuran butuh matahari penuh.
 
 ## Keterbatasan yang perlu diperiksa pemilik proyek
@@ -24,3 +25,9 @@ Diakses 16 Desember 2026. Isi `plants.json` dan `guides/` adalah **ringkasan den
 3. **Nama ilmiah sawi hijau dan pakcoy** memakai nomenklatur umum (*B. rapa* var. *parachinensis* / subsp. *chinensis*). Sumber RIAU menulis keduanya *Brassica sinensis*.
 4. **Dosis pestisida tidak dicantumkan** sama sekali, sesuai aturan desain. Pupuk kimia juga tidak diberi dosis.
 5. Tanaman hias belum punya sumber Indonesia.
+6. **Tanaman Tahap 5** (terong, kacang panjang, mentimun, kunyit, mint, lidah buaya, monstera, zamioculcas, bugenvil, puring, keladi hias):
+   - Terong, kacang panjang, dan mentimun disebut JKT cocok untuk pot (sayuran buah, 1 tanaman per pot 3–10 kg; pot besar 2–3 tanaman untuk yang merambat). JKT juga menyebut terong cukup toleran kurang cahaya, jadi cahayanya `sedang`/`tinggi`.
+   - RIAU tidak membahas ketiganya, jadi umur panennya `null`.
+   - Kacang panjang memakai halaman NC *Vigna unguiculata* (tingkat spesies), karena halaman subspesiesnya 404.
+   - Aglonema batal masuk karena halaman NC-nya 404.
+   - Lidah buaya dimasukkan ke kelompok hias, bukan herba/bumbu, karena NC mencatat racun ringan bila termakan.
