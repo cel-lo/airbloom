@@ -110,3 +110,12 @@ def test_unreadable_reasons_do_not_try_next_brain():
     good = Brain(json.dumps({"bayam": "Bayam mudah dirawat."}))
     reasons, used = explain((BAYAM,), [Brain("maaf"), good])
     assert used is None and good.prompts == []
+
+
+def test_light_and_care_claims_must_match_facts():
+    sun = scored("serai", ["cocok untuk pot di balkon/teras", "cocok dengan cahaya matahari langsung", "perawatannya sedang"])
+    for bad in ("Serai suka cahaya terang di balkon.", "Serai cocok di teras yang teduh.",
+                "Serai cocok di balkon dan membutuhkan perawatan sedikit."):
+        assert explain((sun,), [Brain(json.dumps({"serai": bad}))])[0]["serai"] == template_reason(sun), bad
+    ok = "Serai suka matahari langsung di balkon, perawatannya sedang."
+    assert explain((sun,), [Brain(json.dumps({"serai": ok}))])[0]["serai"] == ok

@@ -18,7 +18,10 @@ _RISKY = [
      r"sehari|minggu|bulan|tahun)\b", None),
     (r"panas", "panas"),
     (r"panen", "panen"),
-    (r"\b(mudah|gampang|praktis)", "mudah"),
+    (r"\b(mudah|gampang|praktis)|perawatan\w* (yang )?(sedikit|ringan|minim)", "mudah"),
+    (r"terang", "terang"),  # cahaya harus tingkat yang sama dengan fakta
+    (r"teduh|gelap", "teduh"),
+    (r"matahari", "matahari"),
 ]
 
 
