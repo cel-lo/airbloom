@@ -65,6 +65,8 @@ Perintah kedua dijalankan setelah mengisi `reports/rag/penilaian_manual.csv`.
 
 Halaman **Cari tanaman cocok** membaca cerita pengguna ("kos, balkon panas siang, sering pergi") menjadi enam kriteria memakai otak yang sama dengan Tanya Master. Tempat dan cahaya wajib; jika belum jelas, halaman bertanya balik. Tanaman yang tidak cocok tempat, cahaya, atau tujuannya dibuang, lalu sisanya diurutkan dengan skor berbobot (kesulitan vs waktu luang, tahan panas, cepat panen). Setiap saran punya alasan yang hanya memakai fakta katalog. Tanpa otak, cerita dibaca dengan kata kunci dan alasannya dari templat. Hasil evaluasi: `reports/rec/RINGKASAN.md`.
 
+Catatan: `qwen2.5:3b` sering mengisi tempat/cahaya yang tidak disebut di cerita, jadi halaman jarang bertanya balik (1 dari 5 cerita kurang lengkap di evaluasi). `qwen2.5:7b` bertanya balik 5 dari 5 dan alasannya lebih rapi; pakai `OLLAMA_MODEL=qwen2.5:7b` di `.env` jika laptop punya GPU. Pengguna tetap melihat dan bisa membetulkan semua pilihan sebelum mencari.
+
 ```powershell
 .venv\Scripts\python scripts\eval_rec.py
 ```

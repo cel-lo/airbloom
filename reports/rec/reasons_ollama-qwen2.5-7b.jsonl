@@ -1,0 +1,107 @@
+{"id": "d01", "plant": "bayam", "text": "Bayam cocok untuk pot di balkon/teras, cocok dengan cahaya matahari langsung, mudah dirawat, dan tahan panas.", "template": true}
+{"id": "d01", "plant": "cabai", "text": "Cabai cocok untuk pot di balkon/teras, cocok dengan cahaya matahari langsung, mudah dirawat, dan tahan panas.", "template": true}
+{"id": "d01", "plant": "serai", "text": "Serai cocok di pot di balkon dengan perawatan sedang dan tahan panas.", "template": false}
+{"id": "d01", "plant": "kemangi", "text": "Kemangi cocok untuk pot di balkon/teras, cocok dengan cahaya matahari langsung, dan mudah dirawat.", "template": true}
+{"id": "d01", "plant": "kentang", "text": "Kentang cocok untuk pot di balkon/teras, cocok dengan cahaya matahari langsung, dan perawatannya sedang.", "template": true}
+{"id": "d02", "plant": "lidah-mertua", "text": "Lidah mertua cocok ditempatkan dekat jendela dan mudah dirawat.", "template": false}
+{"id": "d02", "plant": "sirih-gading", "text": "Sirih gading cocok ditempatkan dekat jendela dan mudah dirawat.", "template": false}
+{"id": "d02", "plant": "lili-paris", "text": "Lili paris cocok ditempatkan dekat jendela dan perawatannya sedang.", "template": false}
+{"id": "d03", "plant": "bayam", "text": "Bayam cocok untuk pekarangan dan mudah dirawat.", "template": false}
+{"id": "d03", "plant": "cabai", "text": "Cabai cocok untuk pekarangan dan mudah dirawat.", "template": false}
+{"id": "d03", "plant": "jagung", "text": "Jagung cocok untuk pekarangan, cocok dengan cahaya matahari langsung, dan perawatannya sedang.", "template": true}
+{"id": "d03", "plant": "kemangi", "text": "Kemangi cocok untuk pekarangan dan mudah dirawat.", "template": false}
+{"id": "d03", "plant": "kentang", "text": "Kentang cocok untuk pekarangan dan perawatannya sedang.", "template": false}
+{"id": "d04", "plant": "lidah-mertua", "text": "Lidah mertua cocok untuk ditanam di pot di balkon atau teras karena mudah dirawat.", "template": false}
+{"id": "d04", "plant": "lili-paris", "text": "Lili paris cocok untuk ditanam di pot di balkon atau teras dan membutuhkan perawatan sedang.", "template": false}
+{"id": "d04", "plant": "sirih-gading", "text": "Sirih gading cocok untuk ditanam di pot di balkon atau teras dan mudah dirawat.", "template": false}
+{"id": "d04", "plant": "tapak-dara", "text": "Tapak dara cocok untuk ditanam di pot di balkon atau teras dan mudah dirawat.", "template": false}
+{"id": "d06", "plant": "bayam", "text": "Bayam cocok di pot di balkon karena suka cahaya matahari.", "template": false}
+{"id": "d06", "plant": "cabai", "text": "Cabai cocok di pot di teras karena tahan panas.", "template": false}
+{"id": "d06", "plant": "tapak-dara", "text": "Tapak dara cocok di pot di balkon karena mudah dirawat.", "template": false}
+{"id": "d06", "plant": "serai", "text": "Serai cocok di pot di teras karena perawatannya sedang.", "template": false}
+{"id": "d06", "plant": "kemangi", "text": "Kemangi cocok di pot di balkon karena mudah dirawat.", "template": false}
+{"id": "d07", "plant": "lidah-mertua", "text": "Lidah mertua cocok untuk di dekat jendela dan mudah dirawat.", "template": false}
+{"id": "d07", "plant": "lili-paris", "text": "Lili paris cocok untuk di dekat jendela dan perawatannya sedang.", "template": false}
+{"id": "d07", "plant": "sirih-gading", "text": "Sirih gading cocok untuk di dekat jendela dan mudah dirawat.", "template": false}
+{"id": "d08", "plant": "bayam", "text": "Bayam cocok untuk pekarangan dan mudah dirawat.", "template": false}
+{"id": "d08", "plant": "cabai", "text": "Cabai cocok untuk pekarangan dan bisa dipanen setelah 75 hari.", "template": false}
+{"id": "d08", "plant": "selada", "text": "Selada cocok untuk pekarangan dan perawatannya tidak terlalu sulit.", "template": false}
+{"id": "d08", "plant": "jagung", "text": "Jagung cocok untuk pekarangan dan membutuhkan perawatan sedang.", "template": false}
+{"id": "d08", "plant": "kemangi", "text": "Kemangi cocok untuk pekarangan dan mudah dirawat.", "template": false}
+{"id": "d09", "plant": "bayam", "text": "Bayam cocok untuk tanam di pot di balkon dan mudah dirawat.", "template": false}
+{"id": "d09", "plant": "jahe", "text": "Jahe cocok untuk tanam di pot di balkon dan perawatannya tidak terlalu sulit.", "template": false}
+{"id": "d09", "plant": "kemangi", "text": "Kemangi cocok untuk tanam di pot di balkon dan mudah dirawat.", "template": false}
+{"id": "d09", "plant": "selada", "text": "Selada cocok untuk tanam di pot di balkon dan perawatannya tidak terlalu sulit.", "template": false}
+{"id": "d09", "plant": "stroberi", "text": "Stroberi cocok untuk tanam di pot di balkon dan membutuhkan perhatian lebih.", "template": false}
+{"id": "d10", "plant": "lidah-mertua", "text": "Lidah mertua cocok untuk di dekat jendela dan mudah dirawat.", "template": false}
+{"id": "d10", "plant": "lili-paris", "text": "Lili paris cocok untuk di dekat jendela dan perawatannya sedang.", "template": false}
+{"id": "d10", "plant": "sirih-gading", "text": "Sirih gading cocok untuk di dekat jendela dan mudah dirawat.", "template": false}
+{"id": "d11", "plant": "bayam", "text": "Bayam cocok untuk pekarangan dan suka cahaya matahari langsung.", "template": false}
+{"id": "d11", "plant": "cabai", "text": "Cabai cocok untuk pekarangan dan suka cahaya matahari langsung.", "template": false}
+{"id": "d11", "plant": "serai", "text": "Serai cocok untuk pekarangan dan suka cahaya matahari langsung.", "template": false}
+{"id": "d11", "plant": "tapak-dara", "text": "Tapak dara cocok untuk pekarangan dan suka cahaya matahari langsung.", "template": false}
+{"id": "d11", "plant": "jagung", "text": "Jagung cocok untuk pekarangan dan suka cahaya matahari langsung.", "template": false}
+{"id": "d12", "plant": "bayam", "text": "Bayam cocok untuk pot di balkon/teras dan mudah dirawat.", "template": false}
+{"id": "d12", "plant": "cabai", "text": "Cabai cocok untuk pot di balkon/teras dan mudah dirawat.", "template": false}
+{"id": "d12", "plant": "kemangi", "text": "Kemangi cocok untuk pot di balkon/teras dan mudah dirawat.", "template": false}
+{"id": "d12", "plant": "kentang", "text": "Kentang cocok untuk pot di balkon/teras dan perawatannya sedang.", "template": false}
+{"id": "d12", "plant": "selada", "text": "Selada cocok untuk pot di balkon/teras dan perawatannya sedang.", "template": false}
+{"id": "d13", "plant": "lidah-mertua", "text": "Lidah mertua cocok ditaruh dekat jendela dan mudah dirawat.", "template": false}
+{"id": "d13", "plant": "sirih-gading", "text": "Sirih gading cocok ditaruh dekat jendela dan mudah dirawat.", "template": false}
+{"id": "d13", "plant": "lili-paris", "text": "Lili paris cocok ditaruh dekat jendela dan perawatannya sedang.", "template": false}
+{"id": "d14", "plant": "bayam", "text": "Bayam cocok untuk pekarangan dan mudah dirawat.", "template": false}
+{"id": "d14", "plant": "jahe", "text": "Jahe cocok untuk pekarangan dan perawatannya sedang.", "template": false}
+{"id": "d14", "plant": "kemangi", "text": "Kemangi cocok untuk pekarangan dan mudah dirawat.", "template": false}
+{"id": "d14", "plant": "selada", "text": "Selada cocok untuk pekarangan dan perawatannya sedang.", "template": false}
+{"id": "d14", "plant": "stroberi", "text": "Stroberi cocok untuk pekarangan dan perlu perhatian lebih.", "template": false}
+{"id": "d16", "plant": "bayam", "text": "Bayam cocok untuk pot di balkon/teras dan mudah dirawat.", "template": false}
+{"id": "d16", "plant": "cabai", "text": "Cabai cocok untuk pot di balkon/teras dan tahan panas.", "template": false}
+{"id": "d16", "plant": "serai", "text": "Serai cocok untuk pot di balkon/teras dan perawatannya sedang.", "template": false}
+{"id": "d16", "plant": "kemangi", "text": "Kemangi cocok untuk pot di balkon/teras dan mudah dirawat.", "template": false}
+{"id": "d16", "plant": "kentang", "text": "Kentang cocok untuk pot di balkon/teras dan perawatannya sedang.", "template": false}
+{"id": "d17", "plant": "bayam", "text": "Bayam cocok untuk pekarangan dan mudah dirawat.", "template": false}
+{"id": "d17", "plant": "cabai", "text": "Cabai cocok untuk pekarangan dan mudah dirawat.", "template": false}
+{"id": "d17", "plant": "jagung", "text": "Jagung cocok untuk pekarangan dan perawatannya sedang.", "template": false}
+{"id": "d17", "plant": "kemangi", "text": "Kemangi cocok untuk pekarangan dan mudah dirawat.", "template": false}
+{"id": "d17", "plant": "kentang", "text": "Kentang cocok untuk pekarangan dan perawatannya sedang.", "template": false}
+{"id": "d18", "plant": "lidah-mertua", "text": "Lidah mertua cocok ditempatkan dekat jendela dan mudah dirawat.", "template": false}
+{"id": "d18", "plant": "lili-paris", "text": "Lili paris cocok ditempatkan dekat jendela dan perawatannya sedang.", "template": false}
+{"id": "d18", "plant": "sirih-gading", "text": "Sirih gading cocok ditempatkan dekat jendela dan mudah dirawat.", "template": false}
+{"id": "d21", "plant": "bayam", "text": "Bayam cocok untuk pot di balkon dan mudah dirawat.", "template": false}
+{"id": "d21", "plant": "cabai", "text": "Cabai cocok untuk pot di balkon dan bisa dipanen dalam waktu yang cukup lama.", "template": false}
+{"id": "d21", "plant": "selada", "text": "Selada cocok untuk pot di balkon dan perawatannya tidak terlalu sulit.", "template": false}
+{"id": "d21", "plant": "kemangi", "text": "Kemangi cocok untuk pot di balkon dan mudah dirawat.", "template": false}
+{"id": "d21", "plant": "kentang", "text": "Kentang cocok untuk pot di balkon dan membutuhkan perawatan sedang.", "template": false}
+{"id": "d22", "plant": "lidah-mertua", "text": "Lidah mertua cocok untuk di tanam di pot di balkon karena mudah dirawat.", "template": false}
+{"id": "d22", "plant": "lili-paris", "text": "Lili paris cocok untuk di tanam di pot di teras karena perawatannya sedang.", "template": false}
+{"id": "d22", "plant": "sirih-gading", "text": "Sirih gading cocok untuk di tanam di pot di teras karena mudah dirawat.", "template": false}
+{"id": "d23", "plant": "bayam", "text": "Bayam cocok untuk pekarangan dan mudah dirawat.", "template": false}
+{"id": "d23", "plant": "kemangi", "text": "Kemangi cocok untuk pekarangan dan mudah dirawat.", "template": false}
+{"id": "d23", "plant": "tapak-dara", "text": "Tapak dara cocok untuk pekarangan dan mudah dirawat.", "template": false}
+{"id": "d23", "plant": "jahe", "text": "Jahe cocok untuk pekarangan dan perawatannya sedang.", "template": false}
+{"id": "d23", "plant": "kembang-sepatu", "text": "Kembang sepatu cocok untuk pekarangan dan perawatannya sedang.", "template": false}
+{"id": "d25", "plant": "tapak-dara", "text": "Tapak dara cocok untuk pekarangan dan mudah dirawat.", "template": false}
+{"id": "d25", "plant": "kembang-sepatu", "text": "Kembang sepatu cocok untuk pekarangan dan perawatannya sedang.", "template": false}
+{"id": "d26", "plant": "bayam", "text": "Bayam cocok untuk pot di balkon/teras dan mudah dirawat.", "template": false}
+{"id": "d26", "plant": "cabai", "text": "Cabai cocok untuk pot di balkon/teras dan mudah dirawat.", "template": false}
+{"id": "d26", "plant": "kemangi", "text": "Kemangi cocok untuk pot di balkon/teras dan mudah dirawat.", "template": false}
+{"id": "d26", "plant": "kentang", "text": "Kentang cocok untuk pot di balkon/teras dan perawatannya sedang.", "template": false}
+{"id": "d26", "plant": "selada", "text": "Selada cocok untuk pot di balkon/teras dan perawatannya sedang.", "template": false}
+{"id": "d27", "plant": "lidah-mertua", "text": "Lidah mertua cocok ditempatkan dekat jendela dan mudah dirawat.", "template": false}
+{"id": "d27", "plant": "sirih-gading", "text": "Sirih gading cocok ditempatkan dekat jendela dan mudah dirawat.", "template": false}
+{"id": "d27", "plant": "lili-paris", "text": "Lili paris cocok ditempatkan dekat jendela dan perawatannya sedang.", "template": false}
+{"id": "d28", "plant": "bayam", "text": "Bayam cocok untuk pekarangan dan mudah dirawat.", "template": false}
+{"id": "d28", "plant": "cabai", "text": "Cabai cocok untuk pekarangan dan mudah dirawat.", "template": false}
+{"id": "d28", "plant": "jagung", "text": "Jagung cocok untuk pekarangan dan perawatannya sedang.", "template": false}
+{"id": "d28", "plant": "kemangi", "text": "Kemangi cocok untuk pekarangan dan mudah dirawat.", "template": false}
+{"id": "d28", "plant": "kentang", "text": "Kentang cocok untuk pekarangan dan perawatannya sedang.", "template": false}
+{"id": "d29", "plant": "bayam", "text": "Bayam cocok di pot di balkon dan mudah dirawat.", "template": false}
+{"id": "d29", "plant": "kemangi", "text": "Kemangi cocok di pot di balkon dan mudah dirawat.", "template": false}
+{"id": "d29", "plant": "jahe", "text": "Jahe cocok di pot di balkon dan perawatannya sedang.", "template": false}
+{"id": "d29", "plant": "selada", "text": "Selada cocok di pot di balkon dan perawatannya sedang.", "template": false}
+{"id": "d29", "plant": "stroberi", "text": "Stroberi cocok di pot di balkon.", "template": false}
+{"id": "d30", "plant": "bayam", "text": "Bayam cocok untuk pekarangan dan mudah dirawat.", "template": false}
+{"id": "d30", "plant": "cabai", "text": "Cabai cocok untuk pekarangan dan mudah dirawat.", "template": false}
+{"id": "d30", "plant": "jagung", "text": "Jagung cocok untuk pekarangan dan perawatannya sedang.", "template": false}
+{"id": "d30", "plant": "kemangi", "text": "Kemangi cocok untuk pekarangan dan mudah dirawat.", "template": false}
+{"id": "d30", "plant": "kembang-sepatu", "text": "Kembang sepatu cocok untuk pekarangan dan perawatannya sedang.", "template": false}

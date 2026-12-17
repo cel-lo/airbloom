@@ -9,33 +9,33 @@
   "extraction": {
     "kata-kunci": {
       "per_field": {
-        "location": 0.9333333333333333,
+        "location": 0.9666666666666667,
         "light": 0.9666666666666667,
         "time": 1.0,
         "goal": 1.0,
         "hot": 1.0,
         "quick_harvest": 1.0
       },
-      "mean": 0.9833333333333334,
+      "mean": 0.9888888888888889,
       "guessed": 0,
       "invalid": 0,
-      "latency_median": 1.9849991076625884e-05,
-      "latency_p95": 0.00011359000491211146
+      "latency_median": 2.035000034084078e-05,
+      "latency_p95": 0.00012163999945187196
     },
     "ollama:qwen2.5:3b": {
       "per_field": {
-        "location": 0.8666666666666667,
-        "light": 0.6333333333333333,
+        "location": 0.9,
+        "light": 0.7,
         "time": 0.3333333333333333,
         "goal": 0.8666666666666667,
         "hot": 0.8666666666666667,
-        "quick_harvest": 0.9333333333333333
+        "quick_harvest": 0.9666666666666667
       },
-      "mean": 0.75,
-      "guessed": 27,
-      "invalid": 5,
-      "latency_median": 2.8164833999908296,
-      "latency_p95": 2.8951067249974587
+      "mean": 0.7722222222222223,
+      "guessed": 24,
+      "invalid": 4,
+      "latency_median": 2.8357857500004684,
+      "latency_p95": 2.894022990000667
     },
     "ollama:qwen2.5:7b": {
       "per_field": {
@@ -49,8 +49,8 @@
       "mean": 0.9277777777777777,
       "guessed": 2,
       "invalid": 0,
-      "latency_median": 3.8981061999947997,
-      "latency_p95": 4.04636817999708
+      "latency_median": 3.980296499999895,
+      "latency_p95": 4.258917855000436
     }
   },
   "fallback": {
@@ -67,29 +67,40 @@
     "baseline": {
       "p@5": 0.52,
       "ndcg@5": 0.6859178952644405
+    },
+    "hybrid_vs_baseline": {
+      "menang": 10,
+      "seri": 10,
+      "kalah": 5
     }
   },
   "end_to_end": {
     "kata-kunci": {
       "p@5": 0.52,
       "ndcg@5": 0.6833802786188126,
-      "asked_back": 2
+      "asked_back": 2,
+      "ask_back_ok": 5,
+      "ask_back_n": 5
     },
     "ollama:qwen2.5:3b": {
       "p@5": 0.424,
       "ndcg@5": 0.5516490876362736,
-      "asked_back": 6
+      "asked_back": 6,
+      "ask_back_ok": 1,
+      "ask_back_n": 5
     },
     "ollama:qwen2.5:7b": {
       "p@5": 0.424,
       "ndcg@5": 0.5333532285276189,
-      "asked_back": 5
+      "asked_back": 5,
+      "ask_back_ok": 5,
+      "ask_back_n": 5
     }
   },
   "explain_guarded": {
     "n": 107,
     "ollama:qwen2.5:3b": 107,
-    "ollama:qwen2.5:7b": 0
+    "ollama:qwen2.5:7b": 5
   },
   "skipped_brains": []
 }
