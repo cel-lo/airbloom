@@ -22,11 +22,13 @@ def template_reason(s: Scored) -> str:
 def _clean(text, facts: str) -> bool:
     return (isinstance(text, str) and 0 < len(text.strip()) <= 300
             and set(_NUMBER.findall(text)) <= set(_NUMBER.findall(facts))
+            and "; " not in text  # hanya menyalin daftar fakta, bukan kalimat
             and not POLLUTION.search(text.lower()))
 
 
 def _ask(items, llms) -> tuple[dict, str] | tuple[None, None]:
-    prompt = "\n".join(f"- {s.plant.id}: {s.plant.local_name} — {'; '.join(s.reasons)}" for s in items)
+    prompt = ("\n".join(f"- {s.plant.id}: {s.plant.local_name} — {'; '.join(s.reasons)}" for s in items)
+              + "\n\nKunci JSON harus id tanaman persis: " + ", ".join(f'"{s.plant.id}"' for s in items) + " (bukan nomor).")
     for llm in llms:
         try:
             m = re.search(r"\{.*\}", llm.generate(SYSTEM_PROMPT, prompt) or "", re.DOTALL)
@@ -43,8 +45,8 @@ def explain(items: tuple[Scored, ...], llms: list) -> tuple[dict[str, str], str 
         return {}, None
     raw, name = _ask(items, llms)
     reasons, used = {}, None
-    for s in items:
-        text = (raw or {}).get(s.plant.id)
+    for i, s in enumerate(items, 1):
+        text = (raw or {}).get(s.plant.id, (raw or {}).get(str(i)))  # model kadang memakai nomor urut
         if _clean(text, "; ".join(s.reasons)):
             reasons[s.plant.id], used = text.strip(), name
         else:

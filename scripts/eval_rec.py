@@ -51,6 +51,7 @@ def extraction_metrics(rows) -> dict:
     secs = sorted(r["seconds"] for r in rows)
     return {"per_field": per_field, "mean": sum(per_field.values()) / len(FIELDS),
             "guessed": sum(r["expected"][f] is None and r["got"][f] is not None for r in rows for f in FIELDS),
+            "invalid": sum(len(r.get("invalid", ())) for r in rows),
             "latency_median": statistics.median(secs),
             "latency_p95": float(np.percentile(secs, 95))}
 
@@ -103,13 +104,13 @@ def write_summary(m: dict, out: Path):
          "label relevansi disusun Claude dari panduan bersumber dan diperiksa pemilik proyek. Label ditulis sebelum "
          "rumus skor dibuat, tetapi penyusun dan penilai tetap orang yang sama.", "",
          "## Membaca kriteria dari cerita", "",
-         "| Otak | " + " | ".join(FIELD_LABEL[f] for f in FIELDS) + " | Rata-rata | Menebak | Gagal → kata kunci | Median | p95 |",
-         "|---" * (len(FIELDS) + 6) + "|"]
+         "| Otak | " + " | ".join(FIELD_LABEL[f] for f in FIELDS) + " | Rata-rata | Menebak | Tidak sah | Gagal → kata kunci | Median | p95 |",
+         "|---" * (len(FIELDS) + 7) + "|"]
     for name, e in ex.items():
         L.append(f"| {name} | " + " | ".join(_pct(e["per_field"][f]) for f in FIELDS)
-                 + f" | **{_pct(e['mean'])}** | {e['guessed']} | {m['fallback'].get(name, 0)} | "
+                 + f" | **{_pct(e['mean'])}** | {e['guessed']} | {e['invalid']} | {m['fallback'].get(name, 0)} | "
                  f"{e['latency_median']:.1f} s | {e['latency_p95']:.1f} s |")
-    L += ["", "\"Menebak\" = field yang tidak disebut di cerita tetapi tetap diisi. \"Gagal → kata kunci\" = jawaban otak "
+    L += ["", "\"Menebak\" = field yang tidak disebut di cerita tetapi tetap diisi. \"Tidak sah\" = nilai di luar skema yang dibuang menjadi null. \"Gagal → kata kunci\" = jawaban otak "
           "tidak bisa dibaca sehingga dipakai pembaca kata kunci.", "",
           "Catatan jujur: pola pembaca kata kunci ditulis sambil melihat 30 deskripsi ini, jadi angkanya optimistis "
           "(terlalu cocok dengan set uji). Otak LLM tidak pernah melihat set uji.", "",
@@ -156,7 +157,7 @@ def run(data_dir: Path, desc_path: Path, out: Path, brains: list) -> dict:
         for r in rows:
             got = extract_criteria(r["text"], [brain] if brain else [])
             results.append({"id": r["id"], "text": r["text"], "expected": r["expected"],
-                            "got": asdict(got.criteria), "brain": got.brain, "seconds": got.seconds})
+                            "got": asdict(got.criteria), "invalid": list(got.invalid), "brain": got.brain, "seconds": got.seconds})
         ex[name] = extraction_metrics(results)
         fallback[name] = sum(x["brain"] != name for x in results)
         e2e[name] = _end_to_end(catalog, rows, {x["id"]: x["got"] for x in results})

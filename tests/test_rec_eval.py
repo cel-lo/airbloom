@@ -52,3 +52,9 @@ def test_run_end_to_end_with_fake_brain(tmp_path):
     assert m["explain_guarded"]["otak-palsu"] == m["explain_guarded"]["n"]  # semua jatuh ke templat
     for name in ("metrics.json", "RINGKASAN.md", "extraction.png", "ranking.png", "answers_otak-palsu.jsonl"):
         assert (tmp_path / name).is_file(), name
+
+
+def test_extraction_metrics_counts_invalid():
+    rows = [{"expected": NULLS, "got": NULLS, "seconds": 1.0, "invalid": ["location", "light"]},
+            {"expected": NULLS, "got": NULLS, "seconds": 1.0, "invalid": []}]
+    assert eval_rec.extraction_metrics(rows)["invalid"] == 2

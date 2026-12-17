@@ -75,3 +75,22 @@ def test_no_llm_all_template():
     reasons, used = explain((BAYAM, TOMAT), [])
     assert reasons == {"bayam": template_reason(BAYAM), "tomat": template_reason(TOMAT)} and used is None
     assert explain((), [Brain(error=True)]) == ({}, None)
+
+
+def test_numbered_keys_mapped_in_order():
+    brain = Brain(json.dumps({"1": "Bayam gampang dirawat di balkon.", "2": "Tomat suka matahari langsung."}))
+    reasons, used = explain((BAYAM, TOMAT), [brain])
+    assert reasons == {"bayam": "Bayam gampang dirawat di balkon.", "tomat": "Tomat suka matahari langsung."}
+    assert used == "otak-a"
+
+
+def test_copied_fact_list_replaced():
+    copied = "Bayam — cocok untuk pot di balkon/teras; mudah dirawat; bisa dipanen sekitar 20 hari"
+    reasons, used = explain((BAYAM,), [Brain(json.dumps({"bayam": copied}))])
+    assert reasons["bayam"] == template_reason(BAYAM) and used is None
+
+
+def test_prompt_names_ids():
+    brain = Brain("{}")
+    explain((BAYAM, TOMAT), [brain])
+    assert '"bayam"' in brain.prompts[0]

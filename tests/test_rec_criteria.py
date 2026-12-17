@@ -61,3 +61,19 @@ def test_broken_json_falls_back_to_keywords():
 
 def test_no_llms_uses_keywords():
     assert extract_criteria("halaman teduh", []).brain == "kata-kunci"
+
+
+def test_single_item_list_unwrapped():
+    c, invalid = validate_criteria({"location": ["pot_balkon"], "light": ["tinggi", "sedang"], "hot": [True]})
+    assert c == Criteria(location="pot_balkon", hot=True)
+    assert invalid == ("light",)
+
+
+def test_prompt_shows_choices_as_text_not_lists():
+    from airbloom.rec.criteria import SYSTEM_PROMPT
+    assert "[" not in SYSTEM_PROMPT and "pot_balkon / pekarangan / dalam_ruang" in SYSTEM_PROMPT
+
+
+def test_true_false_strings_accepted():
+    c, invalid = validate_criteria({"hot": "true", "quick_harvest": "False", "location": "ya"})
+    assert (c.hot, c.quick_harvest) == (True, False) and invalid == ("location",)

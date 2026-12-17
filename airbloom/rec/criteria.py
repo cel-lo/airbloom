@@ -13,14 +13,18 @@ FIELDS = ("location", "light", "time", "goal", "hot", "quick_harvest")
 REQUIRED = ("location", "light")
 _ALLOWED = {"location": tuple(LOCATIONS), "light": tuple(LIGHTS), "time": TIMES, "goal": GOALS}
 
-SYSTEM_PROMPT = f"""Ubah cerita pengguna tentang tempat menanamnya menjadi JSON dengan kunci berikut:
-- "location": {list(LOCATIONS)} (pot_balkon = pot di balkon/teras, pekarangan = halaman/tanah, dalam_ruang = di dalam ruangan)
-- "light": {list(LIGHTS)} (rendah = teduh/gelap, sedang = terang tapi tidak kena matahari langsung, tinggi = matahari langsung)
-- "time": {list(TIMES)} (waktu luang untuk merawat)
-- "goal": {list(GOALS)} (pangan = sayur/bumbu/buah untuk dimakan, hias = tanaman hias)
-- "hot": true/false (tempatnya panas)
-- "quick_harvest": true/false (ingin cepat panen)
-Isi null untuk hal yang tidak disebut pengguna. Jangan menebak. Balas hanya dengan JSON."""
+_OR = " / ".join
+SYSTEM_PROMPT = f"""Ubah cerita pengguna tentang tempat menanamnya menjadi satu objek JSON. Setiap kunci berisi SATU nilai (bukan daftar) atau null:
+- "location": {_OR(LOCATIONS)} (pot_balkon = pot di balkon/teras, pekarangan = halaman/tanah, dalam_ruang = di dalam ruangan)
+- "light": {_OR(LIGHTS)} (rendah = teduh/gelap, sedang = terang tapi tidak kena matahari langsung, tinggi = matahari langsung)
+- "time": {_OR(TIMES)} (waktu luang untuk merawat; sibuk/sering pergi = sedikit)
+- "goal": {_OR(GOALS)} (pangan = sayur/bumbu/buah untuk dimakan, hias = tanaman hias)
+- "hot": true / false (tempatnya panas)
+- "quick_harvest": true / false (ingin cepat panen)
+Isi null untuk hal yang tidak disebut pengguna. Jangan menebak.
+Contoh: cerita "teras rumah kena matahari langsung, mau bunga" dijawab
+{{"location": "pot_balkon", "light": "tinggi", "time": null, "goal": "hias", "hot": null, "quick_harvest": null}}
+Balas hanya dengan JSON."""
 
 
 @dataclass(frozen=True)
@@ -51,6 +55,10 @@ def validate_criteria(raw: dict) -> tuple[Criteria, tuple[str, ...]]:
     kept, invalid = {}, []
     for f in FIELDS:
         value = raw.get(f)
+        if isinstance(value, list) and len(value) == 1:  # model kecil kadang membungkus nilai dalam daftar
+            value = value[0]
+        if f not in _ALLOWED and isinstance(value, str) and value.lower() in ("true", "false"):
+            value = value.lower() == "true"
         if value is None:
             continue
         if _ok(f, value):
