@@ -18,13 +18,25 @@ def eval_transform():
                                transforms.ToTensor(), transforms.Normalize(MEAN, STD)])
 
 
-def train_transform():
+def train_transform(strong: bool = False):
+    if not strong:
+        return transforms.Compose([
+            transforms.RandomResizedCrop(IMG_SIZE, scale=(0.6, 1.0)),
+            transforms.RandomHorizontalFlip(),
+            transforms.RandomRotation(20),
+            transforms.ColorJitter(0.3, 0.3, 0.3),
+            transforms.ToTensor(), transforms.Normalize(MEAN, STD)])
+    # Kuat: meniru foto lapangan (daun terpotong, miring, buram, cahaya beragam, sebagian tertutup).
     return transforms.Compose([
-        transforms.RandomResizedCrop(IMG_SIZE, scale=(0.6, 1.0)),
+        transforms.RandomResizedCrop(IMG_SIZE, scale=(0.25, 1.0)),
         transforms.RandomHorizontalFlip(),
-        transforms.RandomRotation(20),
-        transforms.ColorJitter(0.3, 0.3, 0.3),
-        transforms.ToTensor(), transforms.Normalize(MEAN, STD)])
+        transforms.RandomVerticalFlip(),
+        transforms.RandomRotation(30),
+        transforms.RandomPerspective(0.3, p=0.5),
+        transforms.ColorJitter(0.4, 0.4, 0.4, 0.05),
+        transforms.RandomApply([transforms.GaussianBlur(5, (0.1, 2.0))], p=0.3),
+        transforms.ToTensor(), transforms.Normalize(MEAN, STD),
+        transforms.RandomErasing(p=0.25)])
 
 
 IMAGE_EXT = {".jpg", ".jpeg", ".png"}

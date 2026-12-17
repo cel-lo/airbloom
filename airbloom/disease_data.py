@@ -46,3 +46,58 @@ def pv_leaf_id(rel_path: str, leaf_map: dict[str, list[str]]) -> str:
     if len(suggestions) == 1:
         return suggestions[0]
     return next((s for s in suggestions if class_name in s), f"fallback_{ident}")
+
+
+def dhash(path: Path, size: int = 8) -> int:
+    """Difference hash 64-bit: tahan resize dan kompresi ulang, jadi bisa menemukan salinan foto yang sama."""
+    from PIL import Image, ImageOps
+    with Image.open(path) as im:
+        g = ImageOps.exif_transpose(im).convert("L").resize((size + 1, size), Image.Resampling.LANCZOS)
+    px = g.tobytes()  # mode L: satu byte per piksel, baris demi baris
+    bits = 0
+    for r in range(size):
+        for c in range(size):
+            bits = (bits << 1) | (px[r * (size + 1) + c] > px[r * (size + 1) + c + 1])
+    return bits
+
+
+def hamming(a: int, b: int) -> int:
+    return (a ^ b).bit_count()
+
+
+def split_plantdoc(items: list[tuple[Path, str]], test: list[Path], cal_frac: float, seed: int,
+                   max_dist: int = 6) -> tuple[list, list, list]:
+    """Bagi PlantDoc train menjadi (latih, kalibrasi, dibuang). Foto yang mirip foto uji dibuang; foto yang saling
+    mirip selalu masuk sisi yang sama. Pembagian per label, deterministik."""
+    test_h = [dhash(p) for p in test]
+    kept, dropped = [], []
+    for path, label in items:
+        h = dhash(path)
+        if any(hamming(h, t) <= max_dist for t in test_h):
+            dropped.append(path)
+        else:
+            kept.append((path, label, h))
+    parent = list(range(len(kept)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for i in range(len(kept)):  # shortcut: O(n^2), cukup untuk ~1.500 foto PlantDoc
+        for j in range(i + 1, len(kept)):
+            if hamming(kept[i][2], kept[j][2]) <= max_dist:
+                parent[root(j)] = root(i)
+    rng, side = random.Random(seed), {}
+    by_label = defaultdict(list)
+    for i, (_, label, _) in enumerate(kept):
+        if root(i) not in by_label[label]:
+            by_label[label].append(root(i))
+    for label in sorted(by_label):
+        groups = [g for g in by_label[label] if g not in side]
+        rng.shuffle(groups)
+        k = round(len(groups) * cal_frac)
+        side.update({g: "cal" for g in groups[:k]} | {g: "train" for g in groups[k:]})
+    train = [(p, label) for i, (p, label, _) in enumerate(kept) if side[root(i)] == "train"]
+    cal = [(p, label) for i, (p, label, _) in enumerate(kept) if side[root(i)] == "cal"]
+    return train, cal, dropped

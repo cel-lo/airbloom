@@ -1,0 +1,48 @@
+{
+  "max_hamming": 6,
+  "cal_frac": 0.25,
+  "seed": 42,
+  "dropped_near_test": 4,
+  "dropped_files": [
+    "bacterial-canker3x2400-2ia1kgd.jpg",
+    "earlyblightpotato.jpg",
+    "late_blight1.jpg",
+    "tomato-late-blight-foliar-lesions_Scot-Nelson_CC-BY-SA-2.0.jpg"
+  ],
+  "pd_train": {
+    "cabai-bercak-bakteri": 46,
+    "cabai-sehat": 40,
+    "jagung-bercak-daun-abu": 46,
+    "jagung-hawar-daun": 135,
+    "jagung-karat": 80,
+    "kentang-bercak-kering": 80,
+    "kentang-busuk-daun": 71,
+    "stroberi-sehat": 66,
+    "tomat-bercak-bakteri": 76,
+    "tomat-bercak-kering": 58,
+    "tomat-bercak-septoria": 103,
+    "tomat-busuk-daun": 73,
+    "tomat-jamur-daun": 64,
+    "tomat-keriting-kuning": 51,
+    "tomat-mosaik": 32,
+    "tomat-sehat": 41
+  },
+  "pd_cal": {
+    "cabai-bercak-bakteri": 16,
+    "cabai-sehat": 13,
+    "jagung-bercak-daun-abu": 16,
+    "jagung-hawar-daun": 44,
+    "jagung-karat": 26,
+    "kentang-bercak-kering": 26,
+    "kentang-busuk-daun": 25,
+    "stroberi-sehat": 22,
+    "tomat-bercak-bakteri": 24,
+    "tomat-bercak-kering": 20,
+    "tomat-bercak-septoria": 35,
+    "tomat-busuk-daun": 26,
+    "tomat-jamur-daun": 21,
+    "tomat-keriting-kuning": 18,
+    "tomat-mosaik": 12,
+    "tomat-sehat": 14
+  }
+}

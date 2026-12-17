@@ -1,7 +1,8 @@
 """Latih model deteksi penyakit daun (EfficientNet-B0, transfer learning) pada PlantVillage.
 
 Pakai:  python scripts/train_disease.py --data D:\\airbloom-data\\disease --out models\\disease
-Hanya pv_train dan pv_val yang dibaca. PlantDoc tidak disentuh di sini.
+Bawaan: hanya pv_train dan pv_val. Varian lapangan (V2): --extra pd_train --extra-repeat 5 --select-on pd_cal
+--aug strong. pd_test tidak pernah dibaca di sini.
 """
 import argparse
 import csv
@@ -60,6 +61,10 @@ def main(argv=None):
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--no-pretrained", action="store_true")
     ap.add_argument("--classes-from-folders", action="store_true", help="hanya untuk tes")
+    ap.add_argument("--aug", choices=["standard", "strong"], default="standard")
+    ap.add_argument("--extra", help="split tambahan untuk dilatih, misalnya pd_train")
+    ap.add_argument("--extra-repeat", type=int, default=1, help="berapa kali split tambahan diulang per epoch")
+    ap.add_argument("--select-on", default="pv_val", help="split untuk memilih epoch terbaik")
     args = ap.parse_args(argv)
 
     torch.manual_seed(42)
@@ -68,8 +73,13 @@ def main(argv=None):
     torch.backends.cudnn.benchmark = device.type == "cuda"
     class_ids = (sorted(p.name for p in (args.data / "pv_train").iterdir() if p.is_dir())
                  if args.classes_from_folders else [c.id for c in load_classes(ROOT / "data")])
-    train_ds = ImageListDataset(folder_items(args.data / "pv_train", class_ids), train_transform())
-    val_ds = ImageListDataset(folder_items(args.data / "pv_val", class_ids), eval_transform())
+    if args.extra == "pd_test" or args.select_on == "pd_test":
+        raise SystemExit("pd_test hanya untuk angka akhir, tidak boleh dipakai melatih atau memilih model.")
+    items = folder_items(args.data / "pv_train", class_ids)
+    if args.extra:
+        items += folder_items(args.data / args.extra, class_ids) * args.extra_repeat
+    train_ds = ImageListDataset(items, train_transform(strong=args.aug == "strong"))
+    val_ds = ImageListDataset(folder_items(args.data / args.select_on, class_ids), eval_transform())
     print(f"{len(class_ids)} kelas, train {len(train_ds)} foto, val {len(val_ds)} foto, device {device}", flush=True)
     epoch_no = [0]
 
@@ -119,8 +129,10 @@ def main(argv=None):
         w = csv.writer(f)
         w.writerow(["epoch", "phase", "train_loss", "val_loss", "val_acc", "val_macro_f1", "seconds"])
         w.writerows(log_rows)
+    trained_on = "plantvillage-color" + (f" + {args.extra} x{args.extra_repeat}" if args.extra else "")
     meta = {"arch": "efficientnet_b0", "classes": class_ids, "img_size": IMG_SIZE, "threshold": None,
-            "trained_on": "plantvillage-color", "epochs_run": epochs_run, "val_macro_f1": round(best, 4),
+            "trained_on": trained_on, "aug": args.aug, "selected_on": args.select_on,
+            "epochs_run": epochs_run, "val_macro_f1": round(best, 4),
             "pretrained": not args.no_pretrained, "created": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     text = json.dumps(meta, indent=2, ensure_ascii=False)
     (args.out / "meta.json").write_text(text, encoding="utf-8")

@@ -6,7 +6,7 @@ from pathlib import Path
 import torch
 from PIL import Image
 
-from airbloom.vision import build_model, eval_transform
+from airbloom.vision import build_model, eval_transform, train_transform
 
 ROOT = Path(__file__).parent.parent
 
@@ -73,3 +73,27 @@ def test_dataset_applies_exif_orientation(tmp_path):
     Image.new("RGB", (40, 20), "green").save(tmp_path / "a.jpg", exif=exif)
     x, _ = ImageListDataset([(tmp_path / "a.jpg", 0)], transforms.ToTensor())[0]
     assert tuple(x.shape[1:]) == (40, 20)
+
+
+def test_strong_train_transform_shape_and_random():
+    img = Image.new("RGB", (400, 300), (10, 200, 30))
+    img.paste((200, 40, 40), (100, 80, 220, 200))
+    t = train_transform(strong=True)
+    a, b = t(img), t(img)
+    assert a.shape == (3, 224, 224) and not torch.equal(a, b)
+
+
+def test_train_smoke_with_field_data(tmp_path):
+    make_folders(tmp_path / "data", splits=("pv_train", "pv_val", "pd_train", "pd_cal"))
+    out = tmp_path / "m"
+    r = subprocess.run([sys.executable, str(ROOT / "scripts/train_disease.py"), "--data", str(tmp_path / "data"),
+                        "--out", str(out), "--epochs-head", "1", "--epochs-full", "1", "--no-pretrained",
+                        "--device", "cpu", "--batch", "4", "--workers", "0", "--classes-from-folders",
+                        "--report-dir", str(tmp_path / "rep"), "--aug", "strong", "--extra", "pd_train",
+                        "--extra-repeat", "2", "--select-on", "pd_cal"],
+                       capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stderr
+    assert "train 24 foto" in r.stdout  # 8 PlantVillage + 8 PlantDoc x 2
+    meta = json.loads((out / "meta.json").read_text(encoding="utf-8"))
+    assert meta["trained_on"] == "plantvillage-color + pd_train x2"
+    assert meta["aug"] == "strong" and meta["selected_on"] == "pd_cal"

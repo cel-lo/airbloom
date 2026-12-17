@@ -153,6 +153,8 @@ def main(argv=None):
     ap.add_argument("--out", type=Path, default=ROOT / "reports/disease")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--latency-n", type=int, default=100)
+    ap.add_argument("--calib-split", default="pd_calib",
+                    help="split untuk memilih ambang: pd_calib (seluruh PlantDoc train) atau pd_cal (bagian yang tidak dilatih)")
     args = ap.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
     classes = load_classes(args.kb_dir)
@@ -162,18 +164,22 @@ def main(argv=None):
     plants = sorted({c.plant_id for c in classes})
 
     # 1. Ambang dari PlantDoc train (kalibrasi). PlantDoc test tidak dipakai memilih apa pun.
-    cal_l, cal_y = logits_for(model, folder_items(args.data / "pd_calib", ids), dev)
+    if args.calib_split == "pd_test":
+        raise SystemExit("pd_test tidak boleh dipakai memilih ambang.")
+    cal_l, cal_y = logits_for(model, folder_items(args.data / args.calib_split, ids), dev)
     cal_pred, cal_conf = masked_pred(model, cal_l, [classes[i].plant_id for i in cal_y])
     t = choose_threshold(cal_conf, cal_pred == cal_y, THRESHOLDS)
     for meta_path in (args.model_dir / "meta.json", args.out / "model_meta.json"):
         meta = json.loads((args.model_dir / "meta.json").read_text(encoding="utf-8"))
         meta["threshold"] = t
-        meta["threshold_from"] = f"PlantDoc train (kalibrasi), n={len(cal_y)}"
+        meta["threshold_from"] = f"PlantDoc train ({args.calib_split}), n={len(cal_y)}"
         meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
     model.threshold = t
 
     # 2. Uji PV dan PlantDoc.
-    metrics, rows, figs = {"threshold": t, "calibration_n": int(len(cal_y))}, [], {}
+    metrics, rows, figs = {"threshold": t, "calibration_split": args.calib_split,
+                           "calibration_n": int(len(cal_y))}, [], {}
+    metrics["calib"] = summarize(model, cal_l, cal_y)[0]  # skor validasi lapangan, untuk memilih varian
     for split in ("pv_test", "pd_test"):
         l, y = logits_for(model, folder_items(args.data / split, ids), dev)
         res, cm, mpred, mconf, present = summarize(model, l, y)
@@ -251,7 +257,7 @@ def main(argv=None):
         *(f"| {name} | {m[s]['n']} | {m[s]['unmasked']['accuracy']:.1%} | {m[s]['masked']['accuracy']:.1%} | "
           f"{m[s]['masked']['macro_f1']:.3f} |" for s, name in (("pv_test", "PlantVillage test (foto lab)"),
                                                                ("pd_test", "PlantDoc test (foto lapangan)"))),
-        "", f"**Ambang penolakan:** {t:.2f}, dipilih dari {m['calibration_n']} foto PlantDoc train (kalibrasi).", "",
+        "", f"**Ambang penolakan:** {t:.2f}, dipilih dari {m['calibration_n']} foto PlantDoc train (`{m['calibration_split']}`, tidak dipakai melatih model ini).", "",
         f"- PlantDoc test: {m['rejection']['pd_test_coverage']:.1%} foto dijawab, akurasi pada yang dijawab "
         f"{m['rejection']['pd_test_accuracy_accepted']:.1%}.",
         "", "**Penolakan per tanaman yang dipilih pengguna** (persen foto yang dijawab \"belum yakin\"):", "",
