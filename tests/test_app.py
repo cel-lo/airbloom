@@ -194,3 +194,10 @@ def test_saran_add_to_kebunku(saran_env, user_dir):
 def test_home_links_saran():
     at = run("Home.py")
     assert "Saran_Tanaman" in [link.proto.page for link in at.get("page_link")]
+
+
+def test_saran_optional_fields_default_to_any(saran_env):
+    at = run("pages/0_Saran_Tanaman.py")
+    for name in ("time", "goal", "hot", "quick_harvest"):
+        assert at.selectbox(key=f"f_{name}").index == 0, name  # "Tidak masalah", bukan "Pilih dulu"
+    assert at.selectbox(key="f_light").index is None

@@ -14,16 +14,16 @@ from airbloom.rec.criteria import FIELDS, Criteria, extract_criteria, missing_re
 from airbloom.rec.explain import explain  # noqa: E402
 from airbloom.rec.rank import recommend  # noqa: E402
 
-ANY = "Tidak masalah"
+ANY = "-"  # pilihan "Tidak masalah"; None di selectbox berarti "belum dipilih"
 CHOICES = {  # field → (label, pilihan, teks pilihan)
     "location": ("Tempat menanam", list(LOCATIONS), LOCATIONS),
     "light": ("Cahaya di tempat itu", list(LIGHTS), LIGHTS),
-    "time": ("Waktu luang untuk merawat", [None, "sedikit", "sedang", "banyak"],
-             {None: ANY, "sedikit": "Sedikit (sering sibuk)", "sedang": "Sedang", "banyak": "Banyak"}),
-    "goal": ("Tujuan", [None, "pangan", "hias", "keduanya"],
-             {None: ANY, "pangan": "Untuk dimakan", "hias": "Tanaman hias", "keduanya": "Keduanya"}),
-    "hot": ("Tempatnya panas?", [None, True, False], {None: ANY, True: "Ya, panas", False: "Tidak"}),
-    "quick_harvest": ("Ingin cepat panen?", [None, True], {None: ANY, True: "Ya"}),
+    "time": ("Waktu luang untuk merawat", [ANY, "sedikit", "sedang", "banyak"],
+             {ANY: "Tidak masalah", "sedikit": "Sedikit (sering sibuk)", "sedang": "Sedang", "banyak": "Banyak"}),
+    "goal": ("Tujuan", [ANY, "pangan", "hias", "keduanya"],
+             {ANY: "Tidak masalah", "pangan": "Untuk dimakan", "hias": "Tanaman hias", "keduanya": "Keduanya"}),
+    "hot": ("Tempatnya panas?", [ANY, True, False], {ANY: "Tidak masalah", True: "Ya, panas", False: "Tidak"}),
+    "quick_harvest": ("Ingin cepat panen?", [ANY, True], {ANY: "Tidak masalah", True: "Ya"}),
 }
 NAMES = {"location": "tempat menanam", "light": "cahaya"}
 
@@ -31,8 +31,9 @@ st.title("Cari tanaman yang cocok")
 st.caption("Ceritakan tempat dan kebiasaanmu, atau langsung isi pilihan di bawah. "
            "Saran disusun dari data katalog AirBloom.")
 catalog = get_catalog()
+OPTIONAL = [f for f in FIELDS if f not in NAMES]
 for f in FIELDS:
-    st.session_state.setdefault(f"f_{f}", None)
+    st.session_state.setdefault(f"f_{f}", ANY if f in OPTIONAL else None)
 
 story = st.text_area("Ceritakan kondisimu", key="cerita",
                      placeholder="contoh: kos, balkon panas siang, sering pergi, pengen sayur")
@@ -41,7 +42,8 @@ if st.button("Isi dari cerita", key="isi") and story.strip():
         llms = get_llm_chain()
         result = extract_criteria(story, llms)  # cerita tidak disimpan ke disk
     for f in FIELDS:
-        st.session_state[f"f_{f}"] = getattr(result.criteria, f)
+        value = getattr(result.criteria, f)
+        st.session_state[f"f_{f}"] = ANY if value is None and f in OPTIONAL else value
     st.session_state.pop("saran", None)
     if llms and result.brain == "kata-kunci":
         st.caption("Asisten sedang tidak tersedia, ceritamu dibaca dengan cara sederhana.")
@@ -52,7 +54,8 @@ for f, (label, options, names) in CHOICES.items():
                  placeholder="Pilih dulu")
 
 if st.button("Cari tanaman", key="cari_tanaman", type="primary"):
-    criteria = Criteria(**{f: st.session_state[f"f_{f}"] for f in FIELDS})
+    criteria = Criteria(**{f: None if st.session_state[f"f_{f}"] == ANY else st.session_state[f"f_{f}"]
+                          for f in FIELDS})
     missing = missing_required(criteria)
     if missing:
         st.session_state.pop("saran", None)
