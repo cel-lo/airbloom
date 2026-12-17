@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT))
 FEATURES = {"rekomendasi": "Saran Tanaman (kata kunci + peringkat)",
             "penyakit": "Cek Foto (EfficientNet-B0, CPU)",
             "pencarian": "Tanya Master: pencarian panduan (e5-small)"}
+SAMPLE_STORY = "balkon kos panas kena matahari langsung, sering pergi, pengen sayur"
 
 
 def peak_mb() -> float:
@@ -52,7 +53,7 @@ def _child(feature: str) -> dict:
         from airbloom.rec.criteria import keyword_criteria
         from airbloom.rec.rank import recommend
         plants = Catalog.load(ROOT / "data").plants
-        call = lambda: recommend(plants, keyword_criteria("balkon kos panas, sering pergi, pengen sayur"))  # noqa: E731
+        call = lambda: recommend(plants, keyword_criteria(SAMPLE_STORY))  # noqa: E731
     elif feature == "penyakit":
         import numpy as np
         from PIL import Image

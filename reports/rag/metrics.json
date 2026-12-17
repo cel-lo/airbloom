@@ -1,13 +1,13 @@
 {
   "n_questions": 57,
-  "n_chunks": 101,
+  "n_chunks": 145,
   "embed": "e5",
   "retrieval": {
     "bm25": {
-      "hit@1": 0.7857142857142857,
+      "hit@1": 0.7619047619047619,
       "hit@3": 0.9285714285714286,
-      "hit@5": 0.9523809523809523,
-      "mrr": 0.859126984126984,
+      "hit@5": 0.9761904761904762,
+      "mrr": 0.851984126984127,
       "n": 42
     },
     "embedding": {
@@ -26,10 +26,10 @@
     }
   },
   "best_method": "embedding",
-  "min_score": 0.03036046028137207,
+  "min_score": 0.03135600686073303,
   "score_gap": {
-    "in_min": 0.03957599401473999,
-    "out_max": 0.08018141984939575
+    "in_min": 0.04179120063781738,
+    "out_max": 0.08375734090805054
   },
   "answers": {
     "ollama:qwen2.5:3b": {
@@ -39,12 +39,12 @@
         "polusi": 1.0
       },
       "answered": 1.0,
-      "cites_source": 0.9523809523809523,
+      "cites_source": 0.9761904761904762,
       "dose_blocked": 0,
       "dose_pattern": 0,
-      "latency_median": 3.6805,
-      "latency_p95": 4.993849999999999,
-      "words_median": 39.0
+      "latency_median": 3.5835,
+      "latency_p95": 4.847149999999999,
+      "words_median": 36.0
     },
     "ollama:qwen2.5:7b": {
       "status_correct": {
@@ -56,8 +56,8 @@
       "cites_source": 1.0,
       "dose_blocked": 0,
       "dose_pattern": 0,
-      "latency_median": 6.17,
-      "latency_p95": 8.1495,
+      "latency_median": 6.301,
+      "latency_p95": 8.438999999999998,
       "words_median": 40.0
     }
   },

@@ -71,6 +71,17 @@ Otak bawaan `qwen2.5:7b` bertanya balik pada 5 dari 5 cerita kurang lengkap di e
 .venv\Scripts\python scripts\eval_rec.py
 ```
 
+## Bahan laporan
+
+Katalog berisi 31 tanaman (sumber dan aturan pengisian: `data/SUMBER.md`). Setelah evaluasi di atas dijalankan, ukur efisiensi lalu rangkum semua angka:
+
+```
+.venv\Scripts\python scripts\eval_efficiency.py
+.venv\Scripts\python scripts\build_report.py
+```
+
+Hasilnya `reports/LAPORAN_ANGKA.md` dan `reports/grafik_gabungan.png`. Diagram arsitektur dan alur: `docs/laporan/diagram.md`. Ringkasan lisensi: `docs/laporan/LISENSI.md`.
+
 ## Isi
 
 - `airbloom/`: logika (skema tanaman, katalog, Kebunku, pengingat, kelas penyakit, metrik, inferensi model)
@@ -81,5 +92,6 @@ Otak bawaan `qwen2.5:7b` bertanya balik pada 5 dari 5 cerita kurang lengkap di e
 - `airbloom/rec/`: saran tanaman (kriteria, pemeringkatan, alasan)
 - `data/qa/`: 57 pertanyaan uji master tanaman
 - `data/rec/`: 30 cerita uji saran tanaman beserta label relevansi
-- `reports/disease/`, `reports/rag/`, `reports/rec/`: angka dan grafik evaluasi (dihasilkan skrip)
+- `reports/disease/`, `reports/rag/`, `reports/rec/`, `reports/efficiency/`: angka dan grafik evaluasi (dihasilkan skrip)
+- `docs/laporan/`: diagram dan ringkasan lisensi untuk laporan
 - `tests/`: pytest

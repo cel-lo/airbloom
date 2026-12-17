@@ -86,5 +86,6 @@ def test_baseline_is_filtered_alphabetical():
 def test_real_catalog_indoor_shade():
     plants = Catalog.load(ROOT / "data").plants
     rec = recommend(plants, Criteria("dalam_ruang", "rendah"))
-    assert set(ids(rec)) == {"lidah-mertua", "sirih-gading", "lili-paris"}
-    assert rec.limiting  # kurang dari 5, jadi syarat pembatas disebut
+    assert set(ids(rec)) == {"lidah-mertua", "sirih-gading", "lili-paris", "zamioculcas", "keladi"}
+    sunny = recommend(plants, Criteria("dalam_ruang", "tinggi"))
+    assert ids(sunny) == ["puring"] and sunny.limiting  # kurang dari 5, jadi syarat pembatas disebut

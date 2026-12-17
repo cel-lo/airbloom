@@ -19,38 +19,38 @@
       "mean": 0.9888888888888889,
       "guessed": 0,
       "invalid": 0,
-      "latency_median": 2.035000034084078e-05,
-      "latency_p95": 0.00012163999945187196
+      "latency_median": 2.0349998521851376e-05,
+      "latency_p95": 0.00012390999909257469
     },
     "ollama:qwen2.5:3b": {
       "per_field": {
-        "location": 0.9,
-        "light": 0.7,
+        "location": 0.8666666666666667,
+        "light": 0.6333333333333333,
         "time": 0.3333333333333333,
         "goal": 0.8666666666666667,
         "hot": 0.8666666666666667,
         "quick_harvest": 0.9666666666666667
       },
-      "mean": 0.7722222222222223,
-      "guessed": 24,
-      "invalid": 4,
-      "latency_median": 2.8357857500004684,
-      "latency_p95": 2.894022990000667
+      "mean": 0.7555555555555555,
+      "guessed": 26,
+      "invalid": 5,
+      "latency_median": 2.8125993000030576,
+      "latency_p95": 2.902444305003519
     },
     "ollama:qwen2.5:7b": {
       "per_field": {
-        "location": 0.8666666666666667,
+        "location": 0.8333333333333334,
         "light": 0.9333333333333333,
         "time": 0.8666666666666667,
         "goal": 1.0,
         "hot": 0.9666666666666667,
         "quick_harvest": 0.9333333333333333
       },
-      "mean": 0.9277777777777777,
+      "mean": 0.9222222222222222,
       "guessed": 2,
       "invalid": 0,
-      "latency_median": 3.980296499999895,
-      "latency_p95": 4.258917855000436
+      "latency_median": 4.141530850003619,
+      "latency_p95": 4.312053920000107
     }
   },
   "fallback": {
@@ -61,46 +61,46 @@
   "ranking": {
     "n": 25,
     "hybrid": {
-      "p@5": 0.568,
-      "ndcg@5": 0.7422272178579148
+      "p@5": 0.648,
+      "ndcg@5": 0.6513783159442121
     },
     "baseline": {
-      "p@5": 0.52,
-      "ndcg@5": 0.6859178952644405
+      "p@5": 0.5920000000000001,
+      "ndcg@5": 0.5788885389268276
     },
     "hybrid_vs_baseline": {
-      "menang": 10,
-      "seri": 10,
-      "kalah": 5
+      "menang": 14,
+      "seri": 8,
+      "kalah": 3
     }
   },
   "end_to_end": {
     "kata-kunci": {
-      "p@5": 0.52,
-      "ndcg@5": 0.6833802786188126,
+      "p@5": 0.592,
+      "ndcg@5": 0.5963886663456787,
       "asked_back": 2,
       "ask_back_ok": 5,
       "ask_back_n": 5
     },
     "ollama:qwen2.5:3b": {
-      "p@5": 0.424,
-      "ndcg@5": 0.5516490876362736,
-      "asked_back": 6,
-      "ask_back_ok": 1,
+      "p@5": 0.47200000000000003,
+      "ndcg@5": 0.45882762981153924,
+      "asked_back": 5,
+      "ask_back_ok": 0,
       "ask_back_n": 5
     },
     "ollama:qwen2.5:7b": {
-      "p@5": 0.424,
-      "ndcg@5": 0.5333532285276189,
-      "asked_back": 5,
+      "p@5": 0.44,
+      "ndcg@5": 0.44199674208368395,
+      "asked_back": 6,
       "ask_back_ok": 5,
       "ask_back_n": 5
     }
   },
   "explain_guarded": {
-    "n": 107,
-    "ollama:qwen2.5:3b": 107,
-    "ollama:qwen2.5:7b": 5
+    "n": 125,
+    "ollama:qwen2.5:3b": 120,
+    "ollama:qwen2.5:7b": 16
   },
   "skipped_brains": []
 }

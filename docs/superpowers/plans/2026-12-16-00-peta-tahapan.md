@@ -10,7 +10,7 @@ Desainnya mencakup beberapa subsistem yang masing-masing bisa diuji sendiri, jad
 | 2 | **Deteksi penyakit daun** | Pemeriksaan lisensi dataset, training di GPU laptop (PlantVillage; PlantDoc sebagai uji lapangan), metrik dan grafik, modul inferensi dengan masking per jenis tanaman dan ambang penolakan, halaman Cek Foto | Selesai: `2026-12-16-02-deteksi-penyakit.md`, hasil di `reports/disease/RINGKASAN.md` |
 | 3 | Master tanaman (RAG) | Pemotongan dan indeks panduan, pemilih LLM (Ollama/Gemini), konteks dari Kebunku dan cek foto, 50 pertanyaan uji, evaluasi lokal vs API | Kode selesai ([rencana](2026-12-17-03-master-tanaman.md), [hasil](../../../reports/rag/RINGKASAN.md)); menunggu key Gemini dan penilaian manual |
 | 4 | Rekomendasi | Ekstraksi kriteria dari teks bebas, filter dan pemeringkatan, baseline, 30 deskripsi uji, label relevansi, Precision@5/NDCG | Selesai ([rencana](2026-12-17-04-rekomendasi.md), [hasil](../../../reports/rec/RINGKASAN.md)); label relevansi menunggu diperiksa pemilik |
-| 5 | Katalog lengkap + bahan laporan | Katalog 25–35 tanaman, diagram arsitektur dan alur, grafik gabungan, catatan lisensi, ringkasan angka untuk laporan | Belum ditulis |
+| 5 | Katalog lengkap + bahan laporan | Katalog 25–35 tanaman, diagram arsitektur dan alur, grafik gabungan, catatan lisensi, ringkasan angka untuk laporan | Selesai ([rencana](2026-12-17-05-katalog-laporan.md), [angka](../../../reports/LAPORAN_ANGKA.md)); 31 tanaman, label tanaman baru menunggu diperiksa pemilik |
 | 6 | Bonus | ISPU, fine-tuning LoRA, varian model kedua | Hanya jika 1–5 selesai |
 
 Penulisan proposal PKM, laporan evaluasi, slide, dan video menyusul sebagai rangkaian rencana terpisah.

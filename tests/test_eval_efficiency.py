@@ -25,3 +25,8 @@ def test_summary_lists_every_feature_and_brain(tmp_path):
     text = (tmp_path / "RINGKASAN.md").read_text(encoding="utf-8")
     assert E.FEATURES["rekomendasi"] in text and E.FEATURES["penyakit"] in text
     assert "qwen2.5:7b" in text and "85%" in text
+
+
+def test_sample_story_is_complete_enough_to_rank():
+    from airbloom.rec.criteria import keyword_criteria, missing_required
+    assert missing_required(keyword_criteria(E.SAMPLE_STORY)) == []

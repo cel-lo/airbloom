@@ -179,9 +179,9 @@ def test_saran_asks_back_when_light_unknown(saran_env):
 
 
 def test_saran_shows_limiting_when_empty(saran_env):
-    at = saran(location="dalam_ruang", light="tinggi")
+    at = saran(location="dalam_ruang", light="tinggi", goal="pangan")
     assert not at.subheader
-    assert "Yang membatasi" in texts(at) and "cahaya" in texts(at)
+    assert "Yang membatasi" in texts(at) and "tujuan" in texts(at)
 
 
 def test_saran_add_to_kebunku(saran_env, user_dir):

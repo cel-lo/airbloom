@@ -1,0 +1,27 @@
+{
+  "device": "cpu",
+  "features": {
+    "rekomendasi": {
+      "load_s": 0.02,
+      "call_ms": 0.07,
+      "peak_mb": 29.0
+    },
+    "penyakit": {
+      "load_s": 4.17,
+      "call_ms": 16.54,
+      "peak_mb": 632.0
+    },
+    "pencarian": {
+      "load_s": 10.08,
+      "call_ms": 11.89,
+      "peak_mb": 1597.0
+    }
+  },
+  "ollama": [
+    {
+      "name": "qwen2.5:7b",
+      "size_mb": 4903.0,
+      "gpu_share": 0.84
+    }
+  ]
+}
