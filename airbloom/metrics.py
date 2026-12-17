@@ -50,3 +50,15 @@ def choose_threshold(conf, correct, thresholds) -> float:
         if best is None or net > best:
             best_t, best = float(t), net
     return best_t
+
+
+def precision_at_k(ranked_ids, relevant: dict, k: int) -> float:
+    """Bagian dari k teratas yang berlabel relevan (label >= 1)."""
+    return sum(relevant.get(i, 0) >= 1 for i in ranked_ids[:k]) / k
+
+
+def ndcg_at_k(ranked_ids, relevant: dict, k: int) -> float:
+    """NDCG dengan gain = label dan diskon log2(peringkat + 1). Tanpa label relevan → 0."""
+    dcg = sum(relevant.get(i, 0) / np.log2(r + 2) for r, i in enumerate(ranked_ids[:k]))
+    ideal = sum(g / np.log2(r + 2) for r, g in enumerate(sorted(relevant.values(), reverse=True)[:k]))
+    return float(dcg / ideal) if ideal else 0.0

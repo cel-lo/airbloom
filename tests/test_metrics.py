@@ -40,3 +40,12 @@ def test_choose_threshold_prefers_net_correct():
     conf = np.array([0.9, 0.8, 0.6, 0.4])
     assert choose_threshold(conf, np.array([1, 1, 0, 0]), [0.0, 0.5, 0.7]) == 0.7
     assert choose_threshold(conf, np.array([1, 1, 1, 0]), [0.0, 0.5, 0.7]) == 0.5
+
+
+def test_precision_and_ndcg_known_values():
+    from airbloom.metrics import ndcg_at_k, precision_at_k
+    ranked, labels = ["a", "b", "c"], {"a": 2, "c": 1}
+    assert precision_at_k(ranked, labels, 3) == pytest.approx(2 / 3)
+    assert ndcg_at_k(ranked, labels, 3) == pytest.approx((2 + 1 / np.log2(4)) / (2 + 1 / np.log2(3)))
+    assert ndcg_at_k(["c", "a"], {"a": 2, "c": 1}, 5) < 1 == ndcg_at_k(["a", "c"], {"a": 2, "c": 1}, 5)
+    assert ndcg_at_k(["x"], {}, 5) == 0.0 and precision_at_k([], {"a": 1}, 5) == 0.0
