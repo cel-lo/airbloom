@@ -1,0 +1,52 @@
+"""Alasan rekomendasi: templat dari fakta yang cocok, atau kalimat LLM yang lolos penjaga fakta."""
+import json
+import re
+
+from airbloom.rag.assistant import POLLUTION
+from airbloom.rag.llm import LLMUnavailable
+from airbloom.rec.rank import Scored
+
+SYSTEM_PROMPT = """Kamu menulis alasan singkat kenapa sebuah tanaman cocok untuk pengguna AirBloom.
+Untuk setiap tanaman, tulis satu kalimat ramah dalam bahasa Indonesia sederhana, HANYA dari fakta yang diberikan.
+Jangan menambah fakta, angka, dosis, atau klaim bahwa tanaman membersihkan udara.
+Balas hanya dengan JSON: {"<id>": "<kalimat>", ...}"""
+_NUMBER = re.compile(r"\d+")
+
+
+def template_reason(s: Scored) -> str:
+    r = list(s.reasons)
+    joined = r[0] if len(r) == 1 else f"{', '.join(r[:-1])}{',' if len(r) > 2 else ''} dan {r[-1]}"
+    return f"{s.plant.local_name} {joined}."
+
+
+def _clean(text, facts: str) -> bool:
+    return (isinstance(text, str) and 0 < len(text.strip()) <= 300
+            and set(_NUMBER.findall(text)) <= set(_NUMBER.findall(facts))
+            and not POLLUTION.search(text.lower()))
+
+
+def _ask(items, llms) -> tuple[dict, str] | tuple[None, None]:
+    prompt = "\n".join(f"- {s.plant.id}: {s.plant.local_name} — {'; '.join(s.reasons)}" for s in items)
+    for llm in llms:
+        try:
+            m = re.search(r"\{.*\}", llm.generate(SYSTEM_PROMPT, prompt) or "", re.DOTALL)
+            raw = json.loads(m.group(0)) if m else None
+        except (LLMUnavailable, json.JSONDecodeError):
+            continue
+        if isinstance(raw, dict):
+            return raw, llm.name
+    return None, None
+
+
+def explain(items: tuple[Scored, ...], llms: list) -> tuple[dict[str, str], str | None]:
+    if not items:
+        return {}, None
+    raw, name = _ask(items, llms)
+    reasons, used = {}, None
+    for s in items:
+        text = (raw or {}).get(s.plant.id)
+        if _clean(text, "; ".join(s.reasons)):
+            reasons[s.plant.id], used = text.strip(), name
+        else:
+            reasons[s.plant.id] = template_reason(s)
+    return reasons, used

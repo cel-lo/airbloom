@@ -38,7 +38,7 @@ _PESTICIDE = re.compile(r"\b(pestisida|fungisida|insektisida|herbisida|bakterisi
 _AMOUNT = re.compile(r"\b(dosis|takaran|berapa|seberapa|brp|ml|cc|liter|gram|sendok|tutup|campur|konsentrasi)")
 # Angka + satuan takaran di jawaban. Korpus tidak memuat pola ini sama sekali, jadi pasti bukan dari sumber.
 DOSE_IN_TEXT = re.compile(r"\d+([.,]\d+)?\s*(ml|mililiter|gram|gr|g|liter|l|cc|sendok|tutup)\b", re.IGNORECASE)
-_POLLUTION = re.compile(r"\b(polusi|polutan|membersihkan udara|menyaring udara|menyerap racun|udara bersih|"
+POLLUTION = re.compile(r"\b(polusi|polutan|membersihkan udara|menyaring udara|menyerap racun|udara bersih|"
                         r"pembersih udara|penyerap (racun|polusi|asap))")
 
 
@@ -119,7 +119,7 @@ class Assistant:
             time.perf_counter() - t0)
         if is_dose_question(question):
             return done("dose", MSG_DOSE)
-        if _POLLUTION.search(question.lower()):
+        if POLLUTION.search(question.lower()):
             return done("pollution", MSG_POLLUTION)
         if self.plants:
             named = mentioned_plant(question, self.plants)
