@@ -45,7 +45,7 @@ Pengaturan ada di `.env` di server (salin dari `.env.example`); pengguna tidak p
 1. Pasang [Ollama](https://ollama.com), lalu tarik modelnya:
 
    ```powershell
-   ollama pull qwen2.5:3b
+   ollama pull qwen2.5:7b
    ```
 
 2. Jalankan `scripts\eval_rag.py` sekali: skrip ini mengunduh model pencarian makna (multilingual-e5-small, sekitar 470 MB) dan menulis ambang ke `reports/rag/metrics.json`. Aplikasi sendiri tidak mengunduh apa pun; tanpa model ini halaman memakai pencarian kata kunci.
@@ -65,7 +65,7 @@ Perintah kedua dijalankan setelah mengisi `reports/rag/penilaian_manual.csv`.
 
 Halaman **Cari tanaman cocok** membaca cerita pengguna ("kos, balkon panas siang, sering pergi") menjadi enam kriteria memakai otak yang sama dengan Tanya Master. Tempat dan cahaya wajib; jika belum jelas, halaman bertanya balik. Tanaman yang tidak cocok tempat, cahaya, atau tujuannya dibuang, lalu sisanya diurutkan dengan skor berbobot (kesulitan vs waktu luang, tahan panas, cepat panen). Setiap saran punya alasan yang hanya memakai fakta katalog. Tanpa otak, cerita dibaca dengan kata kunci dan alasannya dari templat. Hasil evaluasi: `reports/rec/RINGKASAN.md`.
 
-Catatan: `qwen2.5:3b` sering mengisi tempat/cahaya yang tidak disebut di cerita, jadi halaman jarang bertanya balik (1 dari 5 cerita kurang lengkap di evaluasi). `qwen2.5:7b` bertanya balik 5 dari 5 dan alasannya lebih rapi; pakai `OLLAMA_MODEL=qwen2.5:7b` di `.env` jika laptop punya GPU. Pengguna tetap melihat dan bisa membetulkan semua pilihan sebelum mencari.
+Otak bawaan `qwen2.5:7b` bertanya balik pada 5 dari 5 cerita kurang lengkap di evaluasi. Untuk laptop tanpa GPU, `OLLAMA_MODEL=qwen2.5:3b` lebih cepat, tetapi sering mengisi tempat/cahaya yang tidak disebut di cerita (hanya 1 dari 5 ditanya balik) dan alasannya selalu jatuh ke templat. Pengguna tetap melihat dan bisa membetulkan semua pilihan sebelum mencari.
 
 ```powershell
 .venv\Scripts\python scripts\eval_rec.py

@@ -4,8 +4,8 @@
 
 | Komponen | Model | Lisensi | Catatan |
 |---|---|---|---|
-| Otak lokal (default) | Qwen2.5-3B-Instruct lewat Ollama (`qwen2.5:3b`) | Qwen Research License | Hanya untuk riset/evaluasi non-komersial. Cukup untuk tugas kampus; untuk produk komersial ganti ke 7B atau model lain. |
-| Otak lokal pembanding | Qwen2.5-7B-Instruct (`qwen2.5:7b`) | Apache 2.0 | Boleh komersial. |
+| Otak lokal (default) | Qwen2.5-7B-Instruct lewat Ollama (`qwen2.5:7b`) | Apache 2.0 | Boleh komersial. Butuh sekitar 5 GB; berjalan di GPU laptop pengembang. |
+| Otak lokal ringan (pembanding) | Qwen2.5-3B-Instruct (`qwen2.5:3b`) | Qwen Research License | Hanya untuk riset/evaluasi non-komersial. Untuk laptop tanpa GPU: `OLLAMA_MODEL=qwen2.5:3b`. |
 | Otak API (pembanding & cadangan) | Gemini (`gemini-flash-latest`) | Ketentuan Gemini API Google | Dipakai lewat API key milik pemilik server. |
 | Pencarian makna | intfloat/multilingual-e5-small | MIT | Wang et al., 2024, "Multilingual E5 Text Embeddings: A Technical Report". |
 

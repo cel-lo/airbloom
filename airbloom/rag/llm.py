@@ -37,7 +37,7 @@ def _nonempty(text: str, what: str) -> str:
 
 
 class OllamaLLM:
-    def __init__(self, model: str = "qwen2.5:3b", url: str = "http://localhost:11434", timeout: float = 120):
+    def __init__(self, model: str = "qwen2.5:7b", url: str = "http://localhost:11434", timeout: float = 120):
         self.model, self.url, self.timeout = model, url.rstrip("/"), timeout
         self.name = f"ollama:{model}"
 
@@ -88,7 +88,7 @@ def load_env(path: Path | None = None) -> dict:
 
 def _make(choice: str, env: dict):
     if choice == "ollama":
-        return OllamaLLM(env.get("OLLAMA_MODEL", "qwen2.5:3b"), env.get("OLLAMA_URL", "http://localhost:11434"))
+        return OllamaLLM(env.get("OLLAMA_MODEL", "qwen2.5:7b"), env.get("OLLAMA_URL", "http://localhost:11434"))
     if choice == "gemini" and env.get("GEMINI_API_KEY"):
         return GeminiLLM(env["GEMINI_API_KEY"], env.get("GEMINI_MODEL", "gemini-flash-latest"))
     return None

@@ -126,3 +126,10 @@ def test_backup_can_be_disabled(tmp_path, monkeypatch):
     env = tmp_path / ".env"
     env.write_text(f"GEMINI_API_KEY={KEY}\nAIRBLOOM_LLM_BACKUP=none\n", encoding="utf-8")
     assert [x.name.split(":")[0] for x in L.get_llm_chain(env_path=env)] == ["ollama"]
+
+
+def test_default_local_brain_is_7b(tmp_path, monkeypatch):
+    for k in ("AIRBLOOM_LLM", "OLLAMA_MODEL"):
+        monkeypatch.delenv(k, raising=False)
+    assert L.get_llm("ollama", env_path=tmp_path / "tidak-ada").name == "ollama:qwen2.5:7b"
+    assert L.OllamaLLM().name == "ollama:qwen2.5:7b"
