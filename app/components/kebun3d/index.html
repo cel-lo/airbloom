@@ -81,6 +81,8 @@
     font-size: 12px; font-weight: 700; color: #fff; background: #1e9e55; white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, .2); }
   #sizetag.show { display: block; }
   #sizetag.warn { background: #d9822b; }
+  body.full #stage { height: 100vh; border-radius: 0; }
+  body.full #tray { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(900px, 92vw); margin: 0; z-index: 5; }
   .label.dim { opacity: .22; filter: grayscale(1); }
 </style>
 <script type="importmap">{ "imports": { "three": "./three/three.module.js" } }</script>

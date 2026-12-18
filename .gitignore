@@ -9,3 +9,5 @@ data/user/
 data/raw/
 models/**/*.pt
 models/rag/
+web/node_modules/
+web/dist/

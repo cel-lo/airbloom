@@ -4,7 +4,10 @@
 import * as THREE from "three";
 import { OrbitControls } from "./three/OrbitControls.js";
 
-const HEIGHT = 560;
+// ?full: kebun memenuhi jendela (latar aplikasi React); tanpa itu tingginya tetap untuk Streamlit
+const FULL = new URLSearchParams(location.search).has("full");
+let HEIGHT = FULL ? window.innerHeight : 560;
+if (FULL) document.body.classList.add("full");
 const U = 1.2;        // ukuran satu blok tanah
 const STEP = 0.32;    // tinggi satu undakan
 const DEPTH = 1.5;    // kedalaman pulau di bawah permukaan
@@ -42,7 +45,7 @@ window.addEventListener("message", (ev) => {
   if (ev.data && ev.data.type === "streamlit:render") render(ev.data.args || {});
 });
 send("streamlit:componentReady", { apiVersion: 1 });
-send("streamlit:setFrameHeight", { height: HEIGHT });
+if (!FULL) send("streamlit:setFrameHeight", { height: HEIGHT });
 
 // ---------- Renderer, kamera, cahaya ----------
 const stage = document.getElementById("stage");
@@ -1108,7 +1111,7 @@ function disposeWorld(w) {
 // ---------- Keadaan dan tampilan ----------
 const TRAY_H = 136; // tinggi baki hiasan di bawah kebun saat mode atur
 let world = null, tileGroups = [], tiles = [], lay = null, saved = null, last = "", lastSize = "";
-let focus = null;
+let focus = null, inset = { left: 0, right: 0, top: 0, bottom: 0 }, host = { bar: true, labels: "auto", time: null };
 function applyFocus() { // sorotan dari tombol Siram/Tumbuh/Panen/Penyakit di halaman
   for (const l of labels) l.el.classList.toggle("dim", !!focus && !focus.includes(l.tg.tile.status));
 }
@@ -1148,12 +1151,17 @@ function render(args) {
   tiles = args.tiles || [];
   selectedId = args.selected ?? null;
   focus = args.focus || null;
+  inset = { left: 0, right: 0, top: 0, bottom: 0, ...(args.inset || {}) };
+  host = { bar: args.bar !== false, labels: args.labels || "auto", time: args.time || null };
+  bar.style.display = host.bar || editing ? "" : "none";
+  hint.style.display = host.bar || editing ? "" : "none";
   const incoming = args.layout || { theme: "taman", time: "auto", cols: 2, rows: 2, cells: {} };
   const key = JSON.stringify([tiles, incoming]);
-  if (key === last) { applyFocus(); return updateRing(); }
+  if (key === last) { applyFocus(); applyView(); return updateRing(); }
   last = key;
   if (editing) return; // jangan menimpa susunan yang sedang diatur
   lay = JSON.parse(JSON.stringify(incoming));
+  if (host.time) lay.time = host.time; // halaman boleh memaksa siang/malam tanpa mengubah simpanan
   rebuild();
   drawBar();
 }
@@ -1216,7 +1224,7 @@ function updateRing() {
 function showLabels() { // nama muncul saat disorot atau dipilih; ikon status selalu tampil
   stage.classList.toggle("editing", editing);
   for (const l of labels) {
-    const on = l.tg.tile.id === selectedId || (hovered && l.tg.key === hovered) || l.el.matches(":hover");
+    const on = host.labels === "all" || l.tg.tile.id === selectedId || (hovered && l.tg.key === hovered) || l.el.matches(":hover");
     l.el.classList.toggle("selected", l.tg.tile.id === selectedId);
     l.el.classList.toggle("show", !!on);
   }
@@ -1441,15 +1449,19 @@ function fit(snap = false, extra = null) {
   if (snap) view = viewTo;
   resize();
 }
-function applyView() {
-  const width = stage.clientWidth || window.innerWidth, aspect = width / HEIGHT;
-  let h = view.h * 1.06 + 1.6; // ruang ekstra di atas untuk bilah alat
-  h = Math.max(h, (view.w * 1.06) / aspect);
-  camera.left = view.cx - (h * aspect) / 2; camera.right = view.cx + (h * aspect) / 2;
-  camera.top = view.cy + h / 2 + 0.3; camera.bottom = view.cy - h / 2 + 0.3;
+function applyView() { // kebun dipusatkan di area yang tidak tertutup panel halaman (inset, dalam piksel)
+  const W = stage.clientWidth || window.innerWidth, H = HEIGHT;
+  const fw = Math.max(120, W - inset.left - inset.right), fh = Math.max(120, H - inset.top - inset.bottom);
+  let h = view.h * 1.06 + (host.bar ? 1.6 : 0.6); // ruang ekstra di atas untuk bilah alat
+  h = Math.max(h, (view.w * 1.06) / (fw / fh));
+  const upp = h / fh; // satuan dunia per piksel
+  const cx = view.cx - ((inset.left - inset.right) / 2) * upp, cy = view.cy + ((inset.top - inset.bottom) / 2) * upp + 0.3;
+  camera.left = cx - (W / 2) * upp; camera.right = cx + (W / 2) * upp;
+  camera.top = cy + (H / 2) * upp; camera.bottom = cy - (H / 2) * upp;
   camera.updateProjectionMatrix();
 }
 function resize() {
+  if (FULL) HEIGHT = window.innerHeight;
   renderer.setSize(stage.clientWidth || window.innerWidth, HEIGHT);
   applyView();
 }

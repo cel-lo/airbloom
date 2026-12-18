@@ -20,6 +20,22 @@ Aplikasi demo:
 
 Buka http://localhost:8501. Data Kebunku tersimpan di `data/user/` (tidak masuk git). Periksa data tanaman dengan `.venv\Scripts\python scripts\check_data.py`.
 
+### Tampilan baru (React + FastAPI)
+
+Tampilan utama sekarang ada di `web/` (React + Vite) dan memakai API di `api/` (FastAPI). Semua fitur AI tetap dari paket `airbloom/` yang sama. Sekali saja, pasang paket web (butuh Node.js):
+
+```powershell
+cd web; npm install; npm run build; cd ..
+```
+
+Lalu jalankan:
+
+```powershell
+.venv\Scripts\python -m uvicorn api.main:app --port 8000
+```
+
+Buka http://localhost:8000. Saat mengubah tampilan, jalankan juga `npm run dev` di folder `web` dan buka http://localhost:5173 (perubahan langsung terlihat). Versi Streamlit di atas tetap bisa dipakai.
+
 Halaman Kebunku menampilkan kebun 3D low-poly (three.js 0.187, lisensi MIT, file lokal di `app/components/kebun3d/three/`, jadi tetap jalan tanpa internet). Setiap tanaman di Kebunku jadi satu petak; ikon di atasnya menunjukkan status (perlu disiram, perlu dicek, siap panen), dan mengkliknya membuka detail tanaman itu.
 
 ## Deteksi penyakit daun
@@ -96,7 +112,9 @@ Hasilnya `reports/LAPORAN_ANGKA.md` dan `reports/grafik_gabungan.png`. Diagram a
 ## Isi
 
 - `airbloom/`: logika (skema tanaman, katalog, Kebunku, pengingat, kelas penyakit, metrik, inferensi model)
-- `app/`: halaman Streamlit
+- `api/`: API FastAPI untuk tampilan React
+- `web/`: tampilan React (Vite)
+- `app/`: halaman Streamlit (versi lama, tetap jalan) dan kode kebun 3D
 - `data/plants.json`, `data/guides/`: basis pengetahuan; sumbernya di `data/SUMBER.md`
 - `scripts/`: pemeriksa data, penyiapan data penyakit, training, evaluasi
 - `airbloom/rag/`: master tanaman (potongan panduan, pencarian, dua otak, asisten)
