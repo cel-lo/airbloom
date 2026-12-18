@@ -15,3 +15,11 @@ Sumber: [BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit](https://rep
 ## Masalah umum
 Hama: kutu daun, ulat, nematoda, siput. Busuk akar bila drainase buruk. Dari persemaian, panen sekitar 90-125 hari; seledri bisa dipanen berulang dengan memotong daun tua.
 Sumber: [BPTP Riau (2014). Petunjuk Teknis Budidaya Sayuran Dataran Rendah](https://repository.pertanian.go.id/bitstreams/58b20ed8-bf71-4893-94cb-fe8a131bde4c/download); [BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit](https://repository.pertanian.go.id/bitstreams/9465c77c-c9db-4292-960e-f946c9aa037e/download); [NC State Extension Plant Toolbox: Apium graveolens](https://plants.ces.ncsu.edu/plants/apium-graveolens/)
+
+## Cahaya dan tempat
+Butuh matahari penuh minimal 6 jam. Media lembap, subur, kaya bahan organik, dan airnya lancar terbuang; di media yang drainasenya buruk akarnya mudah busuk.
+Sumber: [NC State Extension Plant Toolbox: Apium graveolens](https://plants.ces.ncsu.edu/plants/apium-graveolens/)
+
+## Hama dan penyakit
+Hama yang dicatat: kutu daun, cocopet, nematoda, ulat seledri, dan siput. Penyakit: busuk akar di tanah becek dan hawar daun. Diperbanyak dari biji dan bisa tumbuh sendiri dari biji yang jatuh.
+Sumber: [NC State Extension Plant Toolbox: Apium graveolens](https://plants.ces.ncsu.edu/plants/apium-graveolens/)

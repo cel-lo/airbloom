@@ -15,3 +15,15 @@ Sumber: [BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit](https://rep
 ## Masalah umum
 Terong lebih tahan kekurangan cahaya dibanding sebagian besar sayuran, tetapi tetap tumbuh terbaik di bawah matahari penuh. Hama: kumbang kutu, ulat tanduk, ulat tanah. Penyakit: layu verticillium, layu bakteri, bercak daun cercospora. Daun, batang, dan akarnya beracun; hanya buahnya yang dimakan, dan dimasak dulu. Buah dipanen bertahap dengan gunting atau pisau tajam.
 Sumber: [BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit](https://repository.pertanian.go.id/bitstreams/9465c77c-c9db-4292-960e-f946c9aa037e/download); [NC State Extension Plant Toolbox: Solanum melongena](https://plants.ces.ncsu.edu/plants/solanum-melongena/)
+
+## Cahaya dan tempat
+Butuh matahari penuh minimal 6 jam. Media lembap, subur, gembur, dan airnya lancar terbuang, dengan pH agak asam (sekitar 5,5-6,8). Tumbuh paling cepat di suhu sekitar 21-29 °C dan tahan panas.
+Sumber: [NC State Extension Plant Toolbox: Solanum melongena](https://plants.ces.ncsu.edu/plants/solanum-melongena/)
+
+## Panen dan keamanan
+Petik buah saat masih muda; buah yang terlalu tua menjadi berserat dan pahit. Jangan dimakan mentah. Daun, batang, bunga, dan akarnya beracun (solanin).
+Sumber: [NC State Extension Plant Toolbox: Solanum melongena](https://plants.ces.ncsu.edu/plants/solanum-melongena/)
+
+## Hama dan penyakit
+Hama: kumbang loncat, ulat tanduk, dan ulat tanah. Penyakit: layu Verticillium; cegah dengan varietas tahan dan tidak menanam terong di tempat yang sama terus-menerus.
+Sumber: [NC State Extension Plant Toolbox: Solanum melongena](https://plants.ces.ncsu.edu/plants/solanum-melongena/)

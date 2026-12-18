@@ -26,7 +26,7 @@ def captured(monkeypatch):
             calls.append(req)
             if exc:
                 raise exc
-            return FakeResp(json.dumps(payload).encode("utf-8"))
+            return FakeResp(payload if isinstance(payload, bytes) else json.dumps(payload).encode("utf-8"))
         monkeypatch.setattr(L.urllib.request, "urlopen", fake_urlopen)
         return calls
     return install
@@ -133,3 +133,48 @@ def test_default_local_brain_is_7b(tmp_path, monkeypatch):
         monkeypatch.delenv(k, raising=False)
     assert L.get_llm("ollama", env_path=tmp_path / "tidak-ada").name == "ollama:qwen2.5:7b"
     assert L.OllamaLLM().name == "ollama:qwen2.5:7b"
+
+
+HIST = [("kapan cabai disiram?", "Setiap hari [1].")]
+
+
+def test_history_sent_as_previous_turns(captured):
+    calls = captured({"message": {"content": "Boleh."}})
+    L.OllamaLLM().generate("aturan", "kalau di pot?", HIST)
+    msgs = json.loads(calls[0].data)["messages"]
+    assert [m["role"] for m in msgs] == ["system", "user", "assistant", "user"]
+    assert msgs[1]["content"] == "kapan cabai disiram?" and msgs[3]["content"] == "kalau di pot?"
+
+
+def test_ollama_keeps_model_loaded(captured):
+    calls = captured({"message": {"content": "ok"}})
+    L.OllamaLLM(keep_alive="30m").generate("a", "b")
+    assert json.loads(calls[0].data)["keep_alive"] == "30m"
+
+
+def test_ollama_stream_yields_pieces(captured):
+    lines = [{"message": {"content": "Siram "}}, {"message": {"content": "pagi."}}, {"done": True}]
+    calls = captured(b"\n".join(json.dumps(x).encode() for x in lines))
+    assert list(L.OllamaLLM().stream("a", "b")) == ["Siram ", "pagi."]
+    assert json.loads(calls[0].data)["stream"] is True
+
+
+def test_ollama_stream_error_line_raises(captured):
+    captured(b'{"error": "model not found"}\n')
+    with pytest.raises(L.LLMUnavailable):
+        list(L.OllamaLLM().stream("a", "b"))
+
+
+def test_gemini_stream_reads_sse_and_history_roles(captured):
+    ev = lambda t: b"data: " + json.dumps({"candidates": [{"content": {"parts": [{"text": t}]}}]}).encode()
+    calls = captured(ev("Halo ") + b"\r\n\r\n" + ev("dunia"))
+    assert list(L.GeminiLLM(KEY).stream("a", "b", HIST)) == ["Halo ", "dunia"]
+    req = calls[0]
+    assert "streamGenerateContent" in req.full_url and "alt=sse" in req.full_url and KEY not in req.full_url
+    assert [c["role"] for c in json.loads(req.data)["contents"]] == ["user", "model", "user"]
+
+
+def test_empty_stream_raises_unavailable(captured):
+    captured(b'{"done": true}\n')
+    with pytest.raises(L.LLMUnavailable):
+        list(L.OllamaLLM().stream("a", "b"))

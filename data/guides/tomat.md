@@ -15,3 +15,15 @@ Sumber: [BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit](https://rep
 ## Masalah umum
 Banyak hama (kutu kebul, kutu daun, tungau, ulat) dan penyakit (hawar daun, bercak bakteri, layu, virus). Daun dan batang tomat beracun bila termakan hewan peliharaan atau anak kecil. Hindari menanam di bekas tanaman terung-terungan.
 Sumber: [NC State Extension Plant Toolbox: Solanum lycopersicum](https://plants.ces.ncsu.edu/plants/solanum-lycopersicum/)
+
+## Pot dan penanaman
+Di pot, satu tanaman per pot berukuran minimal sekitar 19 liter dan sedalam 30-60 cm. Saat pindah tanam, benamkan bagian bawah batang 5-8 cm lebih dalam. Pasang ajir atau kurungan. Hindari menanam tomat, cabai, terong, atau kentang di tempat yang sama selama 3-4 tahun.
+Sumber: [NC State Extension Plant Toolbox: Solanum lycopersicum](https://plants.ces.ncsu.edu/plants/solanum-lycopersicum/)
+
+## Air dan pupuk
+Siram teratur dan merata. Penyiraman yang tidak teratur menyebabkan buah pecah dan busuk ujung buah. Pupuk berlebihan, terutama nitrogen, membuat daun lebat tetapi buah sedikit. Cuaca sangat panas bisa membuat bunga rontok.
+Sumber: [NC State Extension Plant Toolbox: Solanum lycopersicum](https://plants.ces.ncsu.edu/plants/solanum-lycopersicum/)
+
+## Panen dan keamanan
+Panen sekitar 2-3 bulan setelah semai, tergantung varietas. Buah matang mudah lepas dan tetap bisa matang setelah dipetik; simpan di suhu ruang. Daun dan batang tomat beracun bila dimakan.
+Sumber: [NC State Extension Plant Toolbox: Solanum lycopersicum](https://plants.ces.ncsu.edu/plants/solanum-lycopersicum/)

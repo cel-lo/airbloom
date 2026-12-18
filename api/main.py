@@ -4,13 +4,16 @@ Jalankan: .venv\\Scripts\\python -m uvicorn api.main:app --port 8000
 Kalau web/dist sudah dibangun (npm run build), API ini juga menyajikan tampilannya di http://localhost:8000.
 """
 import io
+import json
 import re
+import threading
+from contextlib import asynccontextmanager
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from pydantic import BaseModel, Field
@@ -26,7 +29,28 @@ from airbloom.rec.explain import explain
 from airbloom.rec.rank import recommend as rank
 from airbloom.reminders import watering_status
 
-app = FastAPI(title="AirBloom API")
+def warm_local(chain) -> None:
+    """Muat otak lokal (Ollama) ke RAM, juga saat Gemini otak utama: kalau kuota Gemini habis, cadangannya sudah siap."""
+    for llm in chain:
+        if hasattr(llm, "warm"):
+            try:
+                llm.warm()
+            except Exception:  # Ollama mati: biar Tanya Master yang memberi tahu saat dipakai
+                pass
+            return
+
+
+def warm_brain():
+    threading.Thread(target=lambda: warm_local(get_llm_chain()), daemon=True).start()
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    warm_brain()
+    yield
+
+
+app = FastAPI(title="AirBloom API", lifespan=lifespan)
 PHOTO_NAME = re.compile(r"^[0-9a-f]{32}\.jpg$")
 REQUIRED_NAMES = {"location": "tempat menanam", "light": "cahaya"}
 
@@ -222,20 +246,45 @@ async def save_diagnosis(garden_plant_id: int = Form(...), note: str = Form(...)
 
 
 # ---------- Tanya Master ----------
+class Turn(BaseModel):
+    q: str = Field(max_length=1000)
+    a: str = Field(max_length=4000)
+
+
 class Question(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     garden_plant_id: int | None = None
+    history: list[Turn] = Field(default=[], max_length=6)  # percakapan sebelumnya; tidak disimpan di server
 
 
-@app.post("/api/ask")
-def ask(body: Question):
+def _ask_args(body: Question):
     plant, entries = None, []
     if body.garden_plant_id is not None:
         gp = store_plant(body.garden_plant_id)
         plant, entries = get_catalog().get(gp.plant_id), services.get_store().entries(gp.id)
-    a = assistant().answer(body.question, plant, entries)
-    return {"status": a.status, "text": a.text, "brain": a.brain,
+    return body.question, plant, entries, [(t.q, t.a) for t in body.history]
+
+
+def answer_json(a) -> dict:
+    return {"status": a.status, "text": a.text, "brain": a.brain, "seconds": round(a.seconds, 1),
             "chunks": [{"title": c.title, "sources": [src(s) for s in c.sources]} for c in a.chunks]}
+
+
+@app.post("/api/ask")
+def ask(body: Question):
+    return answer_json(assistant().answer(*_ask_args(body)))
+
+
+@app.post("/api/ask/stream")
+def ask_stream(body: Question):
+    """Jawaban dikirim sepotong demi sepotong (satu JSON per baris) supaya teks muncul sambil diketik."""
+    args, master = _ask_args(body), assistant()
+
+    def events():
+        for kind, value in master.stream(*args):
+            event = {"type": "done", **answer_json(value)} if kind == "done" else {"type": kind, "text": value}
+            yield json.dumps(event, ensure_ascii=False) + "\n"
+    return StreamingResponse(events(), media_type="application/x-ndjson")
 
 
 # ---------- Saran tanaman ----------

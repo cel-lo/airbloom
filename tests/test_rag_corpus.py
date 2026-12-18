@@ -55,5 +55,12 @@ def test_corpus_without_disease_classes(data_dir):
 
 def test_real_corpus_builds():
     chunks = build_corpus(ROOT / "data")
-    assert 130 <= len(chunks) <= 190  # 31 tanaman x 4 bagian + kelas penyakit
+    assert 220 <= len(chunks) <= 260  # 31 panduan (4-7 bagian), dasar berkebun, dan kelas penyakit
     assert len({c.id for c in chunks}) == len(chunks)
+
+
+def test_general_guide_chunks_belong_to_no_plant(data_dir):
+    (data_dir / "umum.md").write_text("# Dasar\n\n## Mulsa\nMulsa menahan lembap.\n"
+                                      "Sumber: [Panduan](https://example.org/m)\n", encoding="utf-8")
+    c = next(c for c in build_corpus(data_dir) if c.id == "guide:umum:Mulsa")
+    assert c.plant_id is None and c.title == "Umum — Mulsa" and c.sources[0].url == "https://example.org/m"

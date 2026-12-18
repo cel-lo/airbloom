@@ -8,6 +8,8 @@ Diakses 16 Desember 2026 (11 tanaman tambahan Tahap 5: 17 Desember 2026). Isi `p
 | RIAU | BPTP Riau, Balitbangtan Kementan (2014). *Petunjuk Teknis Budidaya Sayuran Dataran Rendah*. Penyusun Suhendri Saputra, Sri Swastika. [PDF](https://repository.pertanian.go.id/bitstreams/58b20ed8-bf71-4893-94cb-fe8a131bde4c/download) | Umur panen, penyiraman, hama dan penyakit: bayam, sawi, kangkung, selada, pakcoy, daun bawang, seledri | Sama seperti di atas. Panduan ini untuk bedengan di lahan, bukan pot. |
 | CABE | BPTP Jakarta, Balitbangtan Kementan (2016). *Budidaya Cabe di Perkotaan: Sebuah Panduan Teknis*. Ikrarwati dkk. ISBN 978-979-3628-29-5. [PDF](https://repository.pertanian.go.id/bitstreams/6e6468c8-818e-45c2-94be-717b93a88dc5/download) | Cabai dalam pot/polybag: ukuran pot, media, penyiraman, umur panen, hama dan penyakit | Sama seperti di atas. |
 | NC | NC State Extension, *Plant Toolbox*, satu halaman per spesies di `plants.ces.ncsu.edu/plants/<nama-ilmiah>/` | Cahaya, ukuran dewasa, tingkat perawatan, toleransi panas, masalah umum, catatan racun | Situs universitas AS. Berlaku iklim Amerika Serikat; dipakai untuk atribut botani, bukan jadwal lokal. Diringkas, tidak disalin. |
+| NCV | NC State Extension (2023). *Vegetable Gardening: A Beginner's Guide* (AG-12). [Halaman](https://content.ces.ncsu.edu/home-vegetable-gardening-a-quick-reference-guide) | `umum.md`: pot dan media, cahaya, cara menyiram, memupuk secukupnya, mulsa, mencegah hama tanpa obat | Publikasi universitas. Diringkas, tidak disalin. |
+| IPM | UC IPM, *Pest Notes* (University of California): [Aphids](https://ipm.ucanr.edu/home-and-landscape/aphids/), [Whiteflies](https://ipm.ucanr.edu/home-and-landscape/whiteflies/), [Thrips](https://ipm.ucanr.edu/home-and-landscape/thrips/), [Spider Mites](https://ipm.ucanr.edu/home-and-landscape/spider-mites/) | `umum.md`: mengenali kutu daun, kutu kebul, thrips, tungau, dan cara mengatasinya tanpa obat | Publikasi universitas. Diringkas tanpa takaran obat apa pun. |
 
 ## Cara atribut diisi
 
@@ -31,3 +33,10 @@ Diakses 16 Desember 2026 (11 tanaman tambahan Tahap 5: 17 Desember 2026). Isi `p
    - Kacang panjang memakai halaman NC *Vigna unguiculata* (tingkat spesies), karena halaman subspesiesnya 404.
    - Aglonema batal masuk karena halaman NC-nya 404.
    - Lidah buaya dimasukkan ke kelompok hias, bukan herba/bumbu, karena NC mencatat racun ringan bila termakan.
+
+## Tambahan 18 Desember 2026 (Tanya Master)
+
+- 27 panduan mendapat 2-4 bagian baru (cahaya dan tempat, perbanyakan, panen, hama dan penyakit, keamanan) dari halaman NC State Plant Toolbox yang sudah dipakai sebelumnya, dibaca ulang 18 Desember 2026. Hanya hal yang tertulis di halaman itu yang dipakai; suhu Fahrenheit, inci, dan galon diubah ke °C, cm, dan liter. Jadwal yang bergantung pada musim dingin AS (embun beku, zona) sengaja tidak dipakai.
+- Kangkung, pakcoy, sawi hijau, dan daun bawang **belum** ditambah: halaman NC untuk tanaman itu tidak ada (404), dan halaman UF/IFAS serta UMN yang dicoba tidak bisa dibuka.
+- `data/umum.md` (baru): dasar berkebun dari NCV dan IPM. Potongannya tidak terikat satu tanaman, jadi ikut dicari untuk semua pertanyaan.
+

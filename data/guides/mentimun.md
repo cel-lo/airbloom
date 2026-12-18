@@ -15,3 +15,19 @@ Sumber: [BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit](https://rep
 ## Masalah umum
 Penyakit: embun bulu, embun tepung, antraknosa, busuk batang bergetah. Hama labu-labuan juga bisa menyerang. Buah dipanen bertahap selagi hijau; buah yang sudah menguning terlalu tua.
 Sumber: [BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit](https://repository.pertanian.go.id/bitstreams/9465c77c-c9db-4292-960e-f946c9aa037e/download); [NC State Extension Plant Toolbox: Cucumis sativus](https://plants.ces.ncsu.edu/plants/cucumis-sativus/)
+
+## Cahaya dan tempat
+Butuh matahari penuh minimal 6 jam dan media subur, kaya bahan organik, dan lembap. Di pot minimal sekitar 4 liter dan sedalam 20 cm. Rambatkan ke para-para supaya sirkulasi udara baik dan buahnya lurus. Tahan panas.
+Sumber: [NC State Extension Plant Toolbox: Cucumis sativus](https://plants.ces.ncsu.edu/plants/cucumis-sativus/)
+
+## Air dan penyerbukan
+Butuh air banyak dan teratur. Siram ke media dan jaga daun tetap kering untuk mencegah jamur; tanaman yang dirambatkan lebih cepat kering. Kebanyakan jenis butuh beberapa tanaman untuk penyerbukan, kecuali jenis tanpa biji.
+Sumber: [NC State Extension Plant Toolbox: Cucumis sativus](https://plants.ces.ncsu.edu/plants/cucumis-sativus/)
+
+## Panen
+Petik saat buah masih hijau dan ukurannya pas; buah yang menguning sudah terlalu tua. Potong tangkainya dengan pisau bersih dan panen sering. Simpan di kulkas sekitar seminggu.
+Sumber: [NC State Extension Plant Toolbox: Cucumis sativus](https://plants.ces.ncsu.edu/plants/cucumis-sativus/)
+
+## Hama dan penyakit
+Penyakit yang dicatat: embun bulu, embun tepung, antraknosa, dan hawar batang bergetah. Hama umumnya bisa dikendalikan dengan perawatan yang baik.
+Sumber: [NC State Extension Plant Toolbox: Cucumis sativus](https://plants.ces.ncsu.edu/plants/cucumis-sativus/)

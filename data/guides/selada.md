@@ -15,3 +15,19 @@ Sumber: [BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit](https://rep
 ## Masalah umum
 Hama: ulat daun, belalang, kutu daun. Penyakit: rebah kecambah, embun tepung, busuk daun. Panen sekitar 2 bulan setelah tanam.
 Sumber: [BPTP Riau (2014). Petunjuk Teknis Budidaya Sayuran Dataran Rendah](https://repository.pertanian.go.id/bitstreams/58b20ed8-bf71-4893-94cb-fe8a131bde4c/download); [NC State Extension Plant Toolbox: Lactuca sativa](https://plants.ces.ncsu.edu/plants/lactuca-sativa/)
+
+## Cahaya dan tempat
+Matahari penuh sampai setengah teduh. Saat cuaca panas, cukup 3-4 jam matahari dan sisanya teduh. Media kaya bahan organik, lembap, dan airnya lancar terbuang. Di pot minimal sekitar 2 liter dan sedalam 15-20 cm.
+Sumber: [NC State Extension Plant Toolbox: Lactuca sativa](https://plants.ces.ncsu.edu/plants/lactuca-sativa/)
+
+## Panas dan berbunga dini
+Suhu panas (sekitar 21-27 °C ke atas) dan media kering memicu selada cepat berbunga, dan daunnya jadi pahit. Selada daun dan butterhead lebih tahan panas daripada romaine, dan romaine lebih tahan daripada selada krop. Pilih varietas tahan panas untuk daerah hangat.
+Sumber: [NC State Extension Plant Toolbox: Lactuca sativa](https://plants.ces.ncsu.edu/plants/lactuca-sativa/)
+
+## Panen
+Petik daun luar lebih dulu, atau potong seluruh tanaman di atas permukaan media. Selada daun siap sekitar 50-60 hari dari biji; selada krop sekitar 70-80 hari.
+Sumber: [NC State Extension Plant Toolbox: Lactuca sativa](https://plants.ces.ncsu.edu/plants/lactuca-sativa/)
+
+## Hama dan penyakit
+Hama: kutu daun, ulat grayak, dan ulat jengkal. Penyakit: rebah semai pada bibit, embun tepung, dan busuk Sclerotinia pada tanaman dewasa.
+Sumber: [NC State Extension Plant Toolbox: Lactuca sativa](https://plants.ces.ncsu.edu/plants/lactuca-sativa/)

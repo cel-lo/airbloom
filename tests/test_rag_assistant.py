@@ -25,14 +25,20 @@ class FakeRetriever:
 
 
 class FakeLLM:
-    def __init__(self, name="palsu", reply="Siram pagi [1].", fail=False):
-        self.name, self.reply, self.fail, self.prompts = name, reply, fail, []
+    def __init__(self, name="palsu", reply="Siram pagi [1].", fail=False, fail_after=False):
+        self.name, self.reply, self.fail, self.fail_after = name, reply, fail, fail_after
+        self.prompts, self.histories = [], []
 
-    def generate(self, system, prompt):
+    def stream(self, system, prompt, history=()):
         self.prompts.append((system, prompt))
+        self.histories.append(list(history))
         if self.fail:
             raise LLMUnavailable("mati")
-        return self.reply
+        half = len(self.reply) // 2
+        yield self.reply[:half]
+        if self.fail_after:
+            raise LLMUnavailable("putus")
+        yield self.reply[half:]
 
 
 def plant():
@@ -77,11 +83,16 @@ def test_pesticide_dose_question_uses_template():
     assert llm.prompts == []
 
 
-def test_low_retrieval_score_returns_no_source():
-    llm = FakeLLM()
-    a = Assistant(FakeRetriever(score=0.3), [llm], min_score=0.5).answer("cara merawat kucing?")
+def test_low_retrieval_score_answers_from_general_knowledge_without_sources():
+    llm = FakeLLM(reply="Dari pengetahuan umum (tanpa sumber): siram saat media kering.")
+    a = Assistant(FakeRetriever(score=0.3), [llm], min_score=0.5).answer("cara merawat anggrek?")
+    assert a.status == "general" and a.sources == () and a.chunks == ()
+    assert "Siram pagi" not in llm.prompts[0][1]  # potongan berskor rendah tidak dikirim
+
+
+def test_low_score_without_any_brain_still_says_no_source():
+    a = Assistant(FakeRetriever(score=0.3), [FakeLLM(fail=True)], min_score=0.5).answer("cara merawat anggrek?")
     assert a.status == "no_source" and "belum punya sumber" in a.text and a.sources == ()
-    assert llm.prompts == []
 
 
 def test_answer_uses_plant_filter_and_sources_deduplicated():
@@ -143,11 +154,16 @@ def test_pollution_question_uses_template():
     assert a.status == "pollution" and "ISPU" in a.text and llm.prompts == []
 
 
-def test_general_question_without_plant_name_asks_for_plant():
-    llm, r = FakeLLM(), FakeRetriever()
-    a = Assistant(r, [llm], 0.5, plants=PLANTS).answer("Bagaimana cara merawat kucing yang sakit?")
-    assert a.status == "no_source" and "pilih tanaman" in a.text
-    assert llm.prompts == [] and r.calls == []
+def test_general_question_without_plant_searches_all_guides():
+    r = FakeRetriever()
+    a = Assistant(r, [FakeLLM()], 0.5, plants=PLANTS).answer("Tanaman apa yang tahan panas?")
+    assert r.calls == [None] and a.status == "ok"
+
+
+def test_off_topic_question_is_declined_by_the_brain():
+    llm = FakeLLM(reply="DI_LUAR_TOPIK")
+    a = Assistant(FakeRetriever(score=0.1), [llm], 0.5, plants=PLANTS).answer("Bagaimana cara merawat kucing yang sakit?")
+    assert a.status == "no_source" and "tanaman" in a.text and "DI_LUAR" not in a.text
 
 
 @pytest.mark.parametrize("q,pid", [("Cabaiku daunnya keriting", "cabai"), ("kapan cabe dipanen?", "cabai"),
@@ -169,3 +185,61 @@ def test_selected_plant_used_when_question_names_none():
     r = FakeRetriever()
     Assistant(r, [FakeLLM()], 0.5, plants=PLANTS).answer("kenapa daunnya kuning?", PLANTS[0], ENTRIES)
     assert r.calls == ["tomat"]
+
+
+HIST = [("kapan cabai disiram?", "Setiap hari [1].")]
+
+
+def test_follow_up_keeps_plant_and_history():
+    r, llm = FakeRetriever(), FakeLLM()
+    Assistant(r, [llm], 0.5, plants=PLANTS).answer("kalau di pot gimana?", history=HIST)
+    assert r.calls == ["cabai"] and llm.histories == [HIST]
+
+
+def test_history_limited_to_last_three_turns():
+    llm = FakeLLM()
+    hist = [(f"tanya {i}", f"jawab {i}") for i in range(6)]
+    Assistant(FakeRetriever(), [llm], 0.5).answer("lanjut?", history=hist)
+    assert llm.histories == [hist[-3:]]
+
+
+def test_stream_yields_pieces_then_final_answer():
+    events = list(Assistant(FakeRetriever(), [FakeLLM()], 0.5).stream("kapan disiram?"))
+    pieces = [v for k, v in events if k == "delta"]
+    assert "".join(pieces) == "Siram pagi [1]." and len(pieces) == 2
+    assert events[-1][0] == "done" and events[-1][1].status == "ok"
+
+
+def test_stream_off_topic_marker_never_shown():
+    events = list(Assistant(FakeRetriever(), [FakeLLM(reply="DI_LUAR_TOPIK")], 0.5).stream("siapa presiden?"))
+    assert [k for k, _ in events] == ["done"] and events[-1][1].status == "no_source"
+
+
+def test_stream_resets_when_brain_breaks_midway():
+    llms = [FakeLLM("satu", reply="Jawaban yang putus", fail_after=True), FakeLLM("dua", reply="ok [1]")]
+    events = list(Assistant(FakeRetriever(), llms, 0.5).stream("q"))
+    kinds = [k for k, _ in events]
+    assert "reset" in kinds and events[-1][1].brain == "dua" and events[-1][1].text == "ok [1]"
+    after = [v for k, v in events[kinds.index("reset"):] if k == "delta"]
+    assert "".join(after) == "ok [1]"
+
+
+def test_watering_volume_is_not_mistaken_for_a_dose():
+    llm = FakeLLM(reply="Siram sekitar 1 liter air per pot setiap pagi [1].")
+    assert Assistant(FakeRetriever(), [llm], 0.5).answer("berapa banyak disiram?").status == "ok"
+
+
+def test_chemical_fertilizer_dose_is_replaced():
+    llm = FakeLLM(reply="Larutkan NPK 2 gram per liter air [1].")
+    assert Assistant(FakeRetriever(), [llm], 0.5).answer("pupuk apa?").status == "dose"
+
+
+def test_fallback_shows_plant_chunks_before_general_tips():
+    from airbloom.rag.corpus import Chunk as K
+    g = K("guide:umum:Cara menyiram", None, "Umum — Cara menyiram", "Dasar berkebun — Cara menyiram: siram media.", (S1,))
+
+    class R(FakeRetriever):
+        def search(self, query, k=5, plant_id=None):
+            return [(g, 0.9), (C1, 0.8)]
+    a = Assistant(R(), [], 0.5).answer("kapan disiram?")
+    assert a.status == "fallback" and a.chunks[0] is C1

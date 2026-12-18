@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from airbloom.catalog import Catalog
+from airbloom.catalog import Catalog, parse_guide
 from airbloom.disease_classes import load_classes
 from airbloom.kb import Source
 
@@ -24,6 +24,10 @@ def build_corpus(data_dir: Path) -> list[Chunk]:
         for s in catalog.guide(plant.id).sections:
             chunks.append(Chunk(f"guide:{plant.id}:{s.title}", plant.id, f"{plant.local_name} — {s.title}",
                                 f"{plant.local_name} — {s.title}: {s.text}", s.sources))
+    if (data_dir / "umum.md").is_file():  # dasar berkebun: tidak terikat satu tanaman, ikut di setiap pencarian
+        for s in parse_guide("umum", (data_dir / "umum.md").read_text(encoding="utf-8")).sections:
+            chunks.append(Chunk(f"guide:umum:{s.title}", None, f"Umum — {s.title}", f"Dasar berkebun — {s.title}: {s.text}",
+                                s.sources))
     if (data_dir / "disease" / "classes.json").is_file():
         for c in load_classes(data_dir):
             plant = catalog.get(c.plant_id)

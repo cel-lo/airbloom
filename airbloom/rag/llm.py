@@ -5,29 +5,46 @@ import os
 import re
 import urllib.error
 import urllib.request
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:{method}"
 
 
 class LLMUnavailable(Exception):
     pass
 
 
-def _post(url: str, body: dict, headers: dict, timeout: float, what: str) -> dict:
+@contextmanager
+def _errors(what: str):
     try:
-        req = urllib.request.Request(url, json.dumps(body).encode("utf-8"),
-                                     {"Content-Type": "application/json", **headers}, method="POST")
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return json.loads(r.read().decode("utf-8"))
+        yield
     # Pesan error sengaja tidak menyertakan isi respons: bisa memuat API key.
     except urllib.error.HTTPError as e:
         raise LLMUnavailable(f"{what} menolak permintaan (HTTP {e.code}).") from None
     except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException, ValueError):
         raise LLMUnavailable(f"{what} tidak bisa dihubungi.") from None
-    except (json.JSONDecodeError, UnicodeDecodeError):
-        raise LLMUnavailable(f"{what} mengirim jawaban yang tidak bisa dibaca.") from None
+
+
+def _open(url: str, body: dict, headers: dict, timeout: float):
+    req = urllib.request.Request(url, json.dumps(body).encode("utf-8"),
+                                 {"Content-Type": "application/json", **headers}, method="POST")
+    return urllib.request.urlopen(req, timeout=timeout)
+
+
+def _post(url: str, body: dict, headers: dict, timeout: float, what: str) -> dict:
+    with _errors(what), _open(url, body, headers, timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def _lines(url: str, body: dict, headers: dict, timeout: float, what: str):
+    """Baris-baris respons yang dikirim sedikit demi sedikit (NDJSON Ollama, SSE Gemini)."""
+    with _errors(what), _open(url, body, headers, timeout) as r:
+        for raw in r:
+            line = raw.decode("utf-8").strip()
+            if line:
+                yield line
 
 
 def _nonempty(text: str, what: str) -> str:
@@ -36,19 +53,52 @@ def _nonempty(text: str, what: str) -> str:
     return text.strip()
 
 
+def _turns(history) -> list[tuple[str, str]]:
+    """history: pasangan (pertanyaan, jawaban) sebelumnya, dari yang terlama."""
+    return [(q, a) for q, a in history if q and a]
+
+
 class OllamaLLM:
-    def __init__(self, model: str = "qwen2.5:7b", url: str = "http://localhost:11434", timeout: float = 120):
-        self.model, self.url, self.timeout = model, url.rstrip("/"), timeout
+    def __init__(self, model: str = "qwen2.5:7b", url: str = "http://localhost:11434", timeout: float = 120,
+                 keep_alive: str = "30m"):
+        self.model, self.url, self.timeout, self.keep_alive = model, url.rstrip("/"), timeout, keep_alive
         self.name = f"ollama:{model}"
 
-    def generate(self, system: str, prompt: str) -> str:
-        body = {"model": self.model, "stream": False, "options": {"temperature": 0.2},
-                "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]}
-        data = _post(f"{self.url}/api/chat", body, {}, self.timeout, "Ollama")
+    def _body(self, system, prompt, history, stream: bool) -> dict:
+        msgs = [{"role": "system", "content": system}]
+        for q, a in _turns(history):
+            msgs += [{"role": "user", "content": q}, {"role": "assistant", "content": a}]
+        # keep_alive: model tetap di RAM, jadi pertanyaan berikutnya tidak menunggu model dimuat ulang
+        return {"model": self.model, "stream": stream, "keep_alive": self.keep_alive, "options": {"temperature": 0.2},
+                "messages": msgs + [{"role": "user", "content": prompt}]}
+
+    def generate(self, system: str, prompt: str, history=()) -> str:
+        data = _post(f"{self.url}/api/chat", self._body(system, prompt, history, False), {}, self.timeout, "Ollama")
         try:
             return _nonempty(data["message"]["content"], "Ollama")
         except (KeyError, TypeError, AttributeError):
             raise LLMUnavailable("Ollama mengirim jawaban yang tidak lengkap.") from None
+
+    def stream(self, system: str, prompt: str, history=()):
+        got = False
+        for line in _lines(f"{self.url}/api/chat", self._body(system, prompt, history, True), {}, self.timeout, "Ollama"):
+            try:
+                data = json.loads(line)
+            except json.JSONDecodeError:
+                raise LLMUnavailable("Ollama mengirim jawaban yang tidak bisa dibaca.") from None
+            if data.get("error"):
+                raise LLMUnavailable("Ollama menolak permintaan.")
+            piece = (data.get("message") or {}).get("content", "")
+            if piece:
+                got = True
+                yield piece
+        if not got:
+            raise LLMUnavailable("Ollama mengirim jawaban kosong.")
+
+    def warm(self) -> None:
+        """Muat model ke RAM tanpa bertanya apa pun (pesan kosong), supaya pertanyaan pertama tidak lama."""
+        _post(f"{self.url}/api/chat", {"model": self.model, "messages": [], "keep_alive": self.keep_alive},
+              {}, self.timeout, "Ollama")
 
 
 class GeminiLLM:
@@ -59,16 +109,43 @@ class GeminiLLM:
     def __repr__(self):  # jangan pernah menampilkan key
         return f"GeminiLLM({self.model!r})"
 
-    def generate(self, system: str, prompt: str) -> str:
-        body = {"systemInstruction": {"parts": [{"text": system}]},
-                "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+    def _body(self, system, prompt, history) -> dict:
+        contents = []
+        for q, a in _turns(history):
+            contents += [{"role": "user", "parts": [{"text": q}]}, {"role": "model", "parts": [{"text": a}]}]
+        return {"systemInstruction": {"parts": [{"text": system}]},
+                "contents": contents + [{"role": "user", "parts": [{"text": prompt}]}],
                 "generationConfig": {"temperature": 0.2}}
-        data = _post(GEMINI_URL.format(model=self.model), body, {"x-goog-api-key": self._key}, self.timeout, "Gemini")
+
+    @staticmethod
+    def _text(data) -> str:
         try:
-            text = "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
+            return "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
         except (KeyError, IndexError, TypeError, AttributeError):
             raise LLMUnavailable("Gemini tidak mengirim jawaban (mungkin diblokir atau kuota habis).") from None
-        return _nonempty(text, "Gemini")
+
+    def generate(self, system: str, prompt: str, history=()) -> str:
+        data = _post(GEMINI_URL.format(model=self.model, method="generateContent"),
+                     self._body(system, prompt, history), {"x-goog-api-key": self._key}, self.timeout, "Gemini")
+        return _nonempty(self._text(data), "Gemini")
+
+    def stream(self, system: str, prompt: str, history=()):
+        got = False
+        url = GEMINI_URL.format(model=self.model, method="streamGenerateContent") + "?alt=sse"
+        # batas per potongan, bukan total: Gemini yang sibuk dan diam lekas diganti Ollama
+        for line in _lines(url, self._body(system, prompt, history), {"x-goog-api-key": self._key},
+                           min(self.timeout, 20), "Gemini"):
+            if not line.startswith("data:"):
+                continue
+            try:
+                piece = self._text(json.loads(line[5:]))
+            except json.JSONDecodeError:
+                raise LLMUnavailable("Gemini mengirim jawaban yang tidak bisa dibaca.") from None
+            if piece:
+                got = True
+                yield piece
+        if not got:
+            raise LLMUnavailable("Gemini mengirim jawaban kosong.")
 
 
 def load_env(path: Path | None = None) -> dict:
@@ -88,7 +165,8 @@ def load_env(path: Path | None = None) -> dict:
 
 def _make(choice: str, env: dict):
     if choice == "ollama":
-        return OllamaLLM(env.get("OLLAMA_MODEL", "qwen2.5:7b"), env.get("OLLAMA_URL", "http://localhost:11434"))
+        return OllamaLLM(env.get("OLLAMA_MODEL", "qwen2.5:7b"), env.get("OLLAMA_URL", "http://localhost:11434"),
+                         keep_alive=env.get("OLLAMA_KEEP_ALIVE", "30m"))
     if choice == "gemini" and env.get("GEMINI_API_KEY"):
         return GeminiLLM(env["GEMINI_API_KEY"], env.get("GEMINI_MODEL", "gemini-flash-latest"))
     return None

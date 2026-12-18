@@ -15,3 +15,15 @@ Sumber: [BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit](https://rep
 ## Masalah umum
 Pada kerabatnya (basil): kutu daun, siput, layu fusarium, dan embun bulu. Kemangi bisa dipanen berulang dengan memotong pucuk.
 Sumber: [BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit](https://repository.pertanian.go.id/bitstreams/9465c77c-c9db-4292-960e-f946c9aa037e/download); [NC State Extension Plant Toolbox: Ocimum basilicum (kerabat kemangi)](https://plants.ces.ncsu.edu/plants/ocimum-basilicum/)
+
+## Cahaya dan tempat
+Paling suka matahari penuh, masih tahan setengah teduh. Media lembap dan airnya lancar terbuang. Cocok di pot dan bak jendela.
+Sumber: [NC State Extension Plant Toolbox: Ocimum basilicum](https://plants.ces.ncsu.edu/plants/ocimum-basilicum/)
+
+## Panen dan pemangkasan
+Petik ujung batang dan buang kuncup bunga supaya tanaman bercabang dan rimbun. Daun dan bunganya bisa dimakan. Bisa diperbanyak dari biji atau stek batang.
+Sumber: [NC State Extension Plant Toolbox: Ocimum basilicum](https://plants.ces.ncsu.edu/plants/ocimum-basilicum/)
+
+## Hama dan penyakit
+Kadang diserang kutu daun dan kumbang, juga siput. Penyakit yang dicatat: layu Fusarium dan embun bulu (downy mildew) pada kerabatnya, basil.
+Sumber: [NC State Extension Plant Toolbox: Ocimum basilicum](https://plants.ces.ncsu.edu/plants/ocimum-basilicum/)

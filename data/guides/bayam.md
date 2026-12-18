@@ -15,3 +15,15 @@ Sumber: [BPTP Jakarta (2016). Budidaya Sayuran di Pekarangan Sempit](https://rep
 ## Masalah umum
 Hama: ulat daun, kutu daun, penggorok daun, belalang. Penyakit: rebah kecambah dan karat putih. Bayam cabut mulai dipanen sekitar 20 hari setelah tanam (tinggi ±20 cm).
 Sumber: [BPTP Riau (2014). Petunjuk Teknis Budidaya Sayuran Dataran Rendah](https://repository.pertanian.go.id/bitstreams/58b20ed8-bf71-4893-94cb-fe8a131bde4c/download)
+
+## Cahaya dan tempat
+Tahan matahari penuh, tetapi lebih senang ada teduh di sore hari. Media perlu lembap dan airnya lancar terbuang; tanah yang kurang subur masih bisa ditoleransi. Bayam ini tahan panas dan cukup tahan kering.
+Sumber: [NC State Extension Plant Toolbox: Amaranthus tricolor](https://plants.ces.ncsu.edu/plants/amaranthus-tricolor/)
+
+## Perbanyakan dan panen
+Diperbanyak dari biji. Daun dan bijinya bisa dimakan. Jarak antartanaman sekitar 30-60 cm bila ditanam di bedengan. Pupuk berlebihan justru bisa membuat warna daun kusam.
+Sumber: [NC State Extension Plant Toolbox: Amaranthus tricolor](https://plants.ces.ncsu.edu/plants/amaranthus-tricolor/)
+
+## Hama dan penyakit
+Hama yang sering muncul adalah kutu daun. Media yang terlalu basah memicu busuk akar, termasuk busuk akar dan hawar Phytophthora. Jaga agar media lembap tetapi tidak tergenang.
+Sumber: [NC State Extension Plant Toolbox: Amaranthus tricolor](https://plants.ces.ncsu.edu/plants/amaranthus-tricolor/)

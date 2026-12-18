@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, Brain, Clock, Leaf, Send, ShieldCheck, Sprout } from "lucide-react";
+import { BookOpen, Brain, Clock, Leaf, Lightbulb, RotateCcw, Send, ShieldCheck, Sprout } from "lucide-react";
 import { api } from "../api.js";
 import { STATUS } from "../ui.jsx";
 
 const EXAMPLES = ["Berapa hari sekali harus disiram?", "Kapan bisa dipanen?", "Kenapa daunnya menguning?", "Pupuk apa yang cocok?"];
 const BRAIN_NAME = (b) => (!b || b === "none" ? "Potongan panduan (tanpa AI)" : b);
-const BADGE = { dose: ["Aturan keamanan", "warn"], pollution: ["Aturan keamanan", "warn"], no_source: ["Belum ada sumber", "mute"], fallback: ["Tanpa AI", "mute"] };
+const BADGE = { dose: ["Aturan keamanan", "warn"], pollution: ["Aturan keamanan", "warn"], no_source: ["Belum ada sumber", "mute"], fallback: ["Tanpa AI", "mute"], general: ["Pengetahuan umum · tanpa sumber", "mute"] };
+const GENERAL = /^dari pengetahuan umum/i;
+// Jawaban yang layak diingat untuk pertanyaan lanjutan (3 terakhir dikirim, tidak disimpan di server).
+const remember = (msgs) => msgs.flatMap((m, i) => (m.q && ["ok", "general"].includes(msgs[i + 1]?.answer?.status) ? [{ q: m.q, a: msgs[i + 1].answer.text }] : [])).slice(-3);
 
 // Jawaban asisten berupa teks biasa: baris "- " jadi daftar, **tebal** jadi <b>.
 function Rich({ text }) {
@@ -20,7 +23,8 @@ function Rich({ text }) {
       (last?.list ? last : (blocks.push({ list: [] }), blocks.at(-1))).list.push(t.slice(item[0].length));
     } else blocks.push({ p: t });
   });
-  return blocks.map((b, i) => (b.list ? <ul key={i}>{b.list.map((x, j) => <li key={j}>{bold(x)}</li>)}</ul> : <p key={i}>{bold(b.p)}</p>));
+  return blocks.map((b, i) => (b.list ? <ul key={i}>{b.list.map((x, j) => <li key={j}>{bold(x)}</li>)}</ul>
+    : GENERAL.test(b.p) ? <p key={i} className="gen"><Lightbulb size={14} />{bold(b.p)}</p> : <p key={i}>{bold(b.p)}</p>));
 }
 
 export default function Tanya({ garden, params }) {
@@ -34,18 +38,23 @@ export default function Tanya({ garden, params }) {
   const gp = plants.find((p) => p.id === gid);
   useEffect(() => { api.meta().then((m) => setBrains(m.brains)).catch(() => {}); }, []);
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [msgs, busy]);
-  const lastBrain = [...msgs].reverse().find((m) => m.answer)?.answer;
+  const lastBrain = [...msgs].reverse().find((m) => m.answer && m.answer.status !== "live")?.answer;
 
   const send = async (text) => {
     const question = text.trim();
     if (!question || busy) return;
     setQ(""); setBusy(true);
-    setMsgs((m) => [...m, { q: question }]);
+    const history = remember(msgs);
+    const live = (f) => setMsgs((m) => [...m.slice(0, -1), { answer: f(m.at(-1).answer) }]);
+    setMsgs((m) => [...m, { q: question }, { answer: { status: "live", text: "", chunks: [] } }]);
     try {
-      const a = await api.ask(question, gid);
-      setMsgs((m) => [...m, { answer: a }]);
+      await api.askStream(question, gid, history, (e) => {
+        if (e.type === "delta") live((a) => ({ ...a, text: a.text + e.text }));
+        else if (e.type === "reset") live((a) => ({ ...a, text: "" }));
+        else if (e.type === "done") live(() => e);
+      });
     } catch (x) {
-      setMsgs((m) => [...m, { answer: { status: "error", text: x.message, chunks: [], brain: null } }]);
+      live(() => ({ status: "error", text: x.message, chunks: [], brain: null }));
     }
     setBusy(false);
   };
@@ -76,22 +85,25 @@ export default function Tanya({ garden, params }) {
               <div><b style={{ fontSize: 13.5 }}>{lastBrain ? BRAIN_NAME(lastBrain.brain) : BRAIN_NAME(brains[0])}</b>
                 <p className="sub">{brains.length ? `Cadangan: ${brains.slice(1).join(", ") || "potongan panduan"}` : "Menjawab dari potongan panduan saja"}</p></div></div>
           </div>
-          <div className="note plain" style={{ fontSize: 12.5 }}><ShieldCheck size={16} color="#1e9e55" />Jawaban selalu dari panduan yang bersumber. Asisten tidak memberi dosis obat atau pupuk kimia.</div>
+          <div className="note plain" style={{ fontSize: 12.5 }}><ShieldCheck size={16} color="#1e9e55" />Jawaban mengutamakan panduan bersumber; bagian tanpa sumber selalu ditandai. Asisten tidak memberi dosis obat atau pupuk kimia.</div>
         </div>
 
         <div className="glass convo">
           <div className="top">
             <div className="logo"><Sprout size={20} /></div>
-            <div><h2 style={{ fontSize: 17 }}>Tanya Master</h2><p className="sub">{gp ? `Tentang ${gp.nickname} (${gp.plant?.name})` : "Pertanyaan umum seputar merawat tanaman"}</p></div>
+            <div style={{ flex: 1 }}><h2 style={{ fontSize: 17 }}>Tanya Master</h2><p className="sub">{gp ? `Tentang ${gp.nickname} (${gp.plant?.name})` : "Pertanyaan umum seputar merawat tanaman"}</p></div>
+            {msgs.length > 0 && <button className="btn ghost" style={{ padding: "8px 12px", fontSize: 13 }} onClick={() => setMsgs([])} disabled={busy}><RotateCcw size={14} />Percakapan baru</button>}
           </div>
           <div className="msgs">
             {msgs.length === 0 && (
               <div className="stack" style={{ margin: "auto", alignItems: "center", textAlign: "center", color: "#5d6f63", maxWidth: 420 }}>
                 <BookOpen size={38} color="#1e9e55" /><h2 style={{ color: "#14301f" }}>Mau tanya apa hari ini?</h2>
-                <p>Jawaban disusun dari panduan tanaman yang bersumber, lengkap dengan tautan sumbernya.</p>
+                <p>Jawaban mengutamakan panduan tanaman yang bersumber, lengkap dengan tautannya. Boleh tanya lanjutan, Master ingat obrolan ini.</p>
               </div>
             )}
-            {msgs.map((m, i) => m.q ? <div key={i} className="msg-user fade">{m.q}</div> : (
+            {msgs.map((m, i) => m.q ? <div key={i} className="msg-user fade">{m.q}</div> : m.answer.status === "live" && !m.answer.text ? (
+              <div key={i} className="msg-bot"><div className="av"><Sprout size={17} /></div><div className="bubble typing"><span /><span /><span /></div></div>
+            ) : (
               <div key={i} className="msg-bot fade">
                 <div className="av"><Sprout size={17} /></div>
                 <div className="bubble">
@@ -103,13 +115,12 @@ export default function Tanya({ garden, params }) {
                         .map((s) => <a key={s.url} href={s.url} target="_blank" rel="noreferrer"><BookOpen size={12} />{s.title}</a>)}
                     </div>
                   )}
-                  {m.answer.brain !== undefined && m.answer.status !== "error" && (
-                    <p className="sub row" style={{ gap: 6, marginTop: 8 }}><Brain size={12} />{BRAIN_NAME(m.answer.brain)}<Clock size={12} style={{ marginLeft: 6 }} />{m.answer.chunks.length} potongan panduan</p>
+                  {m.answer.brain !== undefined && !["error", "live"].includes(m.answer.status) && (
+                    <p className="sub row" style={{ gap: 6, marginTop: 8 }}><Brain size={12} />{BRAIN_NAME(m.answer.brain)}<Clock size={12} style={{ marginLeft: 6 }} />{m.answer.seconds} detik · {m.answer.chunks.length} potongan panduan</p>
                   )}
                 </div>
               </div>
             ))}
-            {busy && <div className="msg-bot"><div className="av"><Sprout size={17} /></div><div className="bubble typing"><span /><span /><span /></div></div>}
             <div ref={end} />
           </div>
           <div className="composer">

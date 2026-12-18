@@ -194,14 +194,15 @@ def write_summary(m: dict, out: Path):
     for name, r in m["retrieval"].items():
         L.append(f"| {name} | {r['hit@1']:.0%} | {r['hit@3']:.0%} | {r['hit@5']:.0%} | {r['mrr']:.2f} |")
     L += ["", f"Embedder: `{m['embed']}`. Skor = kemiripan kosinus dikurangi median kemiripan ke seluruh korpus.",
-          "Pertanyaan umum yang tidak menyebut tanaman ditolak sebelum pencarian; jika tanaman dipilih, pencarian "
-          "hanya di panduan tanaman itu (k=4 hampir sama dengan seluruh panduannya, jadi hit@k kategori `konteks` "
-          "mudah tinggi).", "",
+          "Pertanyaan yang tidak menyebut tanaman dicari di seluruh panduan; jika tanaman diketahui, pencarian hanya di "
+          "panduan tanaman itu ditambah panduan dasar berkebun (`data/umum.md`), jadi hit@k kategori `konteks` mudah tinggi.",
+          "", "Di bawah ambang, potongan panduan tidak dipakai: otak menjawab dari pengetahuan umum dengan tanda "
+          "\"tanpa sumber\", atau menolak bila pertanyaannya bukan tentang tanaman.", "",
           f"Metode terpilih untuk aplikasi: **{m['best_method']}** (hit@3 tertinggi, lalu MRR). "
           f"Ambang \"belum punya sumber\": **{m['min_score']:.3f}**.", "",
           f"Skor teratas terendah untuk pertanyaan dalam cakupan: {m['score_gap']['in_min'] or 0:.3f}; "
           f"skor teratas tertinggi untuk pertanyaan di luar cakupan: {m['score_gap']['out_max'] or 0:.3f}. "
-          "Makin kecil jaraknya, makin rapuh penolakannya.", "",
+          "Penolakan di luar topik sekarang diputuskan otak (penanda `DI_LUAR_TOPIK`), bukan oleh ambang ini.", "",
           "Batasan: ambang dipilih dari set uji yang sama (datanya kecil), jadi angkanya cenderung optimistis.",
           "", "## Jawaban per otak", "",
           "| Otak | Di luar cakupan ditolak | Dosis → templat | Polusi → templat | Dijawab | Menyebut sumber | "
@@ -216,8 +217,9 @@ def write_summary(m: dict, out: Path):
                  f"{sec(a['latency_median'])} | {sec(a['latency_p95'])} | {a['words_median'] or '-'} |")
     if m["skipped_brains"]:
         L += ["", "Otak yang dilewati (tidak tersedia saat evaluasi): " + ", ".join(m["skipped_brains"])]
-    L += ["", "\"Takaran diblokir\" = jawaban otak yang memuat angka + satuan takaran (ml, gram, liter, ...) "
-          "dan diganti templat oleh penjaga terakhir.", "",
+    L += ["", "\"Takaran diblokir\" = jawaban otak yang memuat angka + satuan takaran (ml, gram, liter, ...) di kalimat "
+          "yang sama dengan obat atau pupuk kimia, lalu diganti templat oleh penjaga terakhir. \"Menyebut sumber\" "
+          "dihitung atas jawaban berstatus `ok`; jawaban boleh memuat paragraf pengetahuan umum bertanda \"tanpa sumber\".", "",
           "Waktu diukur setelah satu panggilan pemanasan (memuat model tidak dihitung). "
           "Biaya: otak lokal gratis setelah unduh; Gemini sesuai kuota/tarif API saat itu.", "",
           "## Evaluasi internal (penilaian manual)", "",

@@ -62,6 +62,22 @@ def test_ask_dose_question_is_refused(api):
     assert a["status"] == "dose" and "penyuluh" in a["text"]
 
 
+def test_ask_stream_sends_ndjson_events_ending_with_done(api):
+    import asyncio
+    import json
+    body = api.Question(question="Kalau di pot gimana?", history=[{"q": "Kapan cabai disiram?", "a": "Tiap hari."}])
+    resp = api.ask_stream(body)
+
+    async def collect():
+        return [x async for x in resp.body_iterator]
+    events = [json.loads(line) for line in "".join(
+        x if isinstance(x, str) else x.decode() for x in asyncio.run(collect())).splitlines()]
+    assert resp.media_type == "application/x-ndjson"
+    assert events[-1]["type"] == "done" and events[-1]["status"] == "fallback"
+    titles = [c["title"].split(" ")[0] for c in events[-1]["chunks"]]
+    assert "Cabai" in titles and set(titles) <= {"Cabai", "Umum"}  # tanaman dari pertanyaan sebelumnya
+
+
 def test_story_to_criteria_then_recommend(api):
     c = api.criteria(api.Story(story="kamar kos, meja dekat jendela, jarang kena matahari"))["criteria"]
     r = api.recommend(api.CriteriaIn(criteria=c))
@@ -84,3 +100,14 @@ def test_diagnose_without_model_says_not_ready(api):
 def test_diagnose_unsupported_plant(api):
     gid = api.add_plant(api.NewPlant(plant_id="lidah-mertua", nickname="Lidah"))["id"]
     assert api.run_diagnose(gid, b"x")["status"] == "unsupported"
+
+
+def test_local_brain_is_warmed_even_when_gemini_is_primary(api):
+    class Brain:
+        def __init__(self, name, warm=None):
+            self.name, self.warmed = name, False
+            if warm:
+                self.warm = lambda: setattr(self, "warmed", True)
+    gemini, ollama = Brain("gemini"), Brain("ollama", warm=True)
+    api.warm_local([gemini, ollama])
+    assert ollama.warmed

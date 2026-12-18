@@ -119,7 +119,7 @@ def ask(question):
 def test_tanya_without_llm_shows_snippets(tanya_env):
     body = texts(ask("Berapa kali sehari cabai harus disiram?"))
     assert "Asisten sedang tidak tersedia" in body
-    assert "— Menyiram:" in body and "Sumber:" in body and "https://" in body
+    assert "Cabai —" in body and "Sumber:" in body and "https://" in body
     assert "bisa keliru" in body
 
 
@@ -134,16 +134,17 @@ def test_tanya_lists_garden_plants_and_general(tanya_env, user_dir):
     assert list(at.selectbox[0].options) == ["Pertanyaan umum", "Tomat teras"]
 
 
-def test_tanya_general_question_without_plant_asks_which_plant(tanya_env):
+def test_tanya_general_question_without_plant_searches_all_guides(tanya_env):
     body = texts(ask("Bagaimana cara merawat kucing yang sakit?"))
-    assert "pilih tanaman" in body and "Asisten sedang tidak tersedia" not in body
+    assert "pilih tanaman" not in body
+    assert "Asisten sedang tidak tersedia" in body or "belum punya sumber" in body
 
 
 def test_tanya_bad_min_score_does_not_crash(tanya_env, monkeypatch):
     monkeypatch.delenv("AIRBLOOM_MIN_SCORE")
     monkeypatch.setenv("AIRBLOOM_MIN_SCORE", "bukan angka")  # nilai rusak tidak boleh membuat halaman crash
     body = texts(ask("Berapa kali sehari cabai harus disiram?"))
-    assert "— Menyiram:" in body or "belum punya sumber" in body
+    assert "Cabai —" in body or "belum punya sumber" in body
 
 
 @pytest.fixture

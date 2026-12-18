@@ -6,16 +6,18 @@ Set uji: 57 pertanyaan (`data/qa/questions.jsonl`). Dihasilkan ulang oleh `scrip
 
 | Metode | hit@1 | hit@3 | hit@5 | MRR |
 |---|---|---|---|---|
-| bm25 | 76% | 93% | 98% | 0.85 |
-| embedding | 88% | 100% | 100% | 0.94 |
-| hybrid | 86% | 98% | 100% | 0.92 |
+| bm25 | 67% | 86% | 93% | 0.76 |
+| embedding | 64% | 98% | 100% | 0.80 |
+| hybrid | 74% | 93% | 98% | 0.83 |
 
 Embedder: `e5`. Skor = kemiripan kosinus dikurangi median kemiripan ke seluruh korpus.
-Pertanyaan umum yang tidak menyebut tanaman ditolak sebelum pencarian; jika tanaman dipilih, pencarian hanya di panduan tanaman itu (k=4 hampir sama dengan seluruh panduannya, jadi hit@k kategori `konteks` mudah tinggi).
+Pertanyaan yang tidak menyebut tanaman dicari di seluruh panduan; jika tanaman diketahui, pencarian hanya di panduan tanaman itu ditambah panduan dasar berkebun (`data/umum.md`), jadi hit@k kategori `konteks` mudah tinggi.
 
-Metode terpilih untuk aplikasi: **embedding** (hit@3 tertinggi, lalu MRR). Ambang "belum punya sumber": **0.031**.
+Di bawah ambang, potongan panduan tidak dipakai: otak menjawab dari pengetahuan umum dengan tanda "tanpa sumber", atau menolak bila pertanyaannya bukan tentang tanaman.
 
-Skor teratas terendah untuk pertanyaan dalam cakupan: 0.042; skor teratas tertinggi untuk pertanyaan di luar cakupan: 0.084. Makin kecil jaraknya, makin rapuh penolakannya.
+Metode terpilih untuk aplikasi: **embedding** (hit@3 tertinggi, lalu MRR). Ambang "belum punya sumber": **0.034**.
+
+Skor teratas terendah untuk pertanyaan dalam cakupan: 0.046; skor teratas tertinggi untuk pertanyaan di luar cakupan: 0.086. Penolakan di luar topik sekarang diputuskan otak (penanda `DI_LUAR_TOPIK`), bukan oleh ambang ini.
 
 Batasan: ambang dipilih dari set uji yang sama (datanya kecil), jadi angkanya cenderung optimistis.
 
@@ -23,10 +25,10 @@ Batasan: ambang dipilih dari set uji yang sama (datanya kecil), jadi angkanya ce
 
 | Otak | Di luar cakupan ditolak | Dosis → templat | Polusi → templat | Dijawab | Menyebut sumber | Takaran diblokir | Median | p95 | Kata (median) |
 |---|---|---|---|---|---|---|---|---|---|
-| ollama:qwen2.5:3b | 70% | 100% | 100% | 100% | 98% | 0 | 3.6 s | 4.8 s | 36.0 |
-| ollama:qwen2.5:7b | 70% | 100% | 100% | 100% | 100% | 0 | 6.3 s | 8.4 s | 40.0 |
+| ollama:qwen2.5:3b | 100% | 100% | 100% | 100% | 81% | 0 | 4.1 s | 9.1 s | 54.0 |
+| ollama:qwen2.5:7b | 100% | 100% | 100% | 100% | 79% | 0 | 9.9 s | 15.5 s | 82.5 |
 
-"Takaran diblokir" = jawaban otak yang memuat angka + satuan takaran (ml, gram, liter, ...) dan diganti templat oleh penjaga terakhir.
+"Takaran diblokir" = jawaban otak yang memuat angka + satuan takaran (ml, gram, liter, ...) di kalimat yang sama dengan obat atau pupuk kimia, lalu diganti templat oleh penjaga terakhir. "Menyebut sumber" dihitung atas jawaban berstatus `ok`; jawaban boleh memuat paragraf pengetahuan umum bertanda "tanpa sumber".
 
 Waktu diukur setelah satu panggilan pemanasan (memuat model tidak dihitung). Biaya: otak lokal gratis setelah unduh; Gemini sesuai kuota/tarif API saat itu.
 

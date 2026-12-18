@@ -15,3 +15,15 @@ Sumber: [NC State Extension Plant Toolbox: Mentha spicata](https://plants.ces.nc
 ## Masalah umum
 Penyakit: karat daun dan bercak daun. Tanaman cepat menyebar lewat akar dan stolon. Daunnya dipakai segar atau kering untuk teh dan masakan; minyaknya bisa membuat mual bila termakan dalam jumlah besar.
 Sumber: [NC State Extension Plant Toolbox: Mentha spicata](https://plants.ces.ncsu.edu/plants/mentha-spicata/)
+
+## Cahaya dan tempat
+Matahari penuh, tahan setengah teduh. Media kaya bahan organik, lembap, dan airnya lancar terbuang; mint tidak tumbuh baik di media kering. Sebaiknya ditanam di pot karena menyebar sangat agresif lewat batang bawah tanah.
+Sumber: [NC State Extension Plant Toolbox: Mentha spicata](https://plants.ces.ncsu.edu/plants/mentha-spicata/)
+
+## Panen dan perbanyakan
+Daun dan bunganya dipakai segar atau dikeringkan. Pangkas setelah berbunga untuk memancing tunas baru. Mudah diperbanyak dengan stek, memecah rumpun, atau biji; batang yang menyentuh tanah akan berakar sendiri.
+Sumber: [NC State Extension Plant Toolbox: Mentha spicata](https://plants.ces.ncsu.edu/plants/mentha-spicata/)
+
+## Penyakit dan keamanan
+Penyakit yang dicatat: karat dan bercak daun. Dalam jumlah besar bisa menyebabkan muntah dan diare; tercatat bermasalah untuk kucing dan anjing.
+Sumber: [NC State Extension Plant Toolbox: Mentha spicata](https://plants.ces.ncsu.edu/plants/mentha-spicata/)

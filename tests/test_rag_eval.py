@@ -46,10 +46,14 @@ class FakeBrain:
     def __init__(self, name, reply="Siram pagi hari [1].", fail=False):
         self.name, self.reply, self.fail = name, reply, fail
 
-    def generate(self, system, prompt):
+    def stream(self, system, prompt, history=()):
         if self.fail:
             raise LLMUnavailable("mati")
-        return self.reply
+        # meniru otak yang patuh: tanpa potongan panduan yang cocok, pertanyaan dianggap di luar topik
+        yield "DI_LUAR_TOPIK" if "tidak ada yang cocok" in prompt else self.reply
+
+    def generate(self, system, prompt, history=()):
+        return "".join(self.stream(system, prompt, history))
 
 
 @pytest.fixture
@@ -75,7 +79,7 @@ def small(tmp_path):
 
 def test_eval_end_to_end_with_fake_brain(small):
     data, qpath, out = small
-    brains = [FakeBrain("ollama:palsu"), FakeBrain("gemini:palsu", reply="Pakai 5 ml per liter [1]."),
+    brains = [FakeBrain("ollama:palsu"), FakeBrain("gemini:palsu", reply="Pakai fungisida 5 ml per liter [1]."),
               FakeBrain("mati", fail=True)]
     m = eval_rag.run(data, qpath, out, hash_embedder(), brains, embed_name="hash")
     for name in ("metrics.json", "retrieval.png", "latency.png", "RINGKASAN.md", "penilaian_manual.csv",

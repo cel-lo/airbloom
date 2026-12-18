@@ -16,6 +16,27 @@ async function req(path, { json, ...opts } = {}) {
   return body;
 }
 
+// Jawaban Tanya Master sepotong demi sepotong: tiap baris satu JSON ({type: delta|reset|done}).
+async function stream(path, json, onEvent) {
+  let r;
+  try {
+    r = await fetch(path, { method: "POST", body: JSON.stringify(json), headers: { "Content-Type": "application/json" } });
+  } catch {
+    throw new Error("Server AirBloom tidak bisa dihubungi. Pastikan API sudah jalan.");
+  }
+  if (!r.ok || !r.body) throw new Error("Server AirBloom tidak bisa dihubungi. Pastikan API sudah jalan.");
+  const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += value;
+    const lines = buf.split("\n");
+    buf = lines.pop();
+    lines.filter(Boolean).forEach((l) => onEvent(JSON.parse(l)));
+  }
+}
+
 export const api = {
   garden: () => req("/api/garden"),
   meta: () => req("/api/meta"),
@@ -28,6 +49,7 @@ export const api = {
   diagnose: (form) => req("/api/diagnose", { method: "POST", body: form }),
   saveDiagnosis: (form) => req("/api/diagnose/save", { method: "POST", body: form }),
   ask: (question, garden_plant_id) => req("/api/ask", { method: "POST", json: { question, garden_plant_id } }),
+  askStream: (question, garden_plant_id, history, onEvent) => stream("/api/ask/stream", { question, garden_plant_id, history }, onEvent),
   criteria: (story) => req("/api/criteria", { method: "POST", json: { story } }),
   recommend: (criteria) => req("/api/recommend", { method: "POST", json: { criteria } }),
 };
