@@ -48,7 +48,7 @@ def scene_tiles(items: list[tuple[GardenPlant, Plant | None, list[Entry]]], toda
 THEMES = {  # hiasan tiap tema; urutan = urutan template di pojok-pojok kebun
     "taman": ("kolam", "bangku", "bambu", "pohon"),
     "teras": ("rak", "meja", "peti", "pohon"),
-    "jepang": ("kuil", "kolam", "sakura", "torii"),
+    "jepang": ("kuil", "kolam", "sakura", "torii", "aula", "rumah", "zen", "lentera", "matsu", "bambu"),
 }
 DECOR = {d for ds in THEMES.values() for d in ds}
 TIMES = ("auto", "siang", "malam")

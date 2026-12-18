@@ -20,10 +20,11 @@ const STATUS = {
 const THEMES = {
   taman: { name: "🌿 Taman", decor: ["kolam", "bangku", "bambu", "pohon"] },
   teras: { name: "🪵 Teras Kayu", decor: ["rak", "meja", "peti", "pohon"] },
-  jepang: { name: "⛩ Jepang", decor: ["kuil", "kolam", "sakura", "torii"] },
+  jepang: { name: "⛩ Jepang", decor: ["kuil", "kolam", "sakura", "torii", "aula", "rumah", "zen", "lentera", "matsu", "bambu"] },
 };
 const DECOR_NAME = { kolam: "Kolam", bangku: "Bangku", bambu: "Bambu", pohon: "Pohon", rak: "Rak pot", meja: "Meja teh",
-  peti: "Peti panen", kuil: "Pagoda", sakura: "Sakura", torii: "Gerbang torii" };
+  peti: "Peti panen", kuil: "Pagoda", sakura: "Sakura", torii: "Lorong torii", aula: "Aula kuil", rumah: "Rumah teh",
+  zen: "Taman batu", lentera: "Lentera batu", matsu: "Pinus bonsai" };
 const TIMES = ["auto", "siang", "malam"];
 const TIME_LABEL = { auto: "🕒 Otomatis", siang: "☀️ Siang", malam: "🌙 Malam" };
 const LOOK = { // warna permukaan: tutup blok, jalan setapak, sisi pulau (atas → bawah), jumlah rumput per blok tepi
@@ -87,8 +88,12 @@ function mat(hex, o = {}) {
   return mats.get(key);
 }
 const LAMP = new THREE.MeshStandardMaterial({ color: "#fff1c4", emissive: "#ffbf55", emissiveIntensity: 1.4, roughness: 0.6 });
+// Bahan yang menyala di malam hari: layar shoji dan lampion kertas merah
+const SHOJI = new THREE.MeshStandardMaterial({ color: "#fbf3dd", emissive: "#ffcf7a", emissiveIntensity: 0, roughness: 0.9 });
+const CHOCHIN = new THREE.MeshStandardMaterial({ color: "#d9412f", emissive: "#ff6a3d", emissiveIntensity: 0.15, roughness: 0.7 });
+const WHITE = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.9 });
 function mesh(geo, hex, o = {}, x = 0, y = 0, z = 0) {
-  const m = new THREE.Mesh(geo, hex === LAMP ? LAMP : mat(hex, o));
+  const m = new THREE.Mesh(geo, hex && hex.isMaterial ? hex : mat(hex, o));
   m.position.set(x, y, z);
   m.castShadow = !o.noShadow;
   m.receiveShadow = true;
@@ -440,6 +445,7 @@ function smallPot(parent, x, y, z, r, s = 0.36, color = "#d57d56") {
 
 // ---------- Properti dan hiasan ----------
 function lantern(parent, x, y, z, ctx) {
+  if (ctx.theme === "jepang") return toro(parent, x, y, z, ctx, 1.15);
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = PI / 4;
   const stone = "#bdb5a6";
   g.add(mesh(roundedBox(0.36, 0.1, 0.36, 0.03), shade(stone, "#000000", 0.1), {}, 0, 0.05, 0));
@@ -479,8 +485,38 @@ function rocks(parent, x, y, z, r, moss = false) {
 }
 function tree(parent, x, y, z, r, kind = "hijau", s = 1) {
   const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); g.rotation.y = r() * 6; parent.add(g);
-  const trunk = mesh(cached("trunk", () => new THREE.CylinderGeometry(0.07, 0.13, 1, 6)), kind === "sakura" ? "#6e4536" : "#7a5236", { flat: true }, 0, 0.5, 0);
-  g.add(trunk);
+  if (kind === "sakura" || kind === "matsu" || kind === "momiji") { // batang bercabang dengan gumpalan daun di ujung dahan
+    const bark = kind === "sakura" ? "#5e3a2e" : kind === "momiji" ? "#5a4032" : "#6a4a35";
+    const limb = cached("limb", () => new THREE.CylinderGeometry(0.7, 1, 1, 6));
+    const branch = (a, b, rad) => {
+      const m = mesh(limb, bark, { flat: true });
+      m.position.copy(a).add(b).multiplyScalar(0.5);
+      m.scale.set(rad, a.distanceTo(b), rad);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+      g.add(m);
+      return b;
+    };
+    const lean = kind === "matsu" ? 0.3 : 0.12;
+    const mid = branch(new THREE.Vector3(0, 0, 0), new THREE.Vector3(lean, 0.55, 0.04), 0.13);
+    const top = branch(mid, new THREE.Vector3(lean * 0.4, 0.95, -0.05), 0.09);
+    const n = kind === "matsu" ? 4 : 5, tips = [top.clone().add(new THREE.Vector3(0, 0.3, 0))];
+    for (let k = 0; k < n; k++) {
+      const from = k % 2 ? mid : top, a = (k / n) * PI * 2 + r() * 0.6, len = 0.4 + r() * 0.3;
+      tips.push(branch(from, from.clone().add(new THREE.Vector3(Math.cos(a) * len, 0.15 + r() * 0.3, Math.sin(a) * len)), 0.05));
+    }
+    const cols = { sakura: ["#f4b6c8", "#f7c6d4", "#ec9fb8", "#fadbe4"], momiji: ["#c8412f", "#d9573a", "#b83a2c", "#e0703f"],
+      matsu: ["#3e6f3a", "#47803f", "#4f8a46"] }[kind];
+    for (const tp of tips) {
+      for (let j = 0; j < (kind === "matsu" ? 1 : 2); j++) {
+        const b = blob(kind === "matsu" ? 0.3 + r() * 0.08 : 0.27 + r() * 0.13, 1, r, pickOf(r, cols), kind === "matsu" ? 0.1 : 0.16);
+        b.position.copy(tp).add(new THREE.Vector3((r() - 0.5) * 0.25, 0.08 + r() * 0.1, (r() - 0.5) * 0.25));
+        if (kind === "matsu") b.scale.set(1.3, 0.42, 1.3);
+        g.add(b);
+      }
+    }
+    return g;
+  }
+  g.add(mesh(cached("trunk", () => new THREE.CylinderGeometry(0.07, 0.13, 1, 6)), "#7a5236", { flat: true }, 0, 0.5, 0));
   if (kind === "pinus") {
     for (let k = 0; k < 4; k++) {
       const c = mesh(cached(`pine${k}`, () => new THREE.ConeGeometry(0.55 - k * 0.11, 0.6, 7)), pickOf(r, ["#3f7a45", "#4a8a4e"]), { flat: true }, 0, 0.75 + k * 0.33, 0);
@@ -488,17 +524,9 @@ function tree(parent, x, y, z, r, kind = "hijau", s = 1) {
     }
     return g;
   }
-  if (kind === "matsu") { // pinus Jepang: dahan miring dengan bantalan daun pipih
-    trunk.rotation.z = 0.25;
-    for (const [px, py, pz, k] of [[0.25, 1.05, 0, 0.42], [-0.3, 0.8, 0.2, 0.34], [0.1, 0.7, -0.35, 0.3], [0.4, 1.35, 0.1, 0.3]]) {
-      const b = blob(k, 1, r, pickOf(r, ["#3e6f3a", "#47803f"]), 0.1); b.position.set(px, py, pz); b.scale.y = 0.45; g.add(b);
-    }
-    return g;
-  }
-  const cols = { hijau: ["#5f9e3e", "#6fae48", "#4f8c35"], oranye: ["#e89a3c", "#f0b24a", "#d9852e"], sakura: ["#f4b6c8", "#f7c6d4", "#ec9fb8"] }[kind];
-  const n = kind === "sakura" ? 6 : 3;
-  for (let k = 0; k < n; k++) {
-    const a = (k / n) * PI * 2 + r(), d = k === 0 ? 0 : 0.28 + r() * 0.15;
+  const cols = { hijau: ["#5f9e3e", "#6fae48", "#4f8c35"], oranye: ["#e89a3c", "#f0b24a", "#d9852e"] }[kind] || ["#5f9e3e", "#6fae48", "#4f8c35"];
+  for (let k = 0; k < 3; k++) {
+    const a = (k / 3) * PI * 2 + r(), d = k === 0 ? 0 : 0.28 + r() * 0.15;
     const b = blob(0.36 + r() * 0.16, 1, r, pickOf(r, cols), 0.14);
     b.position.set(Math.cos(a) * d, 1.05 + r() * 0.35 + (k === 0 ? 0.25 : 0), Math.sin(a) * d); g.add(b);
   }
@@ -531,20 +559,21 @@ function pond(g, bricks, rand) {
     g.add(mesh(cached("cattail", () => new THREE.CapsuleGeometry(0.035, 0.14, 4, 8)), "#8a5a33", { r: 0.7 }, x, top + 0.55 + i * 0.04, z));
   }
 }
-function koiPond(g, r, ctx) { // kolam koi bertepi batu dengan jembatan merah melengkung
+function koiPond(g, r, ctx) { // kolam koi bertepi batu berlumut, jembatan merah, shishi-odoshi, dan ikan yang berenang
   g.add(mesh(roundedBox(INNER + 0.1, 0.05, INNER + 0.1, 0.03), "#2f5d63", {}, 0, 0.03, 0));
   g.add(mesh(roundedBox(INNER + 0.2, 0.04, INNER + 0.2, 0.02), "#6fbfc0", { r: 0.1, op: 0.8, noShadow: true }, 0, 0.12, 0));
-  for (let i = 0; i < 22; i++) {
-    const t = i / 22, side = Math.floor(t * 4), f = ((t * 4) % 1) - 0.5, e = INNER / 2 + 0.12;
+  for (let i = 0; i < 24; i++) {
+    const t = i / 24, side = Math.floor(t * 4), f = ((t * 4) % 1) - 0.5, e = INNER / 2 + 0.12;
     const [x, z] = [[f * 2 * e, -e], [e, f * 2 * e], [-f * 2 * e, e], [-e, -f * 2 * e]][side];
     const s = blob(0.17 + r() * 0.08, 0, r, pickOf(r, ["#a9a59c", "#bab5aa", "#9b978f"]), 0.25); s.position.set(x, 0.1, z); s.scale.y = 0.7; g.add(s);
+    if (i % 3 === 0) { const m = blob(0.14, 0, r, "#6f9e45", 0.2); m.position.set(x, 0.2, z); m.scale.set(1, 0.3, 1); g.add(m); }
   }
   for (let i = 0; i < 3; i++) {
     const pad = mesh(cached("pad", () => new THREE.CircleGeometry(0.19, 14, 0.4, PI * 2 - 0.5)), "#6fb04a", { ds: true }, -0.5 + r() * 0.3, 0.15, (i - 1) * 0.5);
     pad.rotation.set(-PI / 2, 0, r() * 6); g.add(pad);
   }
   const red = "#c8402f";
-  for (let i = -5; i <= 5; i++) {
+  for (let i = -5; i <= 5; i++) { // jembatan melengkung
     const t = i / 5, y = 0.2 + 0.32 * Math.cos((t * PI) / 2);
     const p = mesh(roundedBox(0.18, 0.05, 0.6, 0.015), "#a46f45", {}, t * 1.05, y, 0.35); p.rotation.z = -Math.sin((t * PI) / 2) * 0.45; g.add(p);
     if (i % 2 === 0) for (const zz of [0.07, 0.63]) { const post = mesh(CYL, red, {}, t * 1.05, y + 0.14, zz); post.scale.set(0.025, 0.28, 0.025); g.add(post); }
@@ -554,6 +583,18 @@ function koiPond(g, r, ctx) { // kolam koi bertepi batu dengan jembatan merah me
     const rail = mesh(CYL, red, {}, ((a + b) / 2) * 1.05, (ya + yb) / 2, zz); rail.scale.set(0.02, Math.hypot(1.05 / 5, yb - ya), 0.02);
     rail.rotation.z = PI / 2 + Math.atan2(yb - ya, 1.05 / 5); g.add(rail);
   }
+  for (const [x, z] of [[-0.55, -0.45], [-0.3, -0.72], [-0.75, -0.2]]) { // batu pijakan di atas air
+    const st = mesh(roundedBox(0.24, 0.06, 0.2, 0.025), "#8d9095", {}, x, 0.15, z); st.rotation.y = r(); g.add(st);
+  }
+  for (let i = 0; i < 7; i++) addLeaf(g, leafGeo(0.42, 0.035, 0.1), "#5b9a45", r() * 6, 0.2 + r() * 0.3, 0.12, 0).parent.position.set(-0.72, 0.12, 0.72);
+  for (let i = 0; i < 3; i++) { const fl = mesh(SPH_LO, "#7b5cc4", { r: 0.6 }, -0.72 + (r() - 0.5) * 0.2, 0.5 + r() * 0.1, 0.72 + (r() - 0.5) * 0.2); fl.scale.set(0.05, 0.035, 0.05); g.add(fl); }
+  const sh = new THREE.Group(); sh.position.set(0.72, 0.12, -0.72); sh.rotation.y = PI / 4; g.add(sh); // shishi-odoshi
+  for (const z of [-0.07, 0.07]) { const p = mesh(CYL, "#a3b85a", {}, 0, 0.17, z); p.scale.set(0.022, 0.34, 0.022); sh.add(p); }
+  const pivot = new THREE.Group(); pivot.position.y = 0.28; sh.add(pivot);
+  const tube = mesh(CYL, "#b2c467", {}, 0.08, 0, 0); tube.scale.set(0.038, 0.55, 0.038); tube.rotation.z = PI / 2; pivot.add(tube);
+  const feedPost = mesh(CYL, "#93a84e", {}, 0.42, 0.25, 0); feedPost.scale.set(0.025, 0.5, 0.025); sh.add(feedPost);
+  const feed = mesh(CYL, "#a3b85a", {}, 0.33, 0.47, 0); feed.scale.set(0.02, 0.22, 0.02); feed.rotation.z = 1.2; sh.add(feed);
+  pivot.userData.phase = r() * 4; ctx.shishi.push(pivot);
   for (let i = 0; i < 4; i++) { // ikan koi berenang melingkar (lihat animasi)
     const k = new THREE.Group();
     const body = mesh(cached("koi", () => new THREE.CapsuleGeometry(0.045, 0.16, 4, 8)), pickOf(r, ["#f07a2a", "#f4f1ea", "#e6532d"]), { r: 0.4 });
@@ -563,6 +604,7 @@ function koiPond(g, r, ctx) { // kolam koi bertepi batu dengan jembatan merah me
     k.userData = { rad: 0.35 + r() * 0.35, speed: (0.35 + r() * 0.3) * (i % 2 ? 1 : -1), phase: r() * 6, cx: -0.2, cz: -0.25 };
     g.add(k); ctx.koi.push(k);
   }
+  toro(g, 0.95, 0.12, 0.95, ctx, 0.85);
 }
 function waterfall(world, x, z, ctx) {
   const ch = new THREE.Group(); ch.position.set(x, 0, z); world.add(ch);
@@ -582,40 +624,102 @@ function waterfall(world, x, z, ctx) {
   }
   ctx.fallTex = tex;
 }
-function pagoda(g) {
-  g.add(mesh(roundedBox(2.0, 0.2, 2.0, 0.04), "#b9b3a8", {}, 0, 0.1, 0));
-  g.add(mesh(roundedBox(0.6, 0.1, 0.3, 0.02), "#a8a296", {}, 0, 0.05, 1.12));
-  let y = 0.2;
-  [1.25, 1.0, 0.78].forEach((w, i) => {
-    const h = i === 0 ? 0.55 : 0.36;
-    g.add(mesh(roundedBox(w, h, w, 0.02), "#f3ede2", {}, 0, y + h / 2, 0));
-    for (const [px, pz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = mesh(CYL6, "#c8382c", {}, (px * w) / 2, y + h / 2, (pz * w) / 2); p.scale.set(0.05, h, 0.05); g.add(p); }
-    g.add(mesh(roundedBox(w + 0.08, 0.06, w + 0.08, 0.02), "#b8322a", {}, 0, y + h, 0));
-    if (i === 0) g.add(mesh(roundedBox(0.32, 0.36, 0.03, 0.01), "#5b3a2a", {}, 0, y + 0.2, w / 2 + 0.01));
-    y += h + 0.03;
-    g.add(mesh(roundedBox(w + 0.75, 0.05, w + 0.75, 0.02), "#36404f", {}, 0, y, 0));
-    const roof = mesh(cached(`roof${w}`, () => new THREE.ConeGeometry((w / 2 + 0.3) * Math.SQRT2, 0.38, 4)), "#465266", { flat: true }, 0, y + 0.19, 0);
-    roof.rotation.y = PI / 4; g.add(roof);
-    y += 0.24;
+// Atap Jepang: lereng cekung dengan ujung sudut melengkung ke atas. ridge = panjang bubungan (0 = atap limas).
+function jroof(w, d, h, ridge, lift) {
+  return cached(`jroof${w}|${d}|${h}|${ridge}|${lift}`, () => {
+    const W2 = w / 2, D2 = d / 2, R2 = ridge / 2, N = 10, M = 6, pos = [];
+    const faces = [
+      [[-W2, D2], [W2, D2], [-R2, 0], [R2, 0]],
+      [[W2, -D2], [-W2, -D2], [R2, 0], [-R2, 0]],
+      [[W2, D2], [W2, -D2], [R2, 0], [R2, 0]],
+      [[-W2, -D2], [-W2, D2], [-R2, 0], [-R2, 0]],
+    ];
+    const P = ([a, b, c, e], u, v) => {
+      const ex = a[0] + (b[0] - a[0]) * u, ez = a[1] + (b[1] - a[1]) * u;
+      const tx = c[0] + (e[0] - c[0]) * u, tz = c[1] + (e[1] - c[1]) * u;
+      const y = h * Math.pow(v, 1.5) + lift * Math.pow(Math.abs(2 * u - 1), 4) * Math.pow(1 - v, 2);
+      return [ex + (tx - ex) * v, y, ez + (tz - ez) * v];
+    };
+    for (const f of faces) for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) {
+      const a = P(f, i / N, j / M), b = P(f, (i + 1) / N, j / M), c = P(f, (i + 1) / N, (j + 1) / M), e = P(f, i / N, (j + 1) / M);
+      pos.push(...a, ...b, ...c, ...a, ...c, ...e);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.computeVertexNormals();
+    return g;
   });
-  const spire = mesh(CYL, "#d9a93a", { r: 0.4 }, 0, y + 0.25, 0); spire.scale.set(0.03, 0.5, 0.03); g.add(spire);
-  for (let k = 0; k < 3; k++) { const ring = mesh(CYL, "#d9a93a", { r: 0.4 }, 0, y + 0.12 + k * 0.1, 0); ring.scale.set(0.07, 0.025, 0.07); g.add(ring); }
 }
-function torii(g, r) {
-  const t = new THREE.Group(); t.scale.setScalar(1.15); g.add(t);
-  const red = "#d23b2c", black = "#2b2a2e";
-  for (const s of [-0.62, 0.62]) {
-    const p = mesh(CYL, red, {}, s, 0.75, 0); p.scale.set(0.075, 1.5, 0.075); t.add(p);
-    const foot = mesh(CYL, black, {}, s, 0.07, 0); foot.scale.set(0.095, 0.14, 0.095); t.add(foot);
+function pagoda(g) { // pagoda lima tingkat: dinding putih, tiang merah, atap melengkung, lonceng emas, menara sorin
+  const red = "#c8382c", roofC = "#434e63", tiers = [1.15, 1.0, 0.88, 0.76, 0.64];
+  g.add(mesh(roundedBox(2.2, 0.16, 2.2, 0.03), "#a9a49a", {}, 0, 0.08, 0));
+  g.add(mesh(roundedBox(1.75, 0.14, 1.75, 0.03), "#bdb8ad", {}, 0, 0.23, 0));
+  for (let i = 0; i < 3; i++) g.add(mesh(roundedBox(0.55, 0.075, 0.14, 0.01), "#b3ada2", {}, 0, 0.04 + i * 0.075, 1.2 - i * 0.12));
+  let y = 0.3;
+  tiers.forEach((w, i) => {
+    const h = i === 0 ? 0.5 : 0.3, b = w * 0.86;
+    g.add(mesh(roundedBox(b, h, b, 0.01), "#f2ece0", {}, 0, y + h / 2, 0));
+    for (const sgn of [-1, 1]) for (const t of [-1, 0, 1]) for (const [px, pz] of [[(sgn * b) / 2, (t * b) / 2], [(t * b) / 2, (sgn * b) / 2]]) {
+      const p = mesh(CYL6, red, {}, px, y + h / 2, pz); p.scale.set(0.03, h, 0.03); g.add(p);
+    }
+    for (const [nx, nz] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) for (const o of [-0.25, 0.25]) { // panel jendela kisi
+      const px = nx * (b / 2 + 0.008) + (nz !== 0 ? o * b : 0), pz = nz * (b / 2 + 0.008) + (nx !== 0 ? o * b : 0);
+      const win = mesh(roundedBox(b * 0.3, h * 0.55, 0.015, 0.004), i === 0 && nz === 1 ? "#5b3a2a" : "#6b4630", {}, px, y + h * 0.5, pz);
+      win.rotation.y = nx !== 0 ? PI / 2 : 0; g.add(win);
+    }
+    g.add(mesh(roundedBox(b + 0.06, 0.05, b + 0.06, 0.01), red, {}, 0, y + h, 0));
+    y += h + 0.025;
+    g.add(mesh(roundedBox(b + 0.16, 0.06, b + 0.16, 0.01), "#5a3a2c", {}, 0, y + 0.03, 0)); // konsol penyangga atap
+    y += 0.06;
+    const ov = w + 0.6;
+    g.add(mesh(jroof(ov, ov, 0.34, 0, 0.13), roofC, { ds: true }, 0, y, 0));
+    for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      g.add(mesh(cached("bell", () => new THREE.ConeGeometry(0.035, 0.07, 6)), "#d9a93a", { r: 0.35 }, ((sx * ov) / 2) * 0.96, y + 0.07, ((sz * ov) / 2) * 0.96));
+    }
+    if (i < tiers.length - 1) { // pagar balkon tingkat berikutnya
+      const nb = tiers[i + 1] * 0.86 + 0.2, ry = y + 0.27;
+      for (const [nx, nz] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
+        const rail = mesh(roundedBox(nb, 0.025, 0.025, 0.005), red, {}, (nx * nb) / 2, ry, (nz * nb) / 2); rail.rotation.y = nx !== 0 ? PI / 2 : 0; g.add(rail);
+      }
+    }
+    y += i === tiers.length - 1 ? 0.34 : 0.17;
+  });
+  const sp = mesh(CYL, "#c9982f", { r: 0.35 }, 0, y + 0.45, 0); sp.scale.set(0.025, 0.9, 0.025); g.add(sp);
+  for (let k = 0; k < 7; k++) { const rr = mesh(CYL, "#d9a93a", { r: 0.35 }, 0, y + 0.12 + k * 0.08, 0); rr.scale.set(0.06 - k * 0.004, 0.02, 0.06 - k * 0.004); g.add(rr); }
+  const jewel = mesh(SPH_LO, "#e6b848", { r: 0.3 }, 0, y + 0.95, 0); jewel.scale.set(0.05, 0.07, 0.05); g.add(jewel);
+}
+function bentBox(w, h, d, bend) { // balok yang kedua ujungnya melengkung ke atas
+  return cached(`bent${w}|${h}|${d}|${bend}`, () => {
+    const g = new THREE.BoxGeometry(w, h, d, 16, 1, 1), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i) / (w / 2); p.setY(i, p.getY(i) + bend * x * x * x * x); }
+    g.computeVertexNormals();
+    return g;
+  });
+}
+function toriiGate(parent, s = 1, x = 0, z = 0) {
+  const t = new THREE.Group(); t.position.set(x, 0, z); t.scale.setScalar(s); parent.add(t);
+  const red = "#d0392b", black = "#26252a";
+  const pillar = cached("tpillar", () => new THREE.CylinderGeometry(0.062, 0.078, 1, 12));
+  for (const sx of [-0.62, 0.62]) {
+    const p = mesh(pillar, red, { r: 0.6 }, sx, 0.8, 0); p.scale.y = 1.56; p.rotation.z = sx > 0 ? 0.025 : -0.025; t.add(p);
+    const foot = mesh(CYL, black, {}, sx, 0.08, 0); foot.scale.set(0.092, 0.16, 0.092); t.add(foot);
+    t.add(mesh(roundedBox(0.28, 0.05, 0.28, 0.02), "#9c978d", {}, sx, 0.025, 0));
   }
-  t.add(mesh(roundedBox(1.6, 0.09, 0.1, 0.02), red, {}, 0, 1.2, 0));
-  t.add(mesh(roundedBox(0.08, 0.22, 0.06, 0.01), red, {}, 0, 1.33, 0));
-  t.add(mesh(roundedBox(1.75, 0.08, 0.14, 0.02), red, {}, 0, 1.44, 0));
-  t.add(mesh(roundedBox(1.9, 0.1, 0.17, 0.03), black, {}, 0, 1.53, 0));
-  for (const s of [-1, 1]) { const tip = mesh(roundedBox(0.3, 0.09, 0.17, 0.02), black, {}, s * 1.0, 1.57, 0); tip.rotation.z = s * 0.25; t.add(tip); }
-  for (let i = -2; i <= 2; i++) { // batu pijakan melewati gerbang
-    const s = mesh(roundedBox(0.34, 0.05, 0.26, 0.02), pickOf(r, ["#8d9095", "#9a9ca0"]), {}, (r() - 0.5) * 0.08, 0.03, i * 0.42); s.rotation.y = r() * 0.4; g.add(s);
+  t.add(mesh(roundedBox(1.62, 0.09, 0.09, 0.02), red, {}, 0, 1.22, 0));
+  t.add(mesh(roundedBox(0.09, 0.22, 0.07, 0.01), red, {}, 0, 1.35, 0));
+  t.add(mesh(roundedBox(0.22, 0.26, 0.03, 0.01), black, {}, 0, 1.34, 0.05));
+  t.add(mesh(roundedBox(0.15, 0.18, 0.01, 0.004), "#d9a93a", { r: 0.4 }, 0, 1.34, 0.067));
+  t.add(mesh(bentBox(1.85, 0.08, 0.14, 0.05), red, {}, 0, 1.47, 0));
+  t.add(mesh(bentBox(2.1, 0.11, 0.19, 0.12), black, {}, 0, 1.56, 0));
+  return t;
+}
+function toriiPath(g, r, ctx) { // lorong beberapa torii di atas jalan batu
+  for (let i = -2; i <= 2; i++) {
+    const st = mesh(roundedBox(0.36, 0.05, 0.28, 0.02), pickOf(r, ["#8d9095", "#9a9ca0"]), {}, (r() - 0.5) * 0.08, 0.025, i * 0.42); st.rotation.y = r() * 0.4; g.add(st);
   }
+  [[-0.75, 0.78], [0, 0.85], [0.75, 0.92]].forEach(([z, sc]) => toriiGate(g, sc, 0, z));
+  toro(g, -0.98, 0, 0.95, ctx, 0.75);
+  toro(g, 0.98, 0, 0.95, ctx, 0.75);
 }
 function plantStand(g, r) { // rak bertingkat berisi pot-pot kecil
   const wood = "#b98454";
@@ -655,21 +759,172 @@ function crates(g) { // peti panen berisi hasil kebun
   can.add(mesh(cached("handle", () => new THREE.TorusGeometry(0.11, 0.018, 6, 12, PI)), "#5a8576", {}, 0, 0.3, 0));
   const sack = mesh(SPH, "#d9c49a", {}, -0.5, 0.24, 0.5); sack.scale.set(0.22, 0.26, 0.2); g.add(sack);
 }
+function toro(parent, x, y, z, ctx, s = 1) { // lentera batu kasuga bersegi enam
+  const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); parent.add(g);
+  const st = "#b3ac9f", dk = "#9a9387";
+  const hex = (rad, h, yy, col) => { const m = mesh(CYL6, col, { flat: true }, 0, yy, 0); m.scale.set(rad, h, rad); g.add(m); return m; };
+  hex(0.2, 0.07, 0.035, dk); hex(0.15, 0.05, 0.095, st); hex(0.065, 0.36, 0.3, st); hex(0.085, 0.03, 0.3, dk); hex(0.19, 0.06, 0.51, dk);
+  const box = mesh(CYL6, LAMP, { noShadow: true }, 0, 0.63, 0); box.scale.set(0.12, 0.18, 0.12); g.add(box);
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * PI * 2 + PI / 6; const p = mesh(CYL6, st, {}, Math.cos(a) * 0.13, 0.63, Math.sin(a) * 0.13); p.scale.set(0.022, 0.18, 0.022); g.add(p); }
+  g.add(mesh(cached("toroRoof", () => new THREE.ConeGeometry(0.3, 0.16, 6)), st, { flat: true }, 0, 0.8, 0));
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * PI * 2; const c = mesh(SPH_LO, st, {}, Math.cos(a) * 0.29, 0.74, Math.sin(a) * 0.29); c.scale.setScalar(0.035); g.add(c); }
+  hex(0.05, 0.04, 0.9, dk);
+  const ball = mesh(SPH_LO, st, {}, 0, 0.95, 0); ball.scale.set(0.05, 0.06, 0.05); g.add(ball);
+  const gl = glow(1.5); gl.position.y = 0.63; g.add(gl); ctx.glows.push(gl);
+  const anchor = new THREE.Object3D(); anchor.position.y = 0.63; g.add(anchor); ctx.lamps.push(anchor);
+  return g;
+}
+function yukimi(parent, x, y, z, ctx) { // lentera salju berkaki tiga, atap lebar
+  const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
+  const st = "#b3ac9f";
+  for (let k = 0; k < 3; k++) {
+    const a = (k / 3) * PI * 2, l = mesh(CYL6, st, {}, Math.cos(a) * 0.15, 0.14, Math.sin(a) * 0.15);
+    l.scale.set(0.03, 0.28, 0.03); l.rotation.set(Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3); g.add(l);
+  }
+  const box = mesh(CYL6, LAMP, { noShadow: true }, 0, 0.36, 0); box.scale.set(0.1, 0.14, 0.1); g.add(box);
+  g.add(mesh(cached("yukiRoof", () => new THREE.ConeGeometry(0.4, 0.12, 6)), st, { flat: true }, 0, 0.49, 0));
+  const ball = mesh(SPH_LO, st, {}, 0, 0.58, 0); ball.scale.setScalar(0.05); g.add(ball);
+  const gl = glow(1.0); gl.position.y = 0.36; g.add(gl); ctx.glows.push(gl);
+}
+function chochin(parent, x, y, z, ctx) { // lampion kertas merah
+  const c = mesh(SPH, CHOCHIN, { noShadow: true }, x, y, z); c.scale.set(0.1, 0.14, 0.1); parent.add(c);
+  for (const dy of [-0.13, 0.13]) { const cap = mesh(CYL, "#222226", {}, x, y + dy, z); cap.scale.set(0.06, 0.03, 0.06); parent.add(cap); }
+  const gl = glow(0.9, "#ff9a6a"); gl.position.set(x, y, z); parent.add(gl); ctx.glows.push(gl);
+}
+function shoji(g, x, y, z, ry = 0) { // pintu geser kertas dengan kisi kayu; menyala hangat di malam hari
+  const p = new THREE.Group(); p.position.set(x, y, z); p.rotation.y = ry; g.add(p);
+  p.add(mesh(roundedBox(0.34, 0.6, 0.02, 0.004), SHOJI, { noShadow: true }));
+  const wood = "#6b4c36";
+  for (const yy of [-0.15, 0, 0.15]) p.add(mesh(roundedBox(0.32, 0.012, 0.03, 0.002), wood, { noShadow: true }, 0, yy, 0.006));
+  for (const xx of [-0.06, 0.06]) p.add(mesh(roundedBox(0.012, 0.58, 0.03, 0.002), wood, { noShadow: true }, xx, 0, 0.006));
+  for (const yy of [-0.29, 0.29]) p.add(mesh(roundedBox(0.34, 0.025, 0.035, 0.004), wood, { noShadow: true }, 0, yy, 0.006));
+  for (const xx of [-0.16, 0.16]) p.add(mesh(roundedBox(0.025, 0.6, 0.035, 0.004), wood, { noShadow: true }, xx, 0, 0.006));
+  return p;
+}
+function shrineHall(g, ctx) { // aula kuil: panggung kayu bertiang, dinding putih, tiang merah, atap besar, tali shimenawa
+  const red = "#c8392b", wood = "#8b5a3c";
+  g.add(mesh(roundedBox(2.25, 0.16, 2.0, 0.03), "#a9a49a", {}, 0, 0.08, 0));
+  for (const x of [-0.8, -0.27, 0.27, 0.8]) for (const z of [-0.65, 0.65]) { const p = mesh(CYL, "#4a3426", {}, x, 0.31, z); p.scale.set(0.04, 0.3, 0.04); g.add(p); }
+  g.add(mesh(roundedBox(1.9, 0.07, 1.6, 0.02), wood, {}, 0, 0.47, 0));
+  for (let i = 0; i <= 6; i++) { const x = -0.9 + i * 0.3; if (Math.abs(x) < 0.31) continue; const p = mesh(CYL6, red, {}, x, 0.6, 0.77); p.scale.set(0.018, 0.2, 0.018); g.add(p); }
+  for (const sx of [-1, 1]) g.add(mesh(roundedBox(0.62, 0.035, 0.035, 0.01), red, {}, sx * 0.61, 0.7, 0.77));
+  for (let i = 0; i < 3; i++) g.add(mesh(roundedBox(0.5, 0.07, 0.14, 0.01), wood, {}, 0, 0.2 + i * 0.11, 1.05 - i * 0.1));
+  g.add(mesh(roundedBox(1.4, 0.62, 1.05, 0.01), "#f3ede2", {}, 0, 0.82, -0.05));
+  for (const sx of [-1, 1]) g.add(mesh(roundedBox(0.02, 0.4, 0.7, 0.005), "#3f6b54", {}, sx * 0.705, 0.82, -0.05));
+  for (const x of [-0.45, 0.45]) g.add(mesh(roundedBox(0.3, 0.36, 0.02, 0.005), "#3f6b54", {}, x, 0.82, 0.48));
+  g.add(mesh(roundedBox(0.36, 0.46, 0.02, 0.005), "#5b3a2a", {}, 0, 0.76, 0.48));
+  for (const x of [-0.7, -0.24, 0.24, 0.7]) for (const z of [0.5, -0.6]) { const p = mesh(CYL6, red, {}, x, 0.84, z); p.scale.set(0.042, 0.7, 0.042); g.add(p); }
+  g.add(mesh(roundedBox(1.55, 0.08, 1.2, 0.01), red, {}, 0, 1.17, -0.05));
+  g.add(mesh(roundedBox(1.6, 0.05, 1.25, 0.01), "#f3ede2", {}, 0, 1.23, -0.05));
+  g.add(mesh(jroof(2.4, 2.0, 0.8, 1.0, 0.2), "#4b5160", { ds: true }, 0, 1.25, -0.05));
+  g.add(mesh(roundedBox(1.1, 0.09, 0.12, 0.02), "#2e3340", {}, 0, 2.07, -0.05));
+  for (const sx of [-1, 1]) g.add(mesh(roundedBox(0.1, 0.16, 0.1, 0.02), "#d9a93a", { r: 0.35 }, sx * 0.56, 2.13, -0.05));
+  const rope = mesh(cached("rope", () => new THREE.CapsuleGeometry(0.05, 0.9, 4, 10)), "#d8c08a", { r: 0.9 }, 0, 1.06, 0.6); rope.rotation.z = PI / 2; g.add(rope);
+  for (const x of [-0.3, 0, 0.3]) { const p = mesh(roundedBox(0.06, 0.16, 0.01, 0.003), "#ffffff", {}, x, 0.93, 0.62); p.rotation.z = 0.15; g.add(p); }
+  g.add(mesh(roundedBox(0.34, 0.16, 0.2, 0.02), "#7a4e33", {}, 0, 0.59, 0.6));
+  for (const sx of [-1, 1]) { // patung penjaga komainu
+    g.add(mesh(roundedBox(0.22, 0.16, 0.22, 0.02), "#9c978d", {}, sx * 0.85, 0.24, 0.9));
+    const body = mesh(SPH_LO, "#b8b2a6", { flat: true }, sx * 0.85, 0.4, 0.88); body.scale.set(0.09, 0.11, 0.1); g.add(body);
+    const head = mesh(SPH_LO, "#b8b2a6", { flat: true }, sx * 0.85, 0.53, 0.93); head.scale.setScalar(0.075); g.add(head);
+  }
+  chochin(g, -0.55, 1.0, 0.66, ctx); chochin(g, 0.55, 1.0, 0.66, ctx);
+}
+function teaHouse(g, r, ctx) { // rumah teh: beranda kayu, shoji yang menyala, atap genteng, tirai noren, lampion
+  const dark = "#4a3426";
+  g.add(mesh(roundedBox(2.15, 0.14, 1.8, 0.03), "#a7a299", {}, 0, 0.07, 0));
+  g.add(mesh(roundedBox(2.0, 0.07, 1.65, 0.02), "#b07a4c", {}, 0, 0.2, 0));
+  for (let i = 0; i < 7; i++) g.add(mesh(roundedBox(2.0, 0.006, 0.012, 0.002), "#8f5f39", { noShadow: true }, 0, 0.236, -0.7 + i * 0.23));
+  g.add(mesh(roundedBox(1.5, 0.66, 1.05, 0.01), "#e9dfc9", {}, 0, 0.56, -0.15));
+  for (let i = 0; i < 4; i++) shoji(g, -0.5625 + i * 0.375, 0.56, 0.385);
+  for (let i = 0; i < 3; i++) shoji(g, 0.755, 0.56, -0.5 + i * 0.35, PI / 2);
+  for (const x of [-0.75, 0, 0.75]) for (const z of [0.38, -0.68]) g.add(mesh(roundedBox(0.06, 0.7, 0.06, 0.01), dark, {}, x, 0.58, z));
+  for (const x of [-0.95, 0.95]) g.add(mesh(roundedBox(0.06, 0.84, 0.06, 0.01), dark, {}, x, 0.65, 0.78));
+  g.add(mesh(roundedBox(1.6, 0.06, 1.15, 0.01), dark, {}, 0, 0.92, -0.15));
+  g.add(mesh(roundedBox(2.0, 0.05, 0.06, 0.01), dark, {}, 0, 1.05, 0.78));
+  g.add(mesh(jroof(2.4, 2.05, 0.7, 0.9, 0.12), "#3f4654", { ds: true }, 0, 1.07, -0.02));
+  g.add(mesh(roundedBox(1.0, 0.08, 0.1, 0.02), "#2b2f38", {}, 0, 1.79, -0.02));
+  g.add(mesh(roundedBox(0.36, 0.2, 0.012, 0.003), "#2f4a6b", {}, 0, 0.78, 0.41));
+  g.add(mesh(roundedBox(0.5, 0.1, 0.25, 0.03), "#9c978d", {}, 0, 0.05, 1.0));
+  chochin(g, 0.95, 0.84, 0.86, ctx);
+  smallPot(g, -0.75, 0.235, 0.6, r, 0.25, "#4d6a8f");
+}
+function zenGarden(g, r) { // taman batu: kerikil putih digaruk, lingkaran di sekitar batu berlumut, satu pohon momiji
+  g.add(mesh(roundedBox(2.15, 0.08, 2.15, 0.03), "#8f8b83", {}, 0, 0.04, 0));
+  g.add(mesh(roundedBox(1.95, 0.08, 1.95, 0.02), "#ece7db", {}, 0, 0.06, 0));
+  const stones = [[-0.45, -0.3, 0.26], [0.45, 0.3, 0.22], [-0.25, 0.55, 0.15]];
+  const lines = [];
+  for (let i = 0; i < 15; i++) for (let j = 0; j < 19; j++) {
+    const z = -0.86 + i * 0.123, x = -0.9 + j * 0.1;
+    if (stones.every(([sx, sz, sr]) => Math.hypot(x - sx, z - sz) > sr + 0.36)) lines.push({ p: [x, 0.104, z], c: "#d3cdbf" });
+  }
+  g.add(instanced(cached("rake", () => new THREE.BoxGeometry(0.1, 0.012, 0.022)), WHITE, lines));
+  for (const [sx, sz, sr] of stones) {
+    for (const k of [0.12, 0.22, 0.32]) {
+      const ring = mesh(cached(`zring${sr + k}`, () => new THREE.TorusGeometry(sr + k, 0.011, 3, 40)), "#d3cdbf", { noShadow: true }, sx, 0.104, sz);
+      ring.rotation.x = -PI / 2; g.add(ring);
+    }
+    const m = blob(sr * 0.95, 1, r, "#6f9e45", 0.12); m.position.set(sx, 0.1, sz); m.scale.set(1, 0.25, 1); g.add(m);
+    const st = blob(sr * 0.75, 0, r, pickOf(r, ["#8f8b83", "#a19c92", "#7d7a73"]), 0.25); st.position.set(sx, 0.18, sz); st.scale.set(1, 1.1, 0.85); st.rotation.y = r() * 3; g.add(st);
+  }
+  tree(g, 0.72, 0.1, -0.72, r, "momiji", 0.6);
+}
+function lanternSet(g, r, ctx) { // lentera batu besar, lentera salju, dan tiang lampion
+  const moss = blob(0.6, 1, r, "#6f9e45", 0.12); moss.position.set(-0.3, 0.02, -0.2); moss.scale.set(1, 0.25, 1); g.add(moss);
+  toro(g, -0.3, 0.08, -0.2, ctx, 1.7);
+  yukimi(g, 0.5, 0, 0.35, ctx);
+  rocks(g, 0.55, 0, -0.55, r, true);
+  g.add(mesh(roundedBox(0.07, 1.1, 0.07, 0.01), "#4a3426", {}, -0.75, 0.55, 0.7));
+  g.add(mesh(roundedBox(0.32, 0.05, 0.05, 0.01), "#4a3426", {}, -0.62, 1.07, 0.7));
+  chochin(g, -0.5, 0.9, 0.7, ctx);
+}
+function matsuDecor(g, r) { // pinus bonsai di atas gundukan lumut, dikelilingi semak bulat yang dipangkas
+  const base = mesh(CYL, "#e6e1d6", {}, 0, 0.02, 0); base.scale.set(1.05, 0.04, 1.05); g.add(base);
+  const moss = blob(0.75, 1, r, "#6f9e45", 0.1); moss.position.set(-0.1, 0.02, -0.1); moss.scale.set(1, 0.22, 1); g.add(moss);
+  tree(g, -0.15, 0.1, -0.15, r, "matsu", 1.55);
+  rocks(g, 0.5, 0.02, 0.45, r, true);
+  for (const [x, z, c, k] of [[0.55, -0.45, "#5f9e3e", 0.22], [-0.6, 0.55, "#e889a8", 0.2], [0.15, 0.7, "#6aa84a", 0.17]]) {
+    const b = mesh(SPH, c, { r: 0.8 }, x, k * 0.75, z); b.scale.set(k, k * 0.8, k); g.add(b);
+  }
+}
+function bambooJp(g, r) { // rumpun bambu, pagar bambu takegaki, dan bak air tsukubai
+  bamboo(g, -0.4, 0, -0.35, r); bamboo(g, 0.25, 0, -0.6, r);
+  for (let i = 0; i <= 20; i++) {
+    const s = -0.98 + i * 0.098;
+    for (const [x, z] of [[s, -0.98], [-0.98, s]]) { const p = mesh(CYL6, "#c2ad6c", {}, x, 0.3, z); p.scale.set(0.022, 0.6, 0.022); g.add(p); }
+  }
+  for (const y of [0.2, 0.45]) { g.add(mesh(roundedBox(1.98, 0.03, 0.05, 0.01), "#5b4a34", {}, 0, y, -0.95)); g.add(mesh(roundedBox(0.05, 0.03, 1.98, 0.01), "#5b4a34", {}, -0.95, y, 0)); }
+  const basin = blob(0.22, 1, r, "#9d988e", 0.1); basin.position.set(0.45, 0.12, 0.45); basin.scale.set(1, 0.6, 1); g.add(basin);
+  const water = mesh(CYL, "#6fbfc0", { r: 0.1, op: 0.85, noShadow: true }, 0.45, 0.24, 0.45); water.scale.set(0.13, 0.01, 0.13); g.add(water);
+  const pipe = mesh(CYL, "#a3b85a", {}, 0.62, 0.36, 0.3); pipe.scale.set(0.025, 0.4, 0.025); pipe.rotation.set(0.5, 0, 1.0); g.add(pipe);
+  rocks(g, 0.75, 0, 0.75, r, true);
+}
+function petalCarpet(g, r) { // kelopak sakura yang sudah jatuh di tanah
+  for (let i = 0; i < 16; i++) {
+    const p = mesh(cached("petalDot", () => new THREE.CircleGeometry(0.05, 6)), "#f6c3d1", { ds: true, noShadow: true }, (r() - 0.5) * 1.9, 0.015, (r() - 0.5) * 1.9);
+    p.rotation.x = -PI / 2; g.add(p);
+  }
+}
 function decor(g, kind, theme, r, ctx, bricks) {
+  const scaled = (k) => { const sg = new THREE.Group(); sg.scale.setScalar(k); g.add(sg); return sg; };
   switch (kind) {
     case "kolam": if (theme === "jepang") koiPond(g, r, ctx); else pond(g, bricks, r); break;
     case "bangku": bench(g, 0, 0, 0); bush(g, -0.7, 0, 0.6, r); lantern(g, 0.7, 0, -0.6, ctx); break;
-    case "bambu": bamboo(g, 0, 0, 0, r); rocks(g, 0.6, 0, 0.6, r); break;
+    case "bambu": if (theme === "jepang") bambooJp(g, r); else { bamboo(g, 0, 0, 0, r); rocks(g, 0.6, 0, 0.6, r); } break;
     case "pohon":
       if (theme === "teras") { const p = mesh(POT, "#d57d56", { r: 0.75 }); p.scale.setScalar(1.35); g.add(p); tree(g, 0, 0.85, 0, r, "hijau", 0.7); }
       else { tree(g, 0, 0, 0, r, pickOf(r, ["hijau", "hijau", "oranye"]), 1.3); rocks(g, 0.7, 0, 0.6, r); bush(g, -0.6, 0, 0.7, r); }
       break;
     case "rak": plantStand(g, r); break;
-    case "meja": { const s = new THREE.Group(); s.scale.setScalar(1.2); g.add(s); teaTable(s); break; }
-    case "peti": { const s = new THREE.Group(); s.scale.setScalar(1.45); g.add(s); crates(s); break; }
-    case "kuil": pagoda(g); break;
-    case "sakura": tree(g, 0, 0, 0, r, "sakura", 1.4); lantern(g, 0.8, 0, 0.75, ctx); break;
-    case "torii": torii(g, r); lantern(g, -0.95, 0, 0.75, ctx); lantern(g, 0.95, 0, 0.75, ctx); break;
+    case "meja": teaTable(scaled(1.2)); break;
+    case "peti": crates(scaled(1.45)); break;
+    case "kuil": pagoda(scaled(0.85)); break;
+    case "sakura": tree(g, -0.1, 0, -0.1, r, "sakura", 1.45); petalCarpet(g, r); lantern(g, 0.8, 0, 0.75, ctx); break;
+    case "torii": toriiPath(g, r, ctx); break;
+    case "aula": shrineHall(g, ctx); break;
+    case "rumah": teaHouse(g, r, ctx); break;
+    case "zen": zenGarden(g, r); break;
+    case "lentera": lanternSet(g, r, ctx); break;
+    case "matsu": matsuDecor(g, r); break;
   }
 }
 function stringLights(world, from, to, topY, ctx) { // lampu tali melengkung di atas tembok teras
@@ -694,11 +949,12 @@ function stringLights(world, from, to, topY, ctx) { // lampu tali melengkung di 
 function buildWorld(tiles, lay) {
   const theme = THEMES[lay.theme] ? lay.theme : "taman", L = LOOK[theme], flat = theme === "teras";
   const world = new THREE.Group();
-  const ctx = { lamps: [], glows: [], flies: [], koi: [], petals: [], foam: [], hits: [], groups: {}, fallTex: null };
+  const ctx = newCtx(theme);
   world.userData = ctx;
   const r = rng(99 + lay.cols * 131 + lay.rows * 17 + theme.charCodeAt(0));
   const { cols, rows } = lay, W = cols * 3 - 1, D = rows * 3 - 1, cx = (W - 1) / 2, cz = (D - 1) / 2;
   const pos = (bx, bz) => [(bx - cx) * U, (bz - cz) * U];
+  ctx.dims = { W, D, cx, cz };
   const blocks = new Map(), key = (x, z) => `${x},${z}`;
   const put = (x, z, level, type) => blocks.set(key(x, z), { x, z, level, type });
 
@@ -749,7 +1005,7 @@ function buildWorld(tiles, lay) {
         c: theme === "jepang" ? pickOf(r, ["#8d9095", "#9a9ca0"]) : pickOf(r, ["#d8cdb8", "#cfc3ad", "#e0d6c3"]) });
     }
   }
-  const white = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.9 });
+  const white = WHITE;
   if (caps.length) world.add(instanced(roundedBox(U * 0.99, 0.3, U * 0.99, 0.09), white, caps));
   if (planks.length) world.add(instanced(roundedBox(U * 0.995, 0.12, U / 3 - 0.025, 0.03), white, planks));
   world.add(instanced(sideGeo, new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 1, vertexColors: true }), sides));
@@ -804,7 +1060,7 @@ function buildWorld(tiles, lay) {
     }
   } else {
     const back = edge.filter((b) => b.x < 0 || b.z < 0).sort((a, b) => b.level - a.level);
-    const bigTrees = theme === "jepang" ? ["sakura", "matsu", "sakura", "matsu"] : ["hijau", "oranye", "pinus", "hijau"];
+    const bigTrees = theme === "jepang" ? ["sakura", "momiji", "matsu", "sakura"] : ["hijau", "oranye", "pinus", "hijau"];
     const chosen = [];
     for (const b of back) { // pohon di blok belakang yang tinggi, saling berjauhan
       if (chosen.length >= 4) break;
@@ -813,7 +1069,7 @@ function buildWorld(tiles, lay) {
     chosen.forEach((b, i) => { tree(world, ...at(b), r, bigTrees[i], 0.85 + r() * 0.35); take(b); });
     if (theme === "jepang") { // gerbang torii di tepi depan sebagai pintu masuk kebun
       const gx = Math.floor(W / 2), b = blocks.get(key(gx, D));
-      if (b) { const gate = new THREE.Group(); gate.position.set(pos(gx, D)[0] + U / 2, 0, pos(gx, D)[1]); world.add(gate); torii(gate, r); take(b); used.add(key(gx + 1, D)); }
+      if (b) { toriiGate(world, 1.15, pos(gx, D)[0] + U / 2, pos(gx, D)[1]); take(b); used.add(key(gx + 1, D)); }
     }
     const bb = back.find((b) => !used.has(key(b.x, b.z)));
     if (bb) { bamboo(world, ...at(bb), r); take(bb); }
@@ -850,12 +1106,17 @@ function disposeWorld(w) {
 }
 
 // ---------- Keadaan dan tampilan ----------
+const TRAY_H = 136; // tinggi baki hiasan di bawah kebun saat mode atur
 let world = null, tileGroups = [], tiles = [], lay = null, saved = null, last = "", lastSize = "";
 let selectedId = null, labels = [], sparkles = [], hovered = null, ring = null;
-let editing = false, brush = null, drag = null, dropKey = null;
+let editing = false, held = null, dropKey = null, grow = null;
 const bar = document.getElementById("bar"), hint = document.getElementById("hint"), tip = document.getElementById("tip");
+const tray = document.getElementById("tray"), floater = document.getElementById("float"), sizeTag = document.getElementById("sizetag");
 const ringMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.85, depthWrite: false });
 
+function newCtx(theme) {
+  return { theme, lamps: [], glows: [], flies: [], koi: [], petals: [], foam: [], shishi: [], hits: [], groups: {}, fallTex: null, dims: null };
+}
 const isNight = () => lay.time === "malam" || (lay.time === "auto" && (new Date().getHours() < 6 || new Date().getHours() >= 18));
 function applyTime() {
   const night = isNight(), ctx = world.userData;
@@ -864,6 +1125,8 @@ function applyTime() {
   sun.color.set(night ? 0xa8bcff : 0xffe6c0); sun.intensity = night ? 1.3 : 2.8;
   fill.intensity = night ? 0.25 : 0.55;
   LAMP.emissiveIntensity = night ? 1.6 : 0.12;
+  SHOJI.emissiveIntensity = night ? 0.85 : 0;
+  CHOCHIN.emissiveIntensity = night ? 1.4 : 0.12;
   renderer.toneMappingExposure = night ? 1.15 : 1.0;
   ctx.glows.forEach((g) => (g.visible = night));
   ctx.flies.forEach((f) => (f.visible = night));
@@ -900,8 +1163,16 @@ function rebuild() {
   placeLamps();
   applyTime();
   updateRing();
+  placeHandles();
+  if (grow) { // petak baru muncul dari dalam tanah
+    for (const [k, g] of Object.entries(world.userData.groups)) {
+      const [c, r] = k.split(",").map(Number);
+      if ((grow.axis === "x" ? c : r) >= grow.from) { g.userData.pop = -((grow.axis === "x" ? r : c) * 0.08); g.scale.setScalar(0.01); }
+    }
+    grow = null;
+  }
   const size = `${lay.cols}x${lay.rows}|${lay.theme}`;
-  if (size !== lastSize) { lastSize = size; fit(); }
+  if (size !== lastSize) { const first = !lastSize; lastSize = size; fit(first); }
 }
 function makeLabel(tg) {
   const t = tg.tile;
@@ -925,9 +1196,10 @@ function makeLabel(tg) {
 function updateRing() {
   if (ring) { ring.parent && ring.parent.remove(ring); ring = null; }
   const sel = tileGroups.find((x) => x.tile.id === selectedId);
-  const k = editing ? (drag ? dropKey : null) : sel && sel.key;
+  const k = editing ? dropKey : sel && sel.key;
   if (k && world.userData.groups[k]) {
-    ringMat.color.set(editing ? "#a6ec7c" : "#ffffff");
+    const bad = editing && held && held.from === "tray" && typeof lay.cells[k] === "number";
+    ringMat.color.set(!editing ? "#ffffff" : bad ? "#ff7a6b" : "#a6ec7c");
     ring = new THREE.Mesh(RING_GEO, ringMat);
     ring.rotation.x = -PI / 2;
     ring.position.y = 0.03;
@@ -949,13 +1221,24 @@ function pick(id) {
   emit({ type: "pilih", id });
 }
 
-// ---------- Bilah alat: tema, siang/malam, mode atur ----------
+// ---------- Bilah alat ----------
 function chip(label, onClick, cls = "") {
   const b = document.createElement("button");
   b.className = `chip ${cls}`;
   b.textContent = label;
   b.addEventListener("click", onClick);
   return b;
+}
+const IDLE_HINT = "Seret: putar · Ctrl + gulir: zoom · Klik tanaman: detail";
+const EDIT_HINT = "Seret hiasan dari baki ke petak · Seret isi petak untuk memindah · Tarik panah hijau untuk memperluas tanah";
+function setEditing(on) {
+  editing = on;
+  held = null; dropKey = null;
+  handles.visible = on;
+  send("streamlit:setFrameHeight", { height: HEIGHT + (on ? TRAY_H : 0) });
+  tray.classList.toggle("show", on);
+  if (on) drawTray();
+  updateRing(); drawBar();
 }
 function drawBar() {
   bar.replaceChildren();
@@ -969,64 +1252,200 @@ function drawBar() {
       applyTime(); drawBar();
       emit({ type: "atur", layout: lay });
     }));
-    r2.appendChild(chip("✎ Atur kebun", () => { editing = true; saved = JSON.stringify(lay); brush = null; updateRing(); drawBar(); }));
-    hint.textContent = "Seret: putar · Ctrl + gulir: zoom · Klik tanaman: detail";
+    r2.appendChild(chip("✎ Atur kebun", () => { saved = JSON.stringify(lay); setEditing(true); }));
+    hint.textContent = IDLE_HINT;
     return;
   }
   const r1 = row();
-  for (const d of THEMES[lay.theme].decor) r1.appendChild(chip(DECOR_NAME[d], () => { brush = brush === d ? null : d; drawBar(); }, brush === d ? "on" : ""));
-  r1.appendChild(chip("🧹 Kosongkan", () => { brush = brush === "hapus" ? null : "hapus"; drawBar(); }, brush === "hapus" ? "on" : ""));
-  const r2 = row();
-  r2.appendChild(chip("+ Kolom", () => resizeGarden(1, 0)));
-  r2.appendChild(chip("+ Baris", () => resizeGarden(0, 1)));
-  r2.appendChild(chip("− Kolom", () => resizeGarden(-1, 0)));
-  r2.appendChild(chip("− Baris", () => resizeGarden(0, -1)));
-  const r3 = row();
-  r3.appendChild(chip("Simpan", () => { editing = false; brush = null; updateRing(); drawBar(); emit({ type: "atur", layout: lay }); }, "primary"));
-  r3.appendChild(chip("Batal", () => { editing = false; brush = null; lay = JSON.parse(saved); rebuild(); drawBar(); }));
-  hint.textContent = brush === "hapus" ? "Klik hiasan untuk mengosongkan petaknya"
-    : brush ? `Klik petak untuk menaruh ${DECOR_NAME[brush]}` : "Seret tanaman atau hiasan ke petak lain untuk memindahkan";
+  r1.appendChild(chip("✓ Simpan", () => { setEditing(false); emit({ type: "atur", layout: lay }); }, "primary"));
+  r1.appendChild(chip("Batal", () => { lay = JSON.parse(saved); setEditing(false); rebuild(); }));
+  hint.textContent = EDIT_HINT;
 }
+let flashTimer = 0;
 function flash(text) {
   hint.textContent = text;
   hint.classList.add("warn");
-  setTimeout(() => { hint.classList.remove("warn"); drawBar(); }, 2200);
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { hint.classList.remove("warn"); hint.textContent = editing ? EDIT_HINT : IDLE_HINT; }, 2400);
 }
-function resizeGarden(dc, dr) {
-  const cols = lay.cols + dc, rows = lay.rows + dr;
-  if (cols < 1 || rows < 1) return;
-  if (cols > MAX_SIDE || rows > MAX_SIDE) return flash(`Kebun paling besar ${MAX_SIDE}×${MAX_SIDE} petak`);
-  const cut = Object.entries(lay.cells).filter(([k]) => { const [c, r] = k.split(",").map(Number); return c >= cols || r >= rows; });
-  if (cut.some(([, v]) => typeof v === "number")) return flash("Pindahkan dulu tanaman dari baris/kolom terakhir");
-  cut.forEach(([k]) => delete lay.cells[k]);
-  lay.cols = cols; lay.rows = rows;
+
+// ---------- Baki hiasan dengan pratinjau 3D ----------
+// Pratinjau dirender sekali per hiasan dengan renderer kecil terpisah, lalu disimpan sebagai gambar.
+const thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+thumbR.setPixelRatio(2);
+thumbR.setSize(120, 92);
+thumbR.toneMapping = THREE.ACESFilmicToneMapping;
+const thumbScene = new THREE.Scene();
+thumbScene.add(new THREE.HemisphereLight(0xfff3dc, 0x5e5038, 1.5));
+const thumbSun = new THREE.DirectionalLight(0xffe6c0, 2.6); thumbSun.position.set(-6, 12, 8); thumbScene.add(thumbSun);
+const thumbCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+const thumbs = new Map();
+function thumbnail(kind, theme) {
+  const key = `${theme}|${kind}`;
+  if (thumbs.has(key)) return thumbs.get(key);
+  const g = new THREE.Group(), bricks = [], ctx = newCtx(theme);
+  decor(g, kind, theme, rng(kind.charCodeAt(0) * 31 + kind.length), ctx, bricks);
+  if (bricks.length) g.add(instanced(roundedBox(0.32, 0.15, 0.2, 0.035), WHITE, bricks));
+  ctx.glows.forEach((s) => (s.visible = false));
+  g.add(mesh(roundedBox(2.4, 0.24, 2.4, 0.08), LOOK[theme].cap[0], {}, 0, -0.12, 0));
+  thumbScene.add(g);
+  const box = new THREE.Box3().setFromObject(g), c = box.getCenter(new THREE.Vector3());
+  thumbCam.position.copy(c).add(new THREE.Vector3(14, 12.5, 14));
+  thumbCam.lookAt(c);
+  thumbCam.updateMatrixWorld();
+  const p = new THREE.Vector3();
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+    p.set(x, y, z).applyMatrix4(thumbCam.matrixWorldInverse);
+    x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y);
+  }
+  const aspect = 120 / 92, h = Math.max(y1 - y0, (x1 - x0) / aspect) * 1.08;
+  Object.assign(thumbCam, { left: (x0 + x1) / 2 - (h * aspect) / 2, right: (x0 + x1) / 2 + (h * aspect) / 2, top: (y0 + y1) / 2 + h / 2, bottom: (y0 + y1) / 2 - h / 2 });
+  thumbCam.updateProjectionMatrix();
+  thumbR.render(thumbScene, thumbCam);
+  const url = thumbR.domElement.toDataURL();
+  thumbScene.remove(g);
+  disposeWorld(g);
+  thumbs.set(key, url);
+  return url;
+}
+function drawTray() {
+  tray.replaceChildren();
+  const list = document.createElement("div"); list.className = "cards"; tray.appendChild(list);
+  const pending = [];
+  for (const kind of THEMES[lay.theme].decor) {
+    const card = document.createElement("div");
+    card.className = "card"; card.dataset.kind = kind; card.title = `Seret ${DECOR_NAME[kind]} ke petak kebun`;
+    const img = document.createElement("img"); img.alt = ""; img.draggable = false;
+    const name = document.createElement("span"); name.textContent = DECOR_NAME[kind];
+    card.append(img, name);
+    card.addEventListener("pointerdown", (e) => startTrayDrag(e, kind, img));
+    list.appendChild(card);
+    pending.push([img, kind]);
+  }
+  const trash = document.createElement("div");
+  trash.className = "card trash"; trash.id = "trash";
+  trash.innerHTML = "<b>🗑</b><span>Buang</span>";
+  trash.title = "Seret hiasan dari kebun ke sini untuk membuangnya";
+  tray.appendChild(trash);
+  const theme = lay.theme;
+  (function next() { // satu pratinjau per bingkai, supaya layar tidak tersendat
+    const item = pending.shift();
+    if (!item || lay.theme !== theme) return;
+    item[0].src = thumbnail(item[1], theme);
+    requestAnimationFrame(next);
+  })();
+}
+
+// ---------- Panah perluasan tanah ----------
+const handles = new THREE.Group(); handles.visible = false; scene.add(handles);
+const arrowGeo = (() => {
+  const s = new THREE.Shape();
+  s.moveTo(0, -0.2); s.lineTo(0.5, -0.2); s.lineTo(0.5, -0.46); s.lineTo(1.05, 0); s.lineTo(0.5, 0.46); s.lineTo(0.5, 0.2); s.lineTo(0, 0.2); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2 });
+  g.rotateX(-PI / 2);
+  return g;
+})();
+const arrowMat = new THREE.MeshStandardMaterial({ color: "#2fb862", emissive: "#2fb862", emissiveIntensity: 0.25, roughness: 0.5 });
+const arrowHot = new THREE.MeshStandardMaterial({ color: "#57de86", emissive: "#57de86", emissiveIntensity: 0.55, roughness: 0.5 });
+const ghostMat = new THREE.MeshStandardMaterial({ color: "#58c46a", emissive: "#2f9e4a", emissiveIntensity: 0.25, transparent: true, opacity: 0.4, depthWrite: false });
+const ghostBed = new THREE.MeshStandardMaterial({ color: "#ffffff", emissive: "#d8ffd0", emissiveIntensity: 0.4, transparent: true, opacity: 0.75, depthWrite: false });
+const cutMat = new THREE.MeshStandardMaterial({ color: "#ff6b5b", transparent: true, opacity: 0.35, depthWrite: false });
+for (const axis of ["x", "z"]) {
+  const h = new THREE.Group(); h.userData = { axis, offset: 0 }; h.rotation.y = axis === "x" ? 0 : -PI / 2; h.scale.setScalar(1.6);
+  const a = new THREE.Mesh(arrowGeo, arrowMat); a.position.y = 0.32; a.castShadow = true; h.add(a);
+  const pad = new THREE.Mesh(cached("hpad", () => new THREE.CircleGeometry(0.55, 24)), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.55, depthWrite: false }));
+  pad.rotation.x = -PI / 2; pad.position.set(0.5, 0.3, 0); h.add(pad);
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.8, 1.3), HIT_MAT); hit.position.set(0.5, 0.2, 0); hit.userData.handle = h; h.add(hit);
+  h.userData.arrow = a;
+  handles.add(h);
+}
+let ghost = null;
+function edges() { // tepi kanan (x) dan depan (z) pulau dalam koordinat dunia saat ini
+  const { W, D, cx, cz } = world.userData.dims;
+  return { x: (W - cx) * U + U / 2, z: (D - cz) * U + U / 2, x0: (-1 - cx) * U - U / 2, z0: (-1 - cz) * U - U / 2, cx, cz };
+}
+function placeHandles() {
+  const e = edges();
+  for (const h of handles.children) {
+    h.userData.base = h.userData.axis === "x" ? new THREE.Vector3(e.x + 0.3, 0, 0) : new THREE.Vector3(0, 0, e.z + 0.3);
+    h.position.copy(h.userData.base);
+  }
+}
+function minSide(axis) { // baris/kolom terakhir yang berisi tanaman tidak boleh terpotong
+  let m = 1;
+  for (const [k, v] of Object.entries(lay.cells)) if (typeof v === "number") { const [c, r] = k.split(",").map(Number); m = Math.max(m, (axis === "x" ? c : r) + 1); }
+  return m;
+}
+function showGhost(axis, n, target) {
+  if (ghost) { scene.remove(ghost); ghost = null; }
+  if (target === n) return;
+  const e = edges(), g = new THREE.Group(), cell = 3 * U;
+  const lo = Math.min(n, target), hi = Math.max(n, target), len = (hi - lo) * cell;
+  const across = axis === "x" ? e.z - e.z0 : e.x - e.x0, mid = axis === "x" ? (e.z + e.z0) / 2 : (e.x + e.x0) / 2;
+  const start = (axis === "x" ? e.x : e.z) - (n - lo) * cell;
+  if (target > n) {
+    const slab = new THREE.Mesh(roundedBox(1, 1, 1, 0.01), ghostMat);
+    slab.scale.set(len, DEPTH, across);
+    slab.position.set(start + len / 2, -DEPTH / 2, 0);
+    g.add(slab);
+    const other = axis === "x" ? lay.rows : lay.cols;
+    for (let i = n; i < target; i++) for (let j = 0; j < other; j++) {
+      const a = ((i * 3 + 0.5) - (axis === "x" ? e.cx : e.cz)) * U, b = ((j * 3 + 0.5) - (axis === "x" ? e.cz : e.cx)) * U;
+      const bedG = new THREE.Mesh(roundedBox(INNER + 0.25, 0.06, INNER + 0.25, 0.03), ghostBed);
+      bedG.position.set(a, 0.05, axis === "x" ? b - mid : mid - b); bedG.renderOrder = 2; g.add(bedG);
+    }
+  } else {
+    const cut = new THREE.Mesh(roundedBox(1, 1, 1, 0.01), cutMat);
+    cut.scale.set(len, 0.9, across);
+    cut.position.set(start + len / 2, 0.3, 0);
+    g.add(cut);
+  }
+  if (axis === "z") { g.rotation.y = -PI / 2; g.position.x = mid; } else g.position.z = mid;
+  ghost = g;
+  scene.add(ghost);
+  fit(false, ghost);
+}
+// Untuk sumbu z grup bayangan diputar -90°: x lokal menjadi z dunia, z lokal menjadi -x dunia.
+function finishResize(axis, n, target) {
+  if (ghost) { scene.remove(ghost); ghost = null; }
+  sizeTag.classList.remove("show");
+  if (target === n) { fit(); return placeHandles(); }
+  for (const k of Object.keys(lay.cells)) { const [c, r] = k.split(",").map(Number); if ((axis === "x" ? c : r) >= target) delete lay.cells[k]; }
+  if (axis === "x") lay.cols = target; else lay.rows = target;
+  if (target > n) grow = { axis, from: n };
   rebuild();
 }
 
-// Bingkai kamera menyesuaikan ukuran kebun dan lebar layar, supaya kebun tidak terpotong.
-let view = { cx: 0, cy: 0, w: 10, h: 10 };
-function fit() {
+// Bingkai kamera menyesuaikan ukuran kebun dan lebar layar; perubahan ukuran dianimasikan.
+let view = { cx: 0, cy: 0, w: 10, h: 10 }, viewTo = view;
+function fit(snap = false, extra = null) {
   camera.lookAt(controls.target);
   camera.updateMatrixWorld();
   const box = new THREE.Box3();
   world.traverse((o) => { if (o.isMesh && o.material.opacity !== 0 && o.visible) box.expandByObject(o); });
+  if (extra) box.expandByObject(extra);
   const p = new THREE.Vector3();
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
     p.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
     x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y);
   }
-  view = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
+  viewTo = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
+  if (snap) view = viewTo;
   resize();
 }
-function resize() {
+function applyView() {
   const width = stage.clientWidth || window.innerWidth, aspect = width / HEIGHT;
   let h = view.h * 1.06 + 1.6; // ruang ekstra di atas untuk bilah alat
   h = Math.max(h, (view.w * 1.06) / aspect);
   camera.left = view.cx - (h * aspect) / 2; camera.right = view.cx + (h * aspect) / 2;
   camera.top = view.cy + h / 2 + 0.3; camera.bottom = view.cy - h / 2 + 0.3;
   camera.updateProjectionMatrix();
-  renderer.setSize(width, HEIGHT);
+}
+function resize() {
+  renderer.setSize(stage.clientWidth || window.innerWidth, HEIGHT);
+  applyView();
 }
 window.addEventListener("resize", resize);
 
@@ -1046,75 +1465,181 @@ for (const [label, k] of [["+", 1.25], ["−", 0.8], ["⟲", 0]]) {
   b.title = k ? (k > 1 ? "Perbesar" : "Perkecil") : "Kembalikan tampilan";
   b.addEventListener("click", () => {
     if (k) return zoomBy(k);
-    camera.position.set(14, 12.5, 14); camera.zoom = 1; controls.target.set(0, 0, 0); controls.update(); fit();
+    camera.position.set(14, 12.5, 14); camera.zoom = 1; controls.target.set(0, 0, 0); controls.update(); fit(true);
   });
   document.getElementById("zoom").appendChild(b);
 }
 
 // ---------- Klik, sorot, seret ----------
-const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 let down = null;
-function hitKey(e) {
-  if (!world) return null;
+function aim(e) {
   const rect = renderer.domElement.getBoundingClientRect();
   mouse.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
   ray.setFromCamera(mouse, camera);
+  return e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+}
+function hitKey(e) {
+  if (!world || !aim(e)) return null;
   const h = ray.intersectObjects(world.userData.hits, false)[0];
   return h ? h.object.userData.key : null;
 }
-// Fase capture: berjalan sebelum OrbitControls, supaya menyeret isi petak tidak ikut memutar kamera.
+function groundPoint(e) { aim(e); return ray.ray.intersectPlane(ground, new THREE.Vector3()); }
+const overTrash = (e) => { const t = document.getElementById("trash"); if (!t) return false; const r = t.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
+function hideCell(key, on) { // sembunyikan isi petak selama pratinjau hiasan baru melayang di atasnya
+  const g = key && world.userData.groups[key];
+  if (g) g.children.forEach((ch) => { if (!ch.userData.key && ch !== ring) ch.visible = !on; });
+}
+function startTrayDrag(e, kind, img) {
+  e.preventDefault();
+  const g = new THREE.Group(), bricks = [], ctx = newCtx(lay.theme);
+  decor(g, kind, lay.theme, rng(Date.now() & 0xffff), ctx, bricks);
+  if (bricks.length) g.add(instanced(roundedBox(0.32, 0.15, 0.2, 0.035), WHITE, bricks));
+  ctx.glows.forEach((s) => (s.visible = isNight()));
+  g.visible = false; world.add(g);
+  held = { from: "tray", kind, ghost: g, x: e.clientX, y: e.clientY };
+  floater.style.backgroundImage = img.src ? `url(${img.src})` : "";
+  moveFloater(e); floater.classList.add("show");
+  controls.enabled = false;
+}
+function moveFloater(e) { floater.style.left = `${e.clientX}px`; floater.style.top = `${e.clientY}px`; }
+function setDrop(k) {
+  if (k === dropKey) return;
+  if (held && held.from === "tray") { hideCell(dropKey, false); if (k && typeof lay.cells[k] !== "number") hideCell(k, true); }
+  dropKey = k;
+  updateRing();
+}
+// Fase capture: berjalan sebelum OrbitControls, supaya menyeret isi petak atau panah tidak ikut memutar kamera.
 stage.addEventListener("pointerdown", (e) => {
   if (e.target !== renderer.domElement) return;
   down = [e.clientX, e.clientY];
-  if (!editing || brush) return;
+  if (!editing) return;
+  aim(e);
+  const hh = ray.intersectObjects(handles.children.map((h) => h.children[2]), false)[0];
+  if (hh) {
+    const h = hh.object.userData.handle, axis = h.userData.axis, n = axis === "x" ? lay.cols : lay.rows;
+    held = { from: "handle", h, axis, n, target: n, p0: groundPoint(e) };
+    controls.enabled = false;
+    return;
+  }
   const k = hitKey(e);
-  if (k && lay.cells[k] !== undefined) { drag = k; dropKey = k; controls.enabled = false; updateRing(); }
+  if (k && lay.cells[k] !== undefined) { held = { from: "cell", key: k }; dropKey = k; controls.enabled = false; updateRing(); }
 }, true);
-renderer.domElement.addEventListener("pointermove", (e) => {
+window.addEventListener("pointermove", (e) => {
+  if (held && held.from === "handle") {
+    const p = groundPoint(e);
+    if (!p || !held.p0) return;
+    const ax = held.axis, cell = 3 * U, d = ax === "x" ? p.x - held.p0.x : p.z - held.p0.z;
+    const lo = minSide(ax), want = held.n + Math.round(d / cell);
+    const target = THREE.MathUtils.clamp(want, lo, MAX_SIDE);
+    held.h.userData.offset = THREE.MathUtils.clamp(d, (lo - held.n) * cell - 0.4, (MAX_SIDE - held.n) * cell + 0.4);
+    if (target !== held.target) { held.target = target; showGhost(ax, held.n, target); }
+    const cols = ax === "x" ? target : lay.cols, rows = ax === "z" ? target : lay.rows, diff = target - held.n;
+    sizeTag.textContent = want > MAX_SIDE ? `Paling besar ${MAX_SIDE}×${MAX_SIDE}` : want < lo ? "Masih ada tanaman di sini"
+      : `${cols} × ${rows} petak${diff ? ` (${diff > 0 ? "+" : "−"}${Math.abs(diff)} ${ax === "x" ? "kolom" : "baris"})` : ""}`;
+    sizeTag.classList.toggle("warn", want > MAX_SIDE || want < lo);
+    sizeTag.classList.add("show");
+    const left = e.clientX + 16 + sizeTag.offsetWidth > window.innerWidth - 8 ? e.clientX - 16 - sizeTag.offsetWidth : e.clientX + 16;
+    sizeTag.style.left = `${left}px`; sizeTag.style.top = `${e.clientY - 34}px`;
+    return;
+  }
+  if (held && held.from === "tray") {
+    moveFloater(e);
+    const k = hitKey(e);
+    setDrop(k);
+    const g = held.ghost, ok = k && typeof lay.cells[k] !== "number";
+    g.visible = !!ok;
+    floater.classList.toggle("hide", !!ok);
+    if (ok) g.position.copy(world.userData.groups[k].position);
+    return;
+  }
+  if (held && held.from === "cell") {
+    const k = hitKey(e);
+    if (k) setDrop(k);
+    document.getElementById("trash")?.classList.toggle("hot", overTrash(e));
+    return;
+  }
+  if (e.target !== renderer.domElement) return;
+  for (const h of handles.children) h.userData.arrow.material = arrowMat;
+  if (editing && aim(e)) {
+    const hh = ray.intersectObjects(handles.children.map((h) => h.children[2]), false)[0];
+    if (hh) { hh.object.userData.handle.userData.arrow.material = arrowHot; renderer.domElement.style.cursor = "ew-resize"; tip.classList.remove("show"); return; }
+  }
   const k = hitKey(e);
-  if (drag) { if (k && k !== dropKey) { dropKey = k; updateRing(); } return; }
   if (k !== hovered) { hovered = k; showLabels(); }
   const v = k ? lay.cells[k] : null;
   tip.textContent = !k || editing || typeof v === "number" ? "" : v ? DECOR_NAME[v] || "" : "Bedeng kosong · klik untuk menanam";
   tip.style.left = `${e.offsetX + 14}px`; tip.style.top = `${e.offsetY + 14}px`;
   tip.classList.toggle("show", !!tip.textContent);
-  renderer.domElement.style.cursor = k && (editing || typeof v !== "string") ? "pointer" : "";
+  renderer.domElement.style.cursor = k && (editing ? lay.cells[k] !== undefined : typeof v !== "string") ? (editing ? "grab" : "pointer") : "";
 });
 renderer.domElement.addEventListener("pointerleave", () => { hovered = null; tip.classList.remove("show"); showLabels(); });
 window.addEventListener("pointerup", (e) => {
-  if (drag) {
-    const from = drag, to = dropKey;
-    drag = null; dropKey = null; down = null; controls.enabled = true;
-    if (to && to !== from) { // tukar isi dua petak
-      const a = lay.cells[from], b = lay.cells[to];
-      lay.cells[to] = a;
-      if (b === undefined) delete lay.cells[from]; else lay.cells[from] = b;
+  const h = held;
+  if (h) {
+    held = null; controls.enabled = true; down = null;
+    if (h.from === "handle") { h.h.userData.offset = 0; return finishResize(h.axis, h.n, h.target); }
+    if (h.from === "tray") {
+      floater.classList.remove("show", "hide");
+      world.remove(h.ghost); disposeWorld(h.ghost);
+      hideCell(dropKey, false);
+      let k = dropKey;
+      const tapped = Math.hypot(e.clientX - h.x, e.clientY - h.y) < 6;
+      if (tapped) { // ketuk kartu = taruh di bedeng kosong pertama
+        k = null;
+        for (let r = 0; r < lay.rows && !k; r++) for (let c = 0; c < lay.cols && !k; c++) if (lay.cells[`${c},${r}`] === undefined) k = `${c},${r}`;
+        if (!k) { dropKey = null; updateRing(); return flash("Tidak ada bedeng kosong. Tarik panah hijau untuk memperluas tanah."); }
+      }
+      dropKey = null;
+      if (!k) return updateRing();
+      if (typeof lay.cells[k] === "number") { updateRing(); return flash("Petak ini berisi tanaman; pilih petak lain"); }
+      lay.cells[k] = h.kind;
       rebuild();
-    } else updateRing();
-    return;
+      const g = world.userData.groups[k]; if (g) { g.userData.pop = 0; g.scale.setScalar(0.01); }
+      return;
+    }
+    if (h.from === "cell") {
+      const from = h.key, to = dropKey;
+      dropKey = null;
+      const t = document.getElementById("trash");
+      if (t && overTrash(e)) {
+        t.classList.remove("hot");
+        if (typeof lay.cells[from] === "number") { updateRing(); return flash("Tanaman tidak bisa dibuang di sini. Hapus lewat menu tanaman di bawah."); }
+        delete lay.cells[from];
+        return rebuild();
+      }
+      if (to && to !== from) { // tukar isi dua petak
+        const a = lay.cells[from], b = lay.cells[to];
+        lay.cells[to] = a;
+        if (b === undefined) delete lay.cells[from]; else lay.cells[from] = b;
+        rebuild();
+        const g = world.userData.groups[to]; if (g) g.userData.pop = 0.55;
+      } else updateRing();
+      return;
+    }
   }
   if (!down || e.target !== renderer.domElement || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; // seret = putar, bukan klik
   down = null;
+  if (editing) return;
   const k = hitKey(e);
   if (!k) return;
   const v = lay.cells[k];
-  if (editing) {
-    if (!brush) return;
-    if (typeof v === "number") return flash("Petak ini berisi tanaman; pindahkan dulu tanamannya");
-    if (brush === "hapus") delete lay.cells[k]; else lay.cells[k] = brush;
-    rebuild();
-    return;
-  }
   if (typeof v === "number") pick(v);
   else if (v === undefined) emit({ type: "kosong" });
 });
 
 // ---------- Animasi ----------
 const clock = new THREE.Clock(), v3 = new THREE.Vector3();
+const easeBack = (x) => 1 + 2.70158 * Math.pow(x - 1, 3) + 1.70158 * Math.pow(x - 1, 2);
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
   controls.update();
   if (!world) return;
+  if (Math.abs(view.w - viewTo.w) + Math.abs(view.h - viewTo.h) + Math.abs(view.cx - viewTo.cx) + Math.abs(view.cy - viewTo.cy) > 0.001) {
+    const k = 1 - Math.exp(-dt * 7);
+    view = { cx: view.cx + (viewTo.cx - view.cx) * k, cy: view.cy + (viewTo.cy - view.cy) * k, w: view.w + (viewTo.w - view.w) * k, h: view.h + (viewTo.h - view.h) * k };
+    applyView();
+  }
   const night = isNight(), u = world.userData;
   for (const tg of tileGroups) {
     const p = tg.plant;
@@ -1122,6 +1647,25 @@ renderer.setAnimationLoop(() => {
     const lift = !editing && (tg.key === hovered || tg.tile.id === selectedId) ? 0.1 : 0;
     p.position.y += (p.userData.baseY + lift - p.position.y) * 0.15;
   }
+  for (const [k, g] of Object.entries(u.groups)) {
+    if (g.userData.pop !== undefined) { // muncul dari tanah dengan sedikit memantul
+      g.userData.pop += dt * 2.2;
+      const x = THREE.MathUtils.clamp(g.userData.pop, 0, 1), s = Math.max(0.01, easeBack(x));
+      g.scale.setScalar(s); g.position.y = (1 - x) * -0.5;
+      if (x >= 1) { delete g.userData.pop; g.scale.setScalar(1); g.position.y = 0; }
+      continue;
+    }
+    const lift = held && held.from === "cell" && held.key === k ? 0.45 + Math.sin(t * 6) * 0.05 : 0;
+    g.position.y += (lift - g.position.y) * 0.2;
+  }
+  if (held && held.from === "tray" && held.ghost.visible) { held.ghost.position.y = 0.3 + Math.sin(t * 5) * 0.06; held.ghost.rotation.y = Math.sin(t * 2) * 0.08; }
+  for (const h of handles.children) { // panah bergoyang mengajak ditarik; saat ditarik mengikuti kursor
+    const dragging = held && held.from === "handle" && held.h === h;
+    const off = dragging ? h.userData.offset : Math.max(0, Math.sin(t * 3)) * 0.18;
+    h.position.copy(h.userData.base || h.position);
+    if (h.userData.axis === "x") h.position.x += off; else h.position.z += off;
+  }
+  if (ghost) { const a = 0.22 + Math.sin(t * 5) * 0.1; ghostMat.opacity = a; cutMat.opacity = a + 0.08; ghostBed.opacity = 0.45 + Math.sin(t * 5) * 0.15; }
   sparkles.forEach((s, i) => {
     const k = t * 1.2 + s.userData.phase;
     s.position.set(Math.cos(k) * 0.75, 1.5 + Math.sin(k * 1.7) * 0.3, Math.sin(k) * 0.75);
@@ -1133,6 +1677,10 @@ renderer.setAnimationLoop(() => {
     const d = k.userData, a = t * d.speed + d.phase;
     k.position.x = d.cx + Math.cos(a) * d.rad; k.position.z = d.cz + Math.sin(a) * d.rad;
     k.rotation.y = d.speed > 0 ? -a - PI / 2 : -a + PI / 2;
+  }
+  for (const p of u.shishi) { // pancuran bambu: perlahan terisi, lalu mengetuk batu
+    const c = (t * 0.22 + p.userData.phase) % 1;
+    p.rotation.z = c < 0.88 ? 0.32 - 0.5 * (c / 0.88) : -0.18 + 0.5 * ((c - 0.88) / 0.12);
   }
   for (const p of u.petals) {
     const d = p.userData;

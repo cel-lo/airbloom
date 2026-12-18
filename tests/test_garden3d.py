@@ -102,3 +102,12 @@ def test_switching_theme_swaps_decor_for_the_new_template_but_keeps_plants(tmp_p
 def test_corrupt_layout_file_starts_fresh(tmp_path):
     (tmp_path / "kebun3d.json").write_text("{rusak", encoding="utf-8")
     assert plants_in(load_layout(tmp_path, [4])) == [4]
+
+
+def test_new_japanese_buildings_can_be_placed(tmp_path):
+    lay = load_layout(tmp_path, [])
+    kinds = ["aula", "rumah", "zen", "lentera", "matsu", "bambu"]
+    cells = {f"{i % 3},{i // 3}": k for i, k in enumerate(kinds)}
+    lay = update_layout(tmp_path, {**lay, "theme": "jepang", "cols": 3, "rows": 2, "cells": cells}, [])
+    lay = update_layout(tmp_path, {**lay, "cells": cells}, [])
+    assert lay["cells"] == cells
