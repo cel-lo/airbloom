@@ -71,6 +71,15 @@ Otak bawaan `qwen2.5:7b` bertanya balik pada 5 dari 5 cerita kurang lengkap di e
 .venv\Scripts\python scripts\eval_rec.py
 ```
 
+## Menilai jawaban Tanya Master
+
+```powershell
+.venv\Scripts\python -m streamlit run scripts\nilai_jawaban.py
+```
+
+Halaman ini menampilkan jawaban satu per satu dengan nama otak disamarkan. Nilai langsung tersimpan ke `reports/rag/penilaian_manual.csv`. Setelah semua dinilai, tekan **Hitung rekap**.
+
+
 ## Bahan laporan
 
 Katalog berisi 31 tanaman (sumber dan aturan pengisian: `data/SUMBER.md`). Setelah evaluasi di atas dijalankan, ukur efisiensi lalu rangkum semua angka:
