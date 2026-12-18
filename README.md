@@ -20,6 +20,8 @@ Aplikasi demo:
 
 Buka http://localhost:8501. Data Kebunku tersimpan di `data/user/` (tidak masuk git). Periksa data tanaman dengan `.venv\Scripts\python scripts\check_data.py`.
 
+Halaman Kebunku menampilkan kebun 3D low-poly (three.js 0.187, lisensi MIT, file lokal di `app/components/kebun3d/three/`, jadi tetap jalan tanpa internet). Setiap tanaman di Kebunku jadi satu petak; ikon di atasnya menunjukkan status (perlu disiram, perlu dicek, siap panen), dan mengkliknya membuka detail tanaman itu.
+
 ## Deteksi penyakit daun
 
 Model dilatih sendiri (EfficientNet-B0, transfer learning) untuk 21 kelas pada cabai, tomat, kentang, jagung, dan stroberi. Model aplikasi adalah varian v2 (PlantVillage + 75% PlantDoc train, augmentasi kuat). Hasil evaluasi: `reports/disease/RINGKASAN.md`; perbandingan varian: `reports/disease/VARIAN.md`. Lisensi data: `data/disease/LISENSI.md`.

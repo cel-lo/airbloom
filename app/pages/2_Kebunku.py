@@ -5,9 +5,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import streamlit as st  # noqa: E402
 
+from kebun3d import kebun3d  # noqa: E402
 from state import get_catalog, get_store  # noqa: E402
 
 from airbloom.garden import ENTRY_KINDS, GardenError  # noqa: E402
+from airbloom.garden3d import scene_tiles  # noqa: E402
 from airbloom.reminders import format_date, watering_status  # noqa: E402
 
 st.title("Kebunku")
@@ -17,9 +19,18 @@ if not plants:
     st.info("Kebunku masih kosong. Tambahkan tanaman dari Katalog.")
     st.stop()
 
-gp = st.selectbox("Tanaman", plants, format_func=lambda p: p.nickname)
+all_entries = {p.id: store.entries(p.id) for p in plants}
+if st.session_state.get("pilih") not in plants:
+    st.session_state.pilih = plants[0]
+klik = kebun3d(scene_tiles([(p, catalog.get(p.plant_id), all_entries[p.id]) for p in plants], date.today()),
+               selected=st.session_state.pilih.id)
+if klik and klik.get("t") != st.session_state.get("_klik_t"):  # klik baru di kebun 3D
+    st.session_state._klik_t = klik["t"]
+    st.session_state.pilih = next((p for p in plants if p.id == klik["id"]), st.session_state.pilih)
+
+gp = st.selectbox("Tanaman", plants, format_func=lambda p: p.nickname, key="pilih")
 plant = catalog.get(gp.plant_id)
-entries = store.entries(gp.id)
+entries = all_entries[gp.id]
 st.subheader(gp.nickname)
 st.caption(f"{plant.local_name if plant else gp.plant_id} · mulai tanam {format_date(gp.started_on)}")
 if plant:

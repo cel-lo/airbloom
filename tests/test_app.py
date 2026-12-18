@@ -215,3 +215,14 @@ def test_saran_accepts_quick_harvest_false(saran_env):
     at.session_state["f_quick_harvest"] = False  # otak kadang mengisi false
     at.run()
     assert not at.exception, at.exception
+
+
+def test_kebunku_switches_plant_with_selectbox(user_dir):
+    store = GardenStore(user_dir)
+    store.add_plant("selada", "Selada balkon", date(2026, 12, 1))
+    store.add_plant("selada", "Selada teras", date(2026, 12, 5))
+    at = run("pages/2_Kebunku.py")
+    assert at.subheader[0].value == "Selada balkon"
+    at.selectbox(key="pilih").select_index(1).run()
+    assert not at.exception, at.exception
+    assert at.subheader[0].value == "Selada teras"
