@@ -3,19 +3,34 @@
 <head>
 <meta charset="utf-8">
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
-  body { background: transparent; }
-  #stage { background: radial-gradient(110% 85% at 50% 40%, #4a4036 0%, #2f2924 55%, #1f1b18 100%); }
-  #stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: "Plus Jakarta Sans", system-ui, sans-serif; background: transparent; }
+  #stage { position: relative; width: 100%; height: 560px; border-radius: 20px; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 35%, #f6fbf1 0%, #deefd9 55%, #c5dfcf 100%); transition: background .6s; }
+  #stage.night { background: radial-gradient(110% 85% at 50% 40%, #34405a 0%, #222a3d 55%, #151a27 100%); }
+  #stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s;
     background-image: radial-gradient(1px 1px at 12% 18%, #fff7d6 50%, transparent 51%), radial-gradient(1px 1px at 78% 12%, #fff7d6 50%, transparent 51%),
       radial-gradient(1.5px 1.5px at 88% 64%, #fff7d6 50%, transparent 51%), radial-gradient(1px 1px at 8% 72%, #fff7d6 50%, transparent 51%),
-      radial-gradient(1px 1px at 42% 8%, #fff7d6 50%, transparent 51%), radial-gradient(1.5px 1.5px at 62% 90%, #fff7d6 50%, transparent 51%); }
-  #stage { position: relative; width: 100%; height: 560px; border-radius: 20px; overflow: hidden; }
+      radial-gradient(1px 1px at 42% 8%, #fff7d6 50%, transparent 51%), radial-gradient(1.5px 1.5px at 62% 90%, #fff7d6 50%, transparent 51%),
+      radial-gradient(1px 1px at 30% 40%, #fff7d6 50%, transparent 51%), radial-gradient(1px 1px at 92% 30%, #fff7d6 50%, transparent 51%); }
+  #stage.night::before { opacity: .7; }
   canvas { display: block; cursor: grab; }
   canvas:active { cursor: grabbing; }
+
+  /* Bilah alat */
+  #bar { position: absolute; left: 12px; top: 12px; display: flex; flex-direction: column; gap: 6px; z-index: 3; }
+  #bar .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 0; cursor: pointer; padding: 6px 12px; border-radius: 999px; font-family: inherit; font-size: 12px; font-weight: 600;
+    color: #24402e; background: rgba(255, 255, 255, .78); box-shadow: 0 2px 8px rgba(20, 50, 30, .12); backdrop-filter: blur(6px); }
+  .chip:hover { background: #fff; }
+  .chip.on { background: #1e9e55; color: #fff; }
+  .chip.primary { background: #1e9e55; color: #fff; padding: 7px 16px; }
+  .night .chip:not(.on):not(.primary) { color: #f1ead9; background: rgba(255, 255, 255, .14); }
+  .night .chip:not(.on):not(.primary):hover { background: rgba(255, 255, 255, .24); }
+
+  /* Label tanaman */
   .label { position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer;
     display: flex; align-items: center; gap: 6px; padding: 5px 10px 5px 8px; border-radius: 999px;
-    background: rgba(255, 255, 255, .9); box-shadow: 0 4px 14px rgba(20, 50, 30, .14);
+    background: rgba(255, 255, 255, .92); box-shadow: 0 4px 14px rgba(20, 50, 30, .14);
     font-size: 12px; font-weight: 700; color: #16301f; white-space: nowrap; user-select: none;
     border: 1.5px solid transparent; transition: transform .15s; }
   .label:hover { transform: translate(-50%, -100%) scale(1.06); }
@@ -30,17 +45,24 @@
     animation: bob 2.4s ease-in-out infinite; }
   @keyframes bob { 50% { transform: translateY(-4px); } }
   .label .st { font-weight: 500; color: #5f7366; }
-  .hint { position: absolute; left: 14px; bottom: 12px; font-size: 11px; color: #e9e1d2;
-    background: rgba(255, 255, 255, .1); max-width: calc(100% - 150px); padding: 4px 10px; border-radius: 999px; }
+  .editing .label { display: none; }
+
+  .tip { position: absolute; pointer-events: none; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 600;
+    color: #24402e; background: rgba(255, 255, 255, .92); box-shadow: 0 3px 10px rgba(20, 50, 30, .15); opacity: 0; transition: opacity .12s; z-index: 2; }
+  .tip.show { opacity: 1; }
+  .hint { position: absolute; left: 14px; bottom: 12px; font-size: 11px; color: #3f5a48; max-width: calc(100% - 150px);
+    background: rgba(255, 255, 255, .6); padding: 4px 10px; border-radius: 999px; }
+  .night .hint { color: #e9e1d2; background: rgba(255, 255, 255, .1); }
+  .hint.warn { color: #fff; background: #d9822b; }
   #zoom { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 6px; z-index: 2; }
   .zoom { width: 30px; height: 30px; border-radius: 50%; border: 0; cursor: pointer; font-size: 16px; font-weight: 700;
-    color: #f3ead9; background: rgba(255, 255, 255, .14); backdrop-filter: blur(4px); }
-  .zoom:hover { background: rgba(255, 255, 255, .26); }
+    color: #24402e; background: rgba(255, 255, 255, .7); backdrop-filter: blur(4px); }
+  .night .zoom { color: #f3ead9; background: rgba(255, 255, 255, .14); }
 </style>
 <script type="importmap">{ "imports": { "three": "./three/three.module.js" } }</script>
 </head>
 <body>
-<div id="stage"><div id="zoom"></div><div class="hint">Seret: putar · Ctrl + gulir: zoom · Klik tanaman: detail</div></div>
+<div id="stage"><div id="bar"></div><div id="tip" class="tip"></div><div id="zoom"></div><div class="hint" id="hint"></div></div>
 <script type="module" src="./kebun3d.js"></script>
 </body>
 </html>

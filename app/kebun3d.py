@@ -6,6 +6,8 @@ import streamlit.components.v1 as components
 _component = components.declare_component("kebun3d", path=str(Path(__file__).parent / "components" / "kebun3d"))
 
 
-def kebun3d(tiles: list[dict], selected: int | None, key: str = "kebun3d") -> dict | None:
-    """Menggambar kebun; mengembalikan {"id", "t"} saat pengguna mengklik tanaman, selain itu None."""
-    return _component(tiles=tiles, selected=selected, key=key, default=None)
+def kebun3d(tiles: list[dict], selected: int | None, layout: dict, key: str = "kebun3d") -> dict | None:
+    """Menggambar kebun. Mengembalikan kejadian terakhir dari pengguna, selain itu None:
+    {"type": "pilih", "id"} klik tanaman, {"type": "kosong"} klik bedeng kosong,
+    {"type": "atur", "layout"} tata letak/tema/waktu diubah. Semua membawa "t" (waktu klik)."""
+    return _component(tiles=tiles, selected=selected, layout=layout, key=key, default=None)

@@ -9,24 +9,30 @@ from kebun3d import kebun3d  # noqa: E402
 from state import get_catalog, get_store  # noqa: E402
 
 from airbloom.garden import ENTRY_KINDS, GardenError  # noqa: E402
-from airbloom.garden3d import scene_tiles  # noqa: E402
+from airbloom.garden3d import load_layout, scene_tiles, update_layout  # noqa: E402
 from airbloom.reminders import format_date, watering_status  # noqa: E402
 
 st.title("Kebunku")
 catalog, store = get_catalog(), get_store()
 plants = store.list_plants()
+ids = [p.id for p in plants]
+if plants and st.session_state.get("pilih") not in plants:
+    st.session_state.pilih = plants[0]
+all_entries = {p.id: store.entries(p.id) for p in plants}
+ev = kebun3d(scene_tiles([(p, catalog.get(p.plant_id), all_entries[p.id]) for p in plants], date.today()),
+             selected=st.session_state.pilih.id if plants else None, layout=load_layout(store.root, ids))
+if ev and ev.get("t") != st.session_state.get("_klik_t"):  # kejadian baru dari kebun 3D
+    st.session_state._klik_t = ev["t"]
+    if ev.get("type") == "atur":
+        update_layout(store.root, ev.get("layout"), ids)
+        st.rerun()  # ganti tema mengisi hiasan template; kebun perlu digambar ulang
+    elif ev.get("type") == "kosong":
+        st.info("Bedeng ini masih kosong. Tambahkan tanaman dari Katalog; tanaman baru otomatis menempati bedeng kosong.")
+    elif plants:
+        st.session_state.pilih = next((p for p in plants if p.id == ev.get("id")), st.session_state.pilih)
 if not plants:
     st.info("Kebunku masih kosong. Tambahkan tanaman dari Katalog.")
     st.stop()
-
-all_entries = {p.id: store.entries(p.id) for p in plants}
-if st.session_state.get("pilih") not in plants:
-    st.session_state.pilih = plants[0]
-klik = kebun3d(scene_tiles([(p, catalog.get(p.plant_id), all_entries[p.id]) for p in plants], date.today()),
-               selected=st.session_state.pilih.id)
-if klik and klik.get("t") != st.session_state.get("_klik_t"):  # klik baru di kebun 3D
-    st.session_state._klik_t = klik["t"]
-    st.session_state.pilih = next((p for p in plants if p.id == klik["id"]), st.session_state.pilih)
 
 gp = st.selectbox("Tanaman", plants, format_func=lambda p: p.nickname, key="pilih")
 plant = catalog.get(gp.plant_id)
