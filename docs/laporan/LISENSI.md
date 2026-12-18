@@ -19,7 +19,7 @@ Ringkasan satu halaman. Rincian, kutipan ilmiah, dan catatan privasi ada di berk
 |---|---|---|---|
 | EfficientNet-B0, bobot ImageNet (torchvision) | Kode BSD-3; bobot ImageNet untuk riset/non-komersial | Titik awal transfer learning | [data/disease/LISENSI.md](../../data/disease/LISENSI.md) |
 | Model penyakit AirBloom (`models/disease/model.pt`) | Turunan PlantVillage (CC BY-SA 3.0) dan PlantDoc (CC BY 4.0), jadi dibagikan dengan CC BY-SA 3.0 dan atribusi keduanya | Cek Foto | [data/disease/LISENSI.md](../../data/disease/LISENSI.md) |
-| Qwen2.5-7B-Instruct (Ollama) | Apache 2.0 | Otak lokal bawaan | [data/qa/LISENSI.md](../../data/qa/LISENSI.md) |
+| Qwen2.5-7B-Instruct (Ollama) | Apache 2.0 | Otak lokal, cadangan Gemini | [data/qa/LISENSI.md](../../data/qa/LISENSI.md) |
 | Qwen2.5-3B-Instruct (Ollama) | Qwen Research License (non-komersial) | Pembanding ringan | [data/qa/LISENSI.md](../../data/qa/LISENSI.md) |
 | Gemini (`gemini-flash-latest`) | Ketentuan Gemini API Google | Cadangan dan pembanding; key hanya di server | [data/qa/LISENSI.md](../../data/qa/LISENSI.md) |
 | intfloat/multilingual-e5-small | MIT | Pencarian panduan | [data/qa/LISENSI.md](../../data/qa/LISENSI.md) |
@@ -42,5 +42,5 @@ Lisensi dibaca dari metadata paket yang terpasang.
 
 - Gambar dataset tidak didistribusikan ulang dan tidak masuk git. Skrip mengunduhnya dari sumber aslinya.
 - Data pengguna (`data/user/`: catatan, foto, `garden.db`) tidak pernah masuk git. Cerita di Saran Tanaman tidak disimpan ke disk.
-- Di mode lokal, pertanyaan dan catatan tidak keluar dari komputer. Data dikirim ke Google hanya bila Gemini dipakai. Aturan rincinya ada di [data/qa/LISENSI.md](../../data/qa/LISENSI.md).
+- Di mode lokal (tanpa `GEMINI_API_KEY`), pertanyaan dan catatan tidak keluar dari komputer. Bila kunci diisi, Gemini menjadi otak utama dan pertanyaan, potongan panduan, tiga tanya-jawab terakhir, serta cerita di halaman Saran dikirim ke Google. Aturan rincinya ada di [data/qa/LISENSI.md](../../data/qa/LISENSI.md).
 - Tidak ada dosis pestisida atau pupuk kimia. Tidak ada klaim tanaman membersihkan polusi. Diagnosis selalu disebut kemungkinan, bukan kepastian.

@@ -31,8 +31,8 @@ flowchart LR
   end
 
   subgraph LLM[Otak bahasa]
-    OL[Ollama · Qwen 2.5 7B<br/>lokal, default]
-    GM[Gemini API<br/>cadangan, key di server]
+    GM[Gemini API<br/>utama bila key diisi, key di server]
+    OL[Ollama · Qwen 2.5 7B<br/>lokal, cadangan]
   end
 
   S --> REC
@@ -114,22 +114,24 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  Q[Pertanyaan] --> D{Tanya dosis pestisida?}
-  D -- ya --> MD[Pesan aman: tidak memberi dosis]
+  Q[Pertanyaan + 3 tanya-jawab terakhir] --> D{Tanya dosis pestisida<br/>atau pupuk kimia?}
+  D -- ya --> MD[Templat aman: tidak memberi dosis]
   D -- tidak --> P{Klaim tanaman<br/>membersihkan polusi?}
-  P -- ya --> MP[Pesan: tidak ada bukti di panduan]
-  P -- tidak --> N{Tanaman diketahui?<br/>dari pertanyaan atau Kebunku}
-  N -- tidak --> MN[Tanya balik: tanaman apa?]
-  N -- ya --> R[Cari 4 potongan panduan<br/>e5 multibahasa]
+  P -- ya --> MP[Templat: tidak ada bukti di panduan]
+  P -- tidak --> N[Tanaman dari pertanyaan, pilihan Kebunku,<br/>atau percakapan sebelumnya; boleh kosong]
+  N --> R[Cari 4 potongan: panduan tanaman itu<br/>+ dasar berkebun, e5 multibahasa]
   R --> S{Skor ≥ ambang?}
-  S -- tidak --> NO[Belum punya sumber,<br/>tidak menebak]
-  S -- ya --> PR[Prompt: potongan panduan + profil tanaman<br/>+ catatan Kebunku + cek foto terakhir]
-  PR --> LL{Otak lokal hidup?}
-  LL -- ya --> A[Jawaban Qwen 7B + nomor sumber]
-  LL -- tidak --> GM{Gemini hidup?}
-  GM -- ya --> A
-  GM -- tidak --> FB[Tampilkan potongan panduan apa adanya]
-  A --> G{Jawaban memuat takaran?}
+  S -- ya --> PR[Prompt: potongan panduan + riwayat]
+  S -- tidak --> PU[Prompt: tanpa potongan,<br/>boleh pengetahuan umum]
+  PR --> LL{Gemini menjawab?<br/>tidak sibuk, kuota ada, < 20 s}
+  PU --> LL
+  LL -- ya --> A[Jawaban mengalir + nomor sumber]
+  LL -- tidak --> OL{Ollama Qwen 7B hidup?}
+  OL -- ya --> A
+  OL -- tidak --> FB[Potongan panduan apa adanya,<br/>atau belum punya sumber]
+  A --> T{Model menulis DI_LUAR_TOPIK?}
+  T -- ya --> NO[Tolak: bukan pertanyaan tanaman]
+  T -- tidak --> G{Takaran sekalimat dengan<br/>obat atau pupuk kimia?}
   G -- ya --> MD
-  G -- tidak --> OK[Tampilkan + sumber]
+  G -- tidak --> OK[Tampilkan + sumber;<br/>bagian tanpa sumber diberi tanda]
 ```
