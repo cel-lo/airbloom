@@ -24,6 +24,15 @@
 html, body, #root { margin: 0; height: 100%; }
 body { background: #dfeedb; overflow: hidden; }
 button, input, select, textarea { font: inherit; color: inherit; }
+
+/* ---------- Scrollbar: tipis, membulat, hijau lembut; tanpa tombol panah ---------- */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+::-webkit-scrollbar-thumb { background: rgba(30, 158, 85, .22); border-radius: 99px; border: 4px solid transparent; background-clip: padding-box; min-height: 40px; }
+::-webkit-scrollbar-thumb:hover { background-color: rgba(30, 158, 85, .5); border-width: 3px; }
+::-webkit-scrollbar-thumb:active { background-color: #1e9e55; }
+@supports (-moz-appearance: none) { * { scrollbar-width: thin; scrollbar-color: rgba(30, 158, 85, .35) transparent; } }
 button { cursor: pointer; }
 a { color: var(--green); }
 h1, h2, h3, p { margin: 0; }
@@ -84,7 +93,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---------- Isi halaman ---------- */
 .page { position: fixed; z-index: 10; inset: 100px 20px 20px 100px; overflow: auto; display: flex; flex-direction: column; gap: 16px;
-  scrollbar-width: thin; padding-bottom: 4px; }
+  padding-bottom: 4px; }
 .head { display: flex; align-items: center; gap: 16px; padding: 16px 20px; flex-wrap: wrap; }
 .head h1 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
 .head p { color: var(--muted); font-size: 13px; }
@@ -172,7 +181,7 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 .home .maphint { position: fixed; z-index: 10; left: 100px; top: 152px; margin: 0; padding: 4px 12px; border-radius: 10px; font-size: 12px;
   color: var(--muted); background: rgba(255, 255, 255, .55); backdrop-filter: blur(10px); pointer-events: none; }
 .home .mapbar button.on { background: var(--lime); border-color: var(--lime); }
-.home .side { position: fixed; z-index: 10; top: 100px; right: 20px; width: 350px; bottom: 296px; padding: 18px; overflow: auto; scrollbar-width: none;
+.home .side { position: fixed; z-index: 10; top: 100px; right: 20px; width: 350px; bottom: 296px; padding: 18px; overflow: auto;
   display: flex; flex-direction: column; gap: 12px; }
 .home .bottom { position: fixed; z-index: 10; left: 20px; right: 20px; bottom: 20px; height: 260px; display: grid; grid-template-columns: 330px 1fr 350px; gap: 16px; }
 .home .bottom > .glass { padding: 18px 20px; overflow: hidden; display: flex; flex-direction: column; }
@@ -239,7 +248,7 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 .chat .list .dotc { margin-top: 6px; }
 .convo { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .convo .top { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: center; }
-.msgs { flex: 1; overflow: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; }
+.msgs { flex: 1; overflow: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
 .msg-user { align-self: flex-end; max-width: 72%; background: var(--green); color: #fff; padding: 12px 16px; border-radius: 18px 18px 4px 18px;
   line-height: 1.5; box-shadow: 0 6px 16px rgba(30, 158, 85, .25); }
 .msg-bot { display: flex; gap: 12px; max-width: 86%; }
@@ -296,3 +305,41 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
   .page { inset: 82px 10px 84px 10px; }
   .home .side, .home .bottom, .home .mapbar { position: static; width: auto; }
 }
+
+/* ---------- Pilihan kustom (Select.jsx) ---------- */
+.pick { width: 100%; min-height: 42px; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 10px; border-radius: 14px; text-align: left;
+  border: 1px solid rgba(20, 48, 31, .08); background: #fff; transition: border-color .15s, box-shadow .15s, background .15s; }
+.pick:hover { border-color: rgba(30, 158, 85, .45); }
+.pick:focus-visible, .pick.open { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(30, 158, 85, .14); }
+.pick.empty .pick-text { color: var(--muted); }
+.pick.filled { background: linear-gradient(90deg, #f3fce0, #fff 70%); border-color: rgba(140, 186, 46, .55); }
+.pick-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 13.5px; }
+.pick-chev { color: var(--muted); flex: none; transition: transform .2s; }
+.pick.open .pick-chev { transform: rotate(180deg); color: var(--green); }
+.pick-ic { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; flex: none; background: #e3f7e9; color: var(--green-dark); }
+.pick-ai { font-size: 10px; font-weight: 800; letter-spacing: .04em; padding: 2px 6px; border-radius: 6px; background: var(--lime); color: var(--green-dark); flex: none; }
+.pick-list { position: fixed; z-index: 100; max-height: 320px; overflow: auto; padding: 6px; border-radius: 18px; display: grid; gap: 2px;
+  background: rgba(255, 255, 255, .92); backdrop-filter: blur(20px) saturate(1.4); -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, .9); box-shadow: 0 18px 50px rgba(24, 58, 36, .2), 0 2px 6px rgba(24, 58, 36, .06);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif; color: var(--ink); font-size: 14px; animation: pop .16s ease both; transform-origin: top; }
+.pick-list.up { transform-origin: bottom; }
+@keyframes pop { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
+.pick-opt { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; cursor: pointer; }
+.pick-opt.act { background: rgba(30, 158, 85, .08); }
+.pick-opt.on { background: #e3f7e9; }
+.pick-opt.on .pick-ic { background: var(--green); color: #fff; }
+.pick-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pick-body b { font-size: 13.5px; font-weight: 600; }
+.pick-body small { font-size: 11.5px; color: var(--muted); }
+.pick-check { color: var(--green); flex: none; }
+
+/* ---------- Jenis catatan: tombol ikon ---------- */
+.kinds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.kind { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px 7px; border-radius: 12px; border: 1.5px solid transparent;
+  background: #fff; font-size: 11px; font-weight: 600; color: var(--muted); transition: transform .12s, border-color .15s, background .15s; }
+.kind:hover { transform: translateY(-1px); border-color: rgba(30, 158, 85, .3); }
+.kind .k-ic { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; transition: transform .2s; }
+.kind.on { border-color: var(--green); background: #f1fbf4; color: var(--green-dark); box-shadow: 0 4px 12px rgba(30, 158, 85, .15); }
+.kind.on .k-ic { transform: scale(1.08); }
+input[type="date"].input { padding-right: 8px; font-weight: 600; font-size: 13.5px; }
+input[type="date"].input::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .55; filter: invert(35%) sepia(60%) saturate(500%) hue-rotate(95deg); }

@@ -63,7 +63,16 @@
   #tray { display: none; gap: 10px; align-items: stretch; height: 120px; margin-top: 10px; padding: 8px 10px; box-sizing: border-box;
     border-radius: 18px; background: #f4f1ea; box-shadow: inset 0 0 0 1px rgba(60, 50, 30, .08); }
   #tray.show { display: flex; }
-  #tray .cards { flex: 1; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: thin; }
+  #tray .cards { flex: 1; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+  /* ---------- Scrollbar: tipis, membulat, hijau lembut; tanpa tombol panah ---------- */
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  ::-webkit-scrollbar-thumb { background: rgba(30, 158, 85, .22); border-radius: 99px; border: 4px solid transparent; background-clip: padding-box; min-height: 40px; }
+  ::-webkit-scrollbar-thumb:hover { background-color: rgba(30, 158, 85, .5); border-width: 3px; }
+  ::-webkit-scrollbar-thumb:active { background-color: #1e9e55; }
+  @supports (-moz-appearance: none) { * { scrollbar-width: thin; scrollbar-color: rgba(30, 158, 85, .35) transparent; } }
+
   .card { flex: 0 0 96px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; padding: 4px 4px 6px;
     border-radius: 14px; background: #fff; box-shadow: 0 2px 8px rgba(40, 50, 30, .12); cursor: grab; user-select: none; touch-action: none;
     font-size: 11px; font-weight: 700; color: #2d3b30; transition: transform .12s, box-shadow .12s; }

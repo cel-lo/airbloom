@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import { Camera, Droplets, LayoutGrid, MessageCircle, NotebookPen, Plus, Scissors, Sprout, Trash2, Wheat, Box } from "lucide-react";
+import { Camera, Droplets, LayoutGrid, MessageCircle, NotebookPen, Plus, Scissors, Shovel, Sprout, Trash2, Wheat, Box } from "lucide-react";
 import { api } from "../api.js";
 import Garden3D from "../Garden3D.jsx";
 import { ago, FAMILY, fmtDate, go, isoToday, PlantArt, STATUS, StatusPill } from "../ui.jsx";
 
 const FILTERS = ["Semua", "Sayur", "Bumbu", "Buah", "Hias"];
 const KIND_ICON = { siram: [Droplets, "#e0efff", "#1e5fa3"], cek_foto: [Camera, "#fff1dc", "#b45309"], panen: [Wheat, "#eaf8c9", "#4d7c0f"],
-  pangkas: [Scissors, "#f1ecfb", "#6941c6"], foto: [Camera, "#e3f7e9", "#166534"] };
+  pangkas: [Scissors, "#f1ecfb", "#6941c6"], foto: [Camera, "#e3f7e9", "#166534"], pupuk: [Sprout, "#eaf8c9", "#3f6212"],
+  pindah_pot: [Shovel, "#f6ede3", "#8a5a2b"], catatan: [NotebookPen, "#eef2ee", "#5d6f63"] };
 
 export default function Kebunku({ garden, params, reload, notify }) {
   const { plants, today } = garden;
@@ -138,12 +139,17 @@ function Detail({ p, today, reload, notify, onRemoved }) {
 
       <form className="tile stack" style={{ padding: 14, gap: 10 }} onSubmit={save}>
         <h3><NotebookPen size={16} style={{ verticalAlign: -3, marginRight: 6 }} />Tambah catatan</h3>
-        <div className="grid2" style={{ gap: 8 }}>
-          <select className="input" value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Jenis catatan">
-            {Object.entries(kinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
-          <input className="input" type="date" value={on} max={today} onChange={(e) => setOn(e.target.value)} aria-label="Tanggal" />
+        <div className="kinds" role="radiogroup" aria-label="Jenis catatan">
+          {Object.entries(kinds).map(([k, v]) => {
+            const [Icon, bg, fg] = KIND_ICON[k] || KIND_ICON.catatan;
+            return (
+              <button type="button" key={k} role="radio" aria-checked={kind === k} className={`kind${kind === k ? " on" : ""}`} onClick={() => setKind(k)}>
+                <span className="k-ic" style={{ background: kind === k ? fg : bg, color: kind === k ? "#fff" : fg }}><Icon size={16} /></span>{v}
+              </button>
+            );
+          })}
         </div>
+        <input className="input" type="date" value={on} max={today} onChange={(e) => setOn(e.target.value)} aria-label="Tanggal" />
         <textarea className="input" rows={2} style={{ minHeight: 60 }} value={note} maxLength={2000} onChange={(e) => setNote(e.target.value)} placeholder="Apa yang kamu lihat atau lakukan hari ini?" />
         <label className="drop"><input type="file" accept="image/*" onChange={(e) => setPhoto(e.target.files[0] || null)} /><Camera size={16} />{photo ? photo.name : "Tambah foto (opsional)"}</label>
         {err && <p className="err">{err}</p>}

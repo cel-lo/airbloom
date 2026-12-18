@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { BookOpen, Camera, Clock, Plus, Search, X } from "lucide-react";
+import { BookOpen, Camera, Clock, MapPin, Plus, Search, SunMedium, X } from "lucide-react";
 import { api } from "../api.js";
-import { PlantArt } from "../ui.jsx";
+import { lightOptions, locationOptions, PlantArt } from "../ui.jsx";
+import Select from "../Select.jsx";
 
 const LEVEL = { 1: ["Mudah", "ok"], 2: ["Sedang", "blue"], 3: ["Perlu telaten", "warn"] };
 
@@ -31,8 +32,10 @@ export default function Katalog({ params, reload, notify }) {
         <div className="grow" />
         <div className="search" style={{ margin: 0, maxWidth: 300, display: "block" }}><Search size={18} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama atau nama latin…" /></div>
         {meta && <>
-          <select className="input" style={{ width: 170 }} value={location} onChange={(e) => setLocation(e.target.value)} aria-label="Tempat"><option value="">Semua tempat</option>{Object.entries(meta.locations).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-          <select className="input" style={{ width: 170 }} value={light} onChange={(e) => setLight(e.target.value)} aria-label="Cahaya"><option value="">Semua cahaya</option>{Object.entries(meta.lights).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+          <Select label="Tempat" style={{ width: 210 }} value={location} onChange={setLocation}
+            options={[{ value: "", label: "Semua tempat", icon: MapPin, color: "#7b8b80" }, ...locationOptions(meta.locations)]} />
+          <Select label="Cahaya" style={{ width: 210 }} value={light} onChange={setLight}
+            options={[{ value: "", label: "Semua cahaya", icon: SunMedium, color: "#7b8b80" }, ...lightOptions(meta.lights)]} />
         </>}
       </div>
       {meta && (

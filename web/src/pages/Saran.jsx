@@ -1,14 +1,22 @@
 import { useEffect, useState } from "react";
-import { Loader2, Lock, Plus, Search, Sparkles, Wand2 } from "lucide-react";
+import { Coffee, Hourglass, Loader2, Lock, Plus, Rabbit, Search, Shuffle, Snowflake, Sparkles, Sprout, ThermometerSun, Turtle, Utensils, Wand2, Zap, Flower2 } from "lucide-react";
 import { api } from "../api.js";
-import { Bar, PlantArt } from "../ui.jsx";
+import { Bar, lightOptions, locationOptions, PlantArt } from "../ui.jsx";
+import Select from "../Select.jsx";
 
 const ANY = "";
+const ANYOPT = { value: ANY, label: "Tidak masalah", icon: Shuffle, color: "#7b8b80", hint: "Semua tanaman tetap dipertimbangkan" };
 const CHOICES = {
-  time: ["Waktu luang untuk merawat", { [ANY]: "Tidak masalah", sedikit: "Sedikit (sering sibuk)", sedang: "Sedang", banyak: "Banyak" }],
-  goal: ["Tujuan", { [ANY]: "Tidak masalah", pangan: "Untuk dimakan", hias: "Tanaman hias", keduanya: "Keduanya" }],
-  hot: ["Tempatnya panas?", { [ANY]: "Tidak masalah", true: "Ya, panas", false: "Tidak" }],
-  quick_harvest: ["Ingin cepat panen?", { [ANY]: "Tidak masalah", true: "Ya", false: "Tidak" }],
+  time: ["Waktu luang untuk merawat", [ANYOPT, { value: "sedikit", label: "Sedikit", hint: "Sering sibuk atau bepergian", icon: Zap, color: "#e8890d" },
+    { value: "sedang", label: "Sedang", hint: "Sempat menengok tiap beberapa hari", icon: Coffee, color: "#8a5a2b" },
+    { value: "banyak", label: "Banyak", hint: "Senang merawat setiap hari", icon: Hourglass, color: "#1e9e55" }]],
+  goal: ["Tujuan", [ANYOPT, { value: "pangan", label: "Untuk dimakan", hint: "Sayur, bumbu, atau buah", icon: Utensils, color: "#c2650a" },
+    { value: "hias", label: "Tanaman hias", hint: "Mempercantik rumah", icon: Flower2, color: "#b04fb5" },
+    { value: "keduanya", label: "Keduanya", hint: "Campuran pangan dan hias", icon: Sprout, color: "#1e9e55" }]],
+  hot: ["Tempatnya panas?", [ANYOPT, { value: "true", label: "Ya, panas", hint: "Terik atau pengap di siang hari", icon: ThermometerSun, color: "#e2392d" },
+    { value: "false", label: "Tidak", hint: "Sejuk atau biasa saja", icon: Snowflake, color: "#3a8fd6" }]],
+  quick_harvest: ["Ingin cepat panen?", [ANYOPT, { value: "true", label: "Ya, secepatnya", hint: "Pilih yang panen dalam hitungan minggu", icon: Rabbit, color: "#1e9e55" },
+    { value: "false", label: "Tidak, santai", hint: "Boleh menunggu lebih lama", icon: Turtle, color: "#5d6f63" }]],
 };
 const STORIES = [
   "Aku ngekos, cuma ada balkon kecil yang panas kena matahari siang. Sering pergi, pengen sayur buat masak.",
@@ -30,8 +38,8 @@ export default function Saran({ reload, notify }) {
   const [added, setAdded] = useState({});
   useEffect(() => { api.meta().then(setMeta).catch((e) => setErr(e.message)); }, []);
   const choices = meta ? {
-    location: ["Tempat menanam", { [ANY]: "Pilih dulu…", ...meta.locations }],
-    light: ["Cahaya di tempat itu", { [ANY]: "Pilih dulu…", ...meta.lights }], ...CHOICES } : null;
+    location: ["Tempat menanam", locationOptions(meta.locations)],
+    light: ["Cahaya di tempat itu", lightOptions(meta.lights)], ...CHOICES } : null;
 
   const read = async () => {
     setBusy("baca"); setErr(""); setNote("");
@@ -66,11 +74,10 @@ export default function Saran({ reload, notify }) {
           {choices && (
             <div className="grid2">
               {Object.entries(choices).map(([k, [label, opts]]) => (
-                <label key={k} className="field"><span>{label}{(k === "location" || k === "light") && <b style={{ color: "#c2650a" }}> *</b>}</span>
-                  <select className={`input${fromStory.includes(k) ? " filled" : ""}`} value={form[k]} onChange={(e) => { setForm({ ...form, [k]: e.target.value }); setFromStory(fromStory.filter((x) => x !== k)); }}>
-                    {Object.entries(opts).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
-                  </select>
-                </label>
+                <div key={k} className="field"><span>{label}{(k === "location" || k === "light") && <b style={{ color: "#c2650a" }}> *</b>}</span>
+                  <Select label={label} options={opts} value={form[k]} placeholder="Pilih dulu…" filled={fromStory.includes(k)}
+                    onChange={(v) => { setForm({ ...form, [k]: v }); setFromStory(fromStory.filter((x) => x !== k)); }} />
+                </div>
               ))}
             </div>
           )}

@@ -1,5 +1,14 @@
 // Potongan tampilan kecil yang dipakai banyak halaman: grafik SVG, gambar tanaman, status, tanggal.
-import { Apple, Carrot, Flower2, Leaf, Salad, Sprout } from "lucide-react";
+import { Apple, Carrot, Cloud, CloudSun, Flower2, Leaf, Salad, Sofa, Sprout, Sun, Trees } from "lucide-react";
+
+// Pilihan tempat & cahaya untuk Select.jsx (label dari API, ikon & keterangan dari sini)
+const LOC = { pot_balkon: [Flower2, "#1e9e55", "Pot di balkon atau teras"], pekarangan: [Trees, "#3f7a34", "Halaman atau tanah langsung"],
+  dalam_ruang: [Sofa, "#8a5a2b", "Di dalam rumah, dekat jendela"] };
+const LIGHT = { rendah: [Cloud, "#5b7fa6", "Teduh, jarang kena matahari"], sedang: [CloudSun, "#3a8fd6", "Terang, tidak kena matahari langsung"],
+  tinggi: [Sun, "#e8890d", "Kena matahari langsung beberapa jam"] };
+const opts = (labels, look) => Object.entries(labels).map(([value, label]) => ({ value, label, icon: look[value]?.[0], color: look[value]?.[1], hint: look[value]?.[2] }));
+export const locationOptions = (labels) => opts(labels, LOC);
+export const lightOptions = (labels) => opts(labels, LIGHT);
 
 export const go = (path, params) => { location.hash = path + (params ? "?" + new URLSearchParams(params) : ""); };
 

@@ -53,7 +53,7 @@ export default function Tanya({ garden, params }) {
   return (
     <div className="page" style={{ overflow: "hidden" }}>
       <div className="chat">
-        <div className="stack" style={{ minHeight: 0, overflow: "auto", scrollbarWidth: "none" }}>
+        <div className="stack" style={{ minHeight: 0, overflow: "auto", paddingRight: 2 }}>
           <div className="glass panel list" style={{ padding: 12 }}>
             <p className="cap" style={{ margin: "4px 8px 8px" }}>Tanya tentang</p>
             <button className={gid === null ? "on" : ""} onClick={() => setGid(null)}><Leaf size={16} color="#1e9e55" style={{ marginTop: 2 }} /><div><b>Umum</b><small>Tanpa tanaman tertentu</small></div></button>

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, Info, Lightbulb, Loader2, MessageCircle, Save, ShieldCheck, Upload, TriangleAlert } from "lucide-react";
+import { Ban, Camera, Info, Lightbulb, Loader2, MessageCircle, Save, ShieldCheck, Upload, TriangleAlert } from "lucide-react";
 import { api } from "../api.js";
-import { Bar, fmtDate, go, pct, StatusPill } from "../ui.jsx";
+import { Bar, fmtDate, go, pct, STATUS, StatusPill } from "../ui.jsx";
+import Select from "../Select.jsx";
 
 export default function CekFoto({ garden, params, reload, notify }) {
   const plants = garden.plants;
@@ -55,11 +56,12 @@ export default function CekFoto({ garden, params, reload, notify }) {
       {plants.length === 0 ? <div className="glass panel"><p className="muted">Tambahkan tanaman ke Kebunku dulu, lalu cek daunnya di sini.</p></div> : (
         <div className="saran" style={{ gridTemplateColumns: "420px minmax(0,1fr)" }}>
           <div className="glass panel stack">
-            <label className="field"><span>Tanaman dari Kebunku</span>
-              <select className="input" value={gid} onChange={(e) => { setGid(Number(e.target.value)); setRes(null); setSaved(false); }}>
-                {plants.map((p) => <option key={p.id} value={p.id}>{p.nickname} · {p.plant?.name}{p.plant?.photo_check ? "" : " (belum didukung)"}</option>)}
-              </select>
-            </label>
+            <div className="field"><span>Tanaman dari Kebunku</span>
+              <Select label="Tanaman dari Kebunku" value={gid} onChange={(v) => { setGid(v); setRes(null); setSaved(false); }}
+                options={plants.map((p) => ({ value: p.id, label: p.nickname, icon: p.plant?.photo_check ? Camera : Ban,
+                  color: p.plant?.photo_check ? STATUS[p.status]?.color : "#9fb4a6",
+                  hint: `${p.plant?.name} · ${p.plant?.photo_check ? STATUS[p.status]?.text : "belum bisa dicek foto"}` }))} />
+            </div>
             {!supported && <div className="note warn"><TriangleAlert size={16} />Cek foto baru mendukung cabai, tomat, kentang, jagung, dan stroberi. {gp?.plant?.name} belum bisa dicek.</div>}
             <div className="photo" onClick={() => !url && input.current.click()} style={{ cursor: url ? "default" : "pointer" }}
               onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); pick(e.dataTransfer.files[0]); }}>
