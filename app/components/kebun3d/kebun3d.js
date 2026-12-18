@@ -1224,6 +1224,7 @@ function updateRing() {
 function showLabels() { // nama muncul saat disorot atau dipilih; ikon status selalu tampil
   stage.classList.toggle("editing", editing);
   for (const l of labels) {
+    l.el.style.display = host.labels === "none" ? "none" : "";
     const on = host.labels === "all" || l.tg.tile.id === selectedId || (hovered && l.tg.key === hovered) || l.el.matches(":hover");
     l.el.classList.toggle("selected", l.tg.tile.id === selectedId);
     l.el.classList.toggle("show", !!on);
@@ -1243,7 +1244,7 @@ function chip(label, onClick, cls = "") {
   b.addEventListener("click", onClick);
   return b;
 }
-const IDLE_HINT = "Seret: putar · Ctrl + gulir: zoom · Klik tanaman: detail";
+const IDLE_HINT = "Seret kebun: putar · Seret di luar kebun: geser · Ctrl + gulir: zoom · Klik tanaman: detail";
 const EDIT_HINT = "Seret hiasan dari baki ke petak · Seret isi petak untuk memindah · Tarik panah hijau untuk memperluas tanah";
 function setEditing(on) {
   editing = on;
@@ -1433,6 +1434,7 @@ function finishResize(axis, n, target) {
 
 // Bingkai kamera menyesuaikan ukuran kebun dan lebar layar; perubahan ukuran dianimasikan.
 let view = { cx: 0, cy: 0, w: 10, h: 10 }, viewTo = view;
+let pan = { x: 0, y: 0 }, upp = 0.02, panning = null; // geser kebun, dalam satuan dunia di bidang layar
 function fit(snap = false, extra = null) {
   camera.lookAt(controls.target);
   camera.updateMatrixWorld();
@@ -1454,8 +1456,9 @@ function applyView() { // kebun dipusatkan di area yang tidak tertutup panel hal
   const fw = Math.max(120, W - inset.left - inset.right), fh = Math.max(120, H - inset.top - inset.bottom);
   let h = view.h * 1.06 + (host.bar ? 1.6 : 0.6); // ruang ekstra di atas untuk bilah alat
   h = Math.max(h, (view.w * 1.06) / (fw / fh));
-  const upp = h / fh; // satuan dunia per piksel
-  const cx = view.cx - ((inset.left - inset.right) / 2) * upp, cy = view.cy + ((inset.top - inset.bottom) / 2) * upp + 0.3;
+  upp = h / fh; // satuan dunia per piksel
+  pan.x = THREE.MathUtils.clamp(pan.x, -view.w * 0.6, view.w * 0.6); pan.y = THREE.MathUtils.clamp(pan.y, -view.h * 0.6, view.h * 0.6);
+  const cx = view.cx - ((inset.left - inset.right) / 2) * upp + pan.x, cy = view.cy + ((inset.top - inset.bottom) / 2) * upp + 0.3 + pan.y;
   camera.left = cx - (W / 2) * upp; camera.right = cx + (W / 2) * upp;
   camera.top = cy + (H / 2) * upp; camera.bottom = cy - (H / 2) * upp;
   camera.updateProjectionMatrix();
@@ -1473,7 +1476,7 @@ function zoomBy(k) {
   camera.updateProjectionMatrix();
 }
 renderer.domElement.addEventListener("wheel", (e) => {
-  if (!e.ctrlKey && !e.metaKey) return;
+  if (!e.ctrlKey && !e.metaKey && !FULL) return;
   e.preventDefault();
   zoomBy(e.deltaY < 0 ? 1.1 : 1 / 1.1);
 }, { passive: false });
@@ -1483,7 +1486,7 @@ for (const [label, k] of [["+", 1.25], ["−", 0.8], ["⟲", 0]]) {
   b.title = k ? (k > 1 ? "Perbesar" : "Perkecil") : "Kembalikan tampilan";
   b.addEventListener("click", () => {
     if (k) return zoomBy(k);
-    camera.position.set(14, 12.5, 14); camera.zoom = 1; controls.target.set(0, 0, 0); controls.update(); fit(true);
+    camera.position.set(14, 12.5, 14); camera.zoom = 1; pan = { x: 0, y: 0 }; controls.target.set(0, 0, 0); controls.update(); fit(true);
   });
   document.getElementById("zoom").appendChild(b);
 }
@@ -1543,7 +1546,23 @@ stage.addEventListener("pointerdown", (e) => {
   const k = hitKey(e);
   if (k && lay.cells[k] !== undefined) { held = { from: "cell", key: k }; dropKey = k; controls.enabled = false; updateRing(); }
 }, true);
+stage.addEventListener("pointerdown", (e) => { // fase capture juga; berjalan setelah penanganan mode Atur di atas
+  if (e.target !== renderer.domElement || held) return;
+  const outside = !(world && aim(e) && ray.intersectObject(world, true).length);
+  if (e.button === 2 || e.button === 1 || (e.button === 0 && (outside || e.shiftKey))) {
+    panning = { x: e.clientX, y: e.clientY };
+    controls.enabled = false;
+    renderer.domElement.style.cursor = "grabbing";
+  }
+}, true);
+renderer.domElement.addEventListener("contextmenu", (e) => e.preventDefault());
 window.addEventListener("pointermove", (e) => {
+  if (panning) {
+    const k = upp / camera.zoom;
+    pan.x -= (e.clientX - panning.x) * k; pan.y += (e.clientY - panning.y) * k;
+    panning = { x: e.clientX, y: e.clientY };
+    return applyView();
+  }
   if (held && held.from === "handle") {
     const p = groundPoint(e);
     if (!p || !held.p0) return;
@@ -1589,10 +1608,15 @@ window.addEventListener("pointermove", (e) => {
   tip.textContent = !k || editing || typeof v === "number" ? "" : v ? DECOR_NAME[v] || "" : "Bedeng kosong · klik untuk menanam";
   tip.style.left = `${e.offsetX + 14}px`; tip.style.top = `${e.offsetY + 14}px`;
   tip.classList.toggle("show", !!tip.textContent);
-  renderer.domElement.style.cursor = k && (editing ? lay.cells[k] !== undefined : typeof v !== "string") ? (editing ? "grab" : "pointer") : "";
+  renderer.domElement.style.cursor = k && (editing ? lay.cells[k] !== undefined : typeof v !== "string") ? (editing ? "grab" : "pointer") : k ? "" : "move";
 });
 renderer.domElement.addEventListener("pointerleave", () => { hovered = null; tip.classList.remove("show"); showLabels(); });
 window.addEventListener("pointerup", (e) => {
+  if (panning) {
+    const moved = down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5;
+    panning = null; controls.enabled = true; renderer.domElement.style.cursor = "";
+    if (moved) { down = null; return; }
+  }
   const h = held;
   if (h) {
     held = null; controls.enabled = true; down = null;

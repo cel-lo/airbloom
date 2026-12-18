@@ -1,4 +1,4 @@
-import { ArrowUpRight, Camera, Clock, Droplets, Heart, Sprout, TriangleAlert, Wheat } from "lucide-react";
+import { ArrowUpRight, Camera, Clock, Droplets, Eye, EyeOff, Heart, Sprout, TriangleAlert, Wheat } from "lucide-react";
 import { Bar, daysBetween, Donut, FAMILY, fmtDate, fmtLong, Gauge, go, parseDate, pct, Sparkline, ago } from "../ui.jsx";
 
 const FOCUS = [
@@ -10,7 +10,7 @@ const FOCUS = [
 const FAMILY_COLOR = { Sayur: "#1e7a43", Bumbu: "#2fb15f", Hias: "#b5e35d", Buah: "#f0a24a" };
 const KIND_LOOK = { siram: ["#e0efff", "#1e5fa3"], cek_foto: ["#fff1dc", "#b45309"], panen: ["#eaf8c9", "#4d7c0f"], catatan: ["#e3f7e9", "#166534"] };
 
-export default function Home({ garden, focus, setFocus }) {
+export default function Home({ garden, focus, setFocus, names, setNames }) {
   const { plants, today } = garden;
   const all = plants.flatMap((p) => p.entries.map((e) => ({ ...e, plant: p })));
   const n = plants.length;
@@ -59,7 +59,12 @@ export default function Home({ garden, focus, setFocus }) {
             <f.icon size={15} />{f.label}
           </button>
         ))}
+        <i style={{ width: 1, height: 22, background: "rgba(20,48,31,.15)", margin: "0 2px" }} />
+        <button onClick={() => setNames(!names)} title={names ? "Sembunyikan semua label" : "Tampilkan label"}>
+          {names ? <EyeOff size={15} /> : <Eye size={15} />}{names ? "Sembunyikan label" : "Tampilkan label"}
+        </button>
       </div>
+      <p className="maphint">Seret kebun untuk memutar · seret di luar kebun untuk menggeser · gulir untuk zoom</p>
 
       <aside className="side glass fade">
         <div className="between">

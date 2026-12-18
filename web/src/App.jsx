@@ -31,6 +31,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
   const [focus, setFocus] = useState(null);
+  const [names, setNames] = useState(() => localStorage.getItem("ab-label") !== "off");
   const [size, setSize] = useState({ w: innerWidth, h: innerHeight });
 
   useEffect(() => {
@@ -61,7 +62,7 @@ export default function App() {
     <>
       <div className={`bg${home ? "" : " blur"}`}>
         {garden && (
-          <Garden3D full tiles={garden.tiles} layout={garden.layout} time="siang" bar={false} labels={home ? "all" : "auto"}
+          <Garden3D full tiles={garden.tiles} layout={garden.layout} time="siang" bar={false} labels={home && names ? "all" : "none"}
             focus={home ? focus : null} inset={home ? inset : { left: 0, top: 0, right: 0, bottom: 0 }} onEvent={home ? onGarden : undefined} />
         )}
         <div className="haze" />
@@ -80,7 +81,8 @@ export default function App() {
           <button className="btn primary" onClick={reload}>Coba lagi</button></div></div>
       ) : garden ? (
         <Page key={page.path} garden={garden} catalog={catalog} params={route.params} reload={reload} notify={notify}
-          focus={focus} setFocus={setFocus} />
+          focus={focus} setFocus={setFocus}
+          names={names} setNames={(v) => { setNames(v); localStorage.setItem("ab-label", v ? "on" : "off"); }} />
       ) : null}
       {toast && <div className="toast">{toast}</div>}
     </>

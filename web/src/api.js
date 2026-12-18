@@ -10,7 +10,8 @@ async function req(path, { json, ...opts } = {}) {
   } catch {
     throw new Error("Server AirBloom tidak bisa dihubungi. Pastikan API sudah jalan.");
   }
-  const body = await r.json().catch(() => ({}));
+  const body = await r.json().catch(() => null);
+  if (body === null) throw new Error("Server AirBloom tidak bisa dihubungi. Pastikan API sudah jalan.");
   if (!r.ok) throw new Error(typeof body.detail === "string" ? body.detail : "Isian belum lengkap atau tidak valid.");
   return body;
 }
