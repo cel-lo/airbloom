@@ -21,7 +21,7 @@ Ringkasan satu halaman. Rincian, kutipan ilmiah, dan catatan privasi ada di berk
 | Model penyakit AirBloom (`models/disease/model.pt`) | Turunan PlantVillage (CC BY-SA 3.0) dan PlantDoc (CC BY 4.0), jadi dibagikan dengan CC BY-SA 3.0 dan atribusi keduanya | Cek Foto | [data/disease/LISENSI.md](../../data/disease/LISENSI.md) |
 | Qwen2.5-7B-Instruct (Ollama) | Apache 2.0 | Otak lokal, cadangan Gemini | [data/qa/LISENSI.md](../../data/qa/LISENSI.md) |
 | Qwen2.5-3B-Instruct (Ollama) | Qwen Research License (non-komersial) | Pembanding ringan | [data/qa/LISENSI.md](../../data/qa/LISENSI.md) |
-| Gemini (`gemini-flash-latest`) | Ketentuan Gemini API Google | Cadangan dan pembanding; key hanya di server | [data/qa/LISENSI.md](../../data/qa/LISENSI.md) |
+| Gemini (`gemini-flash-latest`) | Ketentuan Gemini API Google | Otak utama bila key diisi; key hanya di server | [data/qa/LISENSI.md](../../data/qa/LISENSI.md) |
 | intfloat/multilingual-e5-small | MIT | Pencarian panduan | [data/qa/LISENSI.md](../../data/qa/LISENSI.md) |
 
 ## Pustaka dan alat
@@ -30,7 +30,11 @@ Lisensi dibaca dari metadata paket yang terpasang.
 
 | Pustaka | Versi terpasang | Lisensi |
 |---|---|---|
-| Streamlit | 1.68 | Apache 2.0 |
+| FastAPI / Uvicorn | 0.168 / 0.58 | MIT / BSD-3-Clause |
+| React / Vite | 19.3 / 8.4 | MIT / MIT |
+| lucide-react (ikon) | 1.94 | ISC |
+| three.js (file lokal) | 0.187 | MIT |
+| Streamlit (versi aplikasi pertama, masih bisa dijalankan) | 1.68 | Apache 2.0 |
 | PyTorch / torchvision | 2.11 / 0.26 | BSD-3-Clause / BSD |
 | sentence-transformers / transformers | 6.3 / 5.27 | Apache 2.0 |
 | NumPy | 2.5 | BSD-3-Clause (beserta komponen 0BSD, MIT, Zlib, CC0) |
