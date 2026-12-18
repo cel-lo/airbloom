@@ -5,6 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import streamlit as st  # noqa: E402
 
+import ui  # noqa: E402
 from state import get_catalog, get_store  # noqa: E402
 
 from airbloom.garden import GardenError  # noqa: E402
@@ -27,18 +28,22 @@ CHOICES = {  # field → (label, pilihan, teks pilihan)
 }
 NAMES = {"location": "tempat menanam", "light": "cahaya"}
 
-st.title("Cari tanaman yang cocok")
-st.caption("Ceritakan tempat dan kebiasaanmu, atau langsung isi pilihan di bawah. "
+ui.page("Saran Tanaman")
+form, results = st.columns([1, 1.45], gap="medium")
+form = form.container(border=True)
+results = results.container()
+form.title("Cari tanaman yang cocok")
+form.caption("Ceritakan tempat dan kebiasaanmu, atau langsung isi pilihan di bawah. "
            "Saran disusun dari data katalog AirBloom.")
 catalog = get_catalog()
 OPTIONAL = [f for f in FIELDS if f not in NAMES]
 for f in FIELDS:
     st.session_state.setdefault(f"f_{f}", ANY if f in OPTIONAL else None)
 
-story = st.text_area("Ceritakan kondisimu", key="cerita",
+story = form.text_area("Ceritakan kondisimu", key="cerita",
                      placeholder="contoh: kos, balkon panas siang, sering pergi, pengen sayur")
-if st.button("Isi dari cerita", key="isi") and story.strip():
-    with st.spinner("Membaca ceritamu..."):
+if form.button("✨ Isi dari cerita", key="isi") and story.strip():
+    with form, st.spinner("Membaca ceritamu..."):
         llms = get_llm_chain()
         result = extract_criteria(story, llms)  # cerita tidak disimpan ke disk
     for f in FIELDS:
@@ -46,42 +51,58 @@ if st.button("Isi dari cerita", key="isi") and story.strip():
         st.session_state[f"f_{f}"] = ANY if value is None and f in OPTIONAL else value
     st.session_state.pop("saran", None)
     if llms and result.brain == "kata-kunci":
-        st.caption("Asisten sedang tidak tersedia, ceritamu dibaca dengan cara sederhana.")
-    st.info("Periksa lagi pilihan di bawah sebelum mencari.")
+        form.caption("Asisten sedang tidak tersedia, ceritamu dibaca dengan cara sederhana.")
+    form.info("Periksa lagi pilihan di bawah sebelum mencari.")
 
-for f, (label, options, names) in CHOICES.items():
-    st.selectbox(label, options, key=f"f_{f}", format_func=lambda v, n=names: n[v],
+cols = form.columns(2)
+for i, (f, (label, options, names)) in enumerate(CHOICES.items()):
+    cols[i % 2].selectbox(label, options, key=f"f_{f}", format_func=lambda v, n=names: n[v],
                  placeholder="Pilih dulu", on_change=lambda: st.session_state.pop("saran", None))
 
-if st.button("Cari tanaman", key="cari_tanaman", type="primary"):
+if form.button("🔍 Cari tanaman", key="cari_tanaman", type="primary", use_container_width=True):
     criteria = Criteria(**{f: None if st.session_state[f"f_{f}"] == ANY else st.session_state[f"f_{f}"]
                           for f in FIELDS})
     missing = missing_required(criteria)
     if missing:
         st.session_state.pop("saran", None)
-        st.warning(f"Aku belum tahu {' dan '.join(NAMES[m] for m in missing)}-nya. Pilih dulu di atas, ya. "
+        form.warning(f"Aku belum tahu {' dan '.join(NAMES[m] for m in missing)}-nya. Pilih dulu di atas, ya. "
                    "Aku tidak mau menebak.")
     else:
         rec = recommend(catalog.plants, criteria)
-        with st.spinner("Menyusun alasan..."):
+        with form, st.spinner("Menyusun alasan..."):
             reasons, _ = explain(rec.items, get_llm_chain())
         st.session_state["saran"] = (rec, reasons)
 
-if "saran" in st.session_state:
+if "saran" not in st.session_state:
+    with results.container(border=True):
+        st.markdown("### Saran tanaman")
+        st.caption("Isi pilihan di kiri lalu tekan Cari tanaman. Hasilnya muncul di sini, diurutkan dari yang paling cocok.")
+else:
     rec, reasons = st.session_state["saran"]
+    with results.container(border=True):
+        st.markdown(f"### {len(rec.items)} tanaman cocok untukmu")
+        st.caption(f"dari {len(catalog.plants)} tanaman di katalog · urutan dari skor kecocokan")
     if len(rec.items) < 5:
         head = (f"Hanya {len(rec.items)} tanaman cocok." if rec.items
                 else "Belum ada tanaman di katalog yang cocok.")
-        st.info(f"{head} Yang membatasi: {'; '.join(rec.limiting)}.")
+        results.info(f"{head} Yang membatasi: {'; '.join(rec.limiting)}.")
     store = get_store()
-    for s in rec.items:
+    top = max((s.score for s in rec.items), default=1) or 1
+    for rank, s in enumerate(rec.items, start=1):
         p = s.plant
-        st.subheader(p.local_name)
-        st.markdown(reasons[p.id])
-        st.caption(f"*{p.scientific_name}* · {GROUPS[p.group]}")
-        if st.button("Tambah ke Kebunku", key=f"add-{p.id}"):
-            try:
-                store.add_plant(p.id, p.local_name, date.today())
-                st.success(f"{p.local_name} masuk ke Kebunku. Catat perkembangannya di halaman Kebunku.")
-            except GardenError as e:
-                st.error(str(e))
+        with results.container(border=True):
+            c1, c2 = st.columns([3, 1], vertical_alignment="center")
+            with c1:
+                ui.html(f'<span class="ab-num" style="background:#d9f99d">{rank}</span>')
+                st.subheader(p.local_name)
+                st.caption(f"*{p.scientific_name}* · {GROUPS[p.group]}")
+                st.markdown(reasons[p.id])
+                ui.html(f'<div style="display:flex;gap:10px;align-items:center;font-size:.75rem;color:#5b6b60">'
+                        f'Skor<div style="flex:1">{ui.bar(s.score / top)}</div>{s.score:.2f}</div>')
+            if c2.button("➕ Tambah ke Kebunku", key=f"add-{p.id}", type="primary" if rank == 1 else "secondary",
+                         use_container_width=True):
+                try:
+                    store.add_plant(p.id, p.local_name, date.today())
+                    st.success(f"{p.local_name} masuk ke Kebunku. Catat perkembangannya di halaman Kebunku.")
+                except GardenError as e:
+                    st.error(str(e))

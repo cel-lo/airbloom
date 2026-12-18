@@ -1108,6 +1108,10 @@ function disposeWorld(w) {
 // ---------- Keadaan dan tampilan ----------
 const TRAY_H = 136; // tinggi baki hiasan di bawah kebun saat mode atur
 let world = null, tileGroups = [], tiles = [], lay = null, saved = null, last = "", lastSize = "";
+let focus = null;
+function applyFocus() { // sorotan dari tombol Siram/Tumbuh/Panen/Penyakit di halaman
+  for (const l of labels) l.el.classList.toggle("dim", !!focus && !focus.includes(l.tg.tile.status));
+}
 let selectedId = null, labels = [], sparkles = [], hovered = null, ring = null;
 let editing = false, held = null, dropKey = null, grow = null;
 const bar = document.getElementById("bar"), hint = document.getElementById("hint"), tip = document.getElementById("tip");
@@ -1143,9 +1147,10 @@ function placeLamps() {
 function render(args) {
   tiles = args.tiles || [];
   selectedId = args.selected ?? null;
+  focus = args.focus || null;
   const incoming = args.layout || { theme: "taman", time: "auto", cols: 2, rows: 2, cells: {} };
   const key = JSON.stringify([tiles, incoming]);
-  if (key === last) return updateRing();
+  if (key === last) { applyFocus(); return updateRing(); }
   last = key;
   if (editing) return; // jangan menimpa susunan yang sedang diatur
   lay = JSON.parse(JSON.stringify(incoming));
@@ -1160,6 +1165,7 @@ function rebuild() {
   scene.add(world);
   world.updateMatrixWorld(true);
   for (const tg of tileGroups) makeLabel(tg);
+  applyFocus();
   placeLamps();
   applyTime();
   updateRing();
