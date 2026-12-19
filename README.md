@@ -12,17 +12,9 @@ py -3.14 -m venv .venv
 .venv\Scripts\python -m pytest
 ```
 
-Aplikasi demo:
+### Buka aplikasinya (React + FastAPI)
 
-```powershell
-.venv\Scripts\python -m streamlit run app\Home.py
-```
-
-Buka http://localhost:8501. Data Kebunku tersimpan di `data/user/` (tidak masuk git). Periksa data tanaman dengan `.venv\Scripts\python scripts\check_data.py`.
-
-### Tampilan baru (React + FastAPI)
-
-Tampilan utama sekarang ada di `web/` (React + Vite) dan memakai API di `api/` (FastAPI). Semua fitur AI tetap dari paket `airbloom/` yang sama. Sekali saja, pasang paket web (butuh Node.js):
+Tampilan ada di `web/` (React + Vite) dan memakai API di `api/` (FastAPI). Sekali saja, pasang dan bangun tampilannya (butuh [Node.js](https://nodejs.org)); ulangi `npm run build` setiap habis `git pull`:
 
 ```powershell
 cd web; npm install; npm run build; cd ..
@@ -34,7 +26,9 @@ Lalu jalankan:
 .venv\Scripts\python -m uvicorn api.main:app --port 8000
 ```
 
-Buka http://localhost:8000. Saat mengubah tampilan, jalankan juga `npm run dev` di folder `web` dan buka http://localhost:5173 (perubahan langsung terlihat). Versi Streamlit di atas tetap bisa dipakai.
+Buka http://localhost:8000. Data Kebunku tersimpan di `data/user/` (tidak masuk git), jadi di komputer baru kebunnya mulai kosong. Periksa data tanaman dengan `.venv\Scripts\python scripts\check_data.py`. Saat mengubah tampilan, jalankan juga `npm run dev` di folder `web` dan buka http://localhost:5173 (perubahan langsung terlihat).
+
+Kalau alamatnya http://localhost:8501, itu versi Streamlit lama (`streamlit run app\Home.py`), bukan tampilan utama.
 
 Halaman Kebunku menampilkan kebun 3D low-poly (three.js 0.187, lisensi MIT, file lokal di `app/components/kebun3d/three/`, jadi tetap jalan tanpa internet). Setiap tanaman di Kebunku jadi satu petak; ikon di atasnya menunjukkan status (perlu disiram, perlu dicek, siap panen), dan mengkliknya membuka detail tanaman itu.
 
